@@ -1,0 +1,221 @@
+/** Launcher pages: native ports (the default), store-bought PC games with mods, and emulators with their games. */
+export type Section = 'recomps' | 'pc' | 'emulation';
+
+import type { ConfigFormat, Game, RomProvide } from './schema.js';
+
+export interface PathStatus {
+  path: string;
+  exists: boolean;
+  missingVars: string[];
+}
+
+export interface RunningInfo {
+  pid: number;
+  startedAt: string;
+}
+
+export interface PlayStats {
+  lastPlayed?: string;
+  totalSeconds: number;
+  sessions: number;
+}
+
+export interface GameView {
+  game: Game;
+  paths: {
+    exe: PathStatus;
+    workingDir: PathStatus;
+    game: PathStatus;
+    saves?: PathStatus;
+    mods?: PathStatus;
+    logs?: PathStatus;
+  };
+  configs: { label: string; format: ConfigFormat; path: PathStatus }[];
+  hasCover: boolean;
+  /** An in-game screenshot is available at /api/games/<slug>/art/snap */
+  hasSnap: boolean;
+  /** Changes when art files change; append to image URLs as a cache-buster */
+  artStamp: number;
+  /** repo + asset are set, so the sync can install and update it */
+  canSync: boolean;
+  /** Every port of this game, the main entry first, when there is more than one (`alternativeTo`). */
+  variants?: { slug: string; label: string }[];
+  /** Slug of the main entry when this is an alternative port: it has no tile of its own. */
+  variantOf?: string;
+  /** Title of the game whose install this one shares (it installs and updates through that tile). */
+  sharedWith?: string;
+  /** The dumps this game needs and what was found in the ROM folder */
+  roms: {
+    label: string;
+    match?: { rel: string; how: 'sha1' | 'id' | 'name'; headerId?: string; format: string };
+    /** Found, but a different version than the game accepts (same header ID, unlisted SHA-1) */
+    wrong?: { rel: string; headerId?: string };
+    /** The game already imported it (its `unless` path exists), so nothing more is needed */
+    imported: boolean;
+    /** Its one-time setup has run (setup.unless exists); the dump is still handed over at launch */
+    setupDone: boolean;
+    provide?: RomProvide;
+  }[];
+  /** No exe yet, but Play runs the game's one-time setup, which creates it */
+  needsSetup: boolean;
+  /** Installed (its fingerprintPath exists) but the exe is built by hand from the notes and isn't there yet. */
+  needsBuild?: boolean;
+  /** Added automatically from an emulated console's ROM folder (not in games.json) */
+  auto: boolean;
+  /** The launcher page it belongs on */
+  section: Section;
+  /** Human-readable problems: missing exe, unknown env var, ... */
+  problems: string[];
+  stats: PlayStats;
+  running?: RunningInfo;
+  /** Its install is on this PC (same check installs and updates use). */
+  installed: boolean;
+  /** Starred by you; kept in state.json in the data folder. */
+  favorite: boolean;
+}
+
+/** How update checks stand with GitHub. */
+export interface GitHubStatus {
+  /** A token is set (Settings, or GITHUB_TOKEN). */
+  hasToken: boolean;
+  /** A token can be saved here (the app; not the bare dev server). */
+  canSaveToken: boolean;
+  /** GitHub is refusing requests until resetAt: add a token. */
+  limited: boolean;
+  resetAt?: string;
+}
+
+export interface LibraryResponse {
+  /** The games folder. */
+  root: string;
+  backupsDir: string;
+  romDir?: string;
+  catalogFile: string;
+  dataDir: string;
+  /** No games folder chosen yet: show the first-run setup. */
+  needsSetup: boolean;
+  archiveRepo?: string;
+  autoUpdate?: boolean;
+  github: GitHubStatus;
+  games: GameView[];
+  error?: { message: string; issues: string[] };
+}
+
+/** First-run setup and the Settings page. */
+export interface SetupInfo {
+  needsSetup: boolean;
+  /** Suggested games folder: \Recompendium\Games on the drive the app runs from. */
+  defaultGamesDir: string;
+  dataDir: string;
+  settings: { gamesDir?: string; romDirs: string[]; autoUpdate: boolean };
+  github: GitHubStatus;
+  version: string;
+}
+
+export interface SettingsPatch {
+  gamesDir?: string;
+  romDirs?: string[];
+  autoUpdate?: boolean;
+}
+
+export interface DiskInfo {
+  path: string;
+  /** The folder itself exists (free space is that of its drive either way). */
+  exists: boolean;
+  freeBytes?: number;
+  totalBytes?: number;
+}
+
+export interface ConfigResponse {
+  label: string;
+  format: ConfigFormat;
+  path: string;
+  exists: boolean;
+  raw: string;
+  /** Structured form model, or null for txt / unparseable files. */
+  data: Record<string, unknown> | null;
+  parseError?: string;
+  backups: { name: string; takenAt: string; size: number }[];
+}
+
+export interface ReleaseAsset {
+  name: string;
+  size: number;
+  url: string;
+  /** "sha256:<hex>" as published by GitHub, when available */
+  digest?: string;
+}
+
+export interface ReleaseInfo {
+  repo: string;
+  tag: string;
+  name: string;
+  url: string;
+  publishedAt: string;
+  prerelease: boolean;
+  assets: ReleaseAsset[];
+  checksumAsset?: { name: string; url: string; text?: string };
+  /** lower-case sha256 hex by asset file name, from SHA256SUMS and/or GitHub digests */
+  checksums: Record<string, string>;
+}
+
+export interface UpdateStatus {
+  slug: string;
+  repo?: string;
+  installedVersion?: string;
+  latest?: ReleaseInfo;
+  state: 'up-to-date' | 'update-available' | 'unknown-installed' | 'not-installed' | 'no-repo' | 'discontinued' | 'error';
+  error?: string;
+  /** state "discontinued": the reason from the catalog */
+  discontinued?: string;
+  fetchedAt?: string;
+}
+
+export interface VerifyResult {
+  verdict: 'match' | 'mismatch' | 'no-checksum' | 'unknown-file';
+  message: string;
+  matches: { slug: string; repo: string; tag: string; asset: string; expected: string; source: 'SHA256SUMS' | 'github-digest' }[];
+}
+
+export interface SyncLogEntry {
+  at: string;
+  slug?: string;
+  level: 'info' | 'warn' | 'error';
+  message: string;
+}
+
+export interface SyncResult {
+  slug: string;
+  outcome: 'installed' | 'updated' | 'up-to-date' | 'skipped' | 'blocked' | 'error';
+  message: string;
+  version?: string;
+  /** Release tag of the preserved copy on your archive repo (only with one set up) */
+  archiveTag?: string;
+}
+
+export interface SyncStatus {
+  running: boolean;
+  startedAt?: string;
+  finishedAt?: string;
+  slugs?: string[];
+  log: SyncLogEntry[];
+  results: SyncResult[];
+  /** Games still to sync, in order. */
+  queue?: string[];
+  /** The game being synced right now. */
+  currentSlug?: string;
+  /** Paused by you (resume to continue). */
+  paused?: boolean;
+  /** Why the queue is holding: you paused it, or a game / setup started from the launcher is running. */
+  waiting?: 'paused' | 'game-running';
+}
+
+export interface WizardSuggestion {
+  exePath: string;
+  exists: boolean;
+  slug: string;
+  title: string;
+  workingDir: string;
+  repoCandidates: { repo: string; description: string; stars: number; source: 'known' | 'search' }[];
+  installedVersion?: string;
+}
