@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+*.log
+*.tsbuildinfo
+# The suggested games folder when you run the app from this drive (F:\Recompendium\Games); games never go in git.
+/Games/
