@@ -1,6 +1,6 @@
 # PC mods audit: Kingdom Hearts (OpenKH + Panacea, Re:Fined) and Persona 3 Reload / 4 Golden / 5 Royal (Reloaded-II) (2026-11-04)
 
-Static analysis only. Nothing downloaded was run, and no game folder was touched. Neither collection nor any Persona game is installed on this PC: there is no matching `appmanifest_*.acf` in the three Steam libraries, and no Epic manifest. The only trace is old Steam saves in `%APPDATA%\SEGA\P3R\Steam` (2024). Downloads are in `<scratchpad>\audit-kh1525\` and `<scratchpad>\audit-p3r\`. Imports and strings came from the `pe-imports.mjs` and `dino-strings.mjs` helpers, and source was read at the released commits.
+Static analysis only. Nothing downloaded was run, and no game folder was touched. No install of either collection or any Persona game was available, so no game folder was checked. Downloads are in `<scratchpad>\audit-kh1525\` and `<scratchpad>\audit-p3r\`. Imports and strings came from the `pe-imports.mjs` and `dino-strings.mjs` helpers, and source was read at the released commits.
 
 | Component | Verdict | Key findings |
 |---|---|---|

@@ -1,11 +1,11 @@
 # Group 15 audit: oot3d, mm3d, crystal, mprime2
 
-Static analysis only. Nothing was run or loaded. Each download went into its own `<scratchpad>\audit-<slug>\` folder. There it was listed, extracted with Windows `tar.exe` and parsed by read-only scripts (PE imports and sections, strings, PyInstaller TOC, git blob hashes). The user's dumps were only listed, hashed and read at the header.
+Static analysis only. Nothing was run or loaded. Each download went into its own `<scratchpad>\audit-<slug>\` folder. There it was listed, extracted with Windows `tar.exe` and parsed by read-only scripts (PE imports and sections, strings, PyInstaller TOC, git blob hashes). The reference dumps were only listed, hashed and read at the header.
 
 | Slug | Verdict | Uploader | Signed? | Network | Self-updater | Entry |
 |---|---|---|---|---|---|---|
 | oot3d | **Low–medium** (provenance) | coccofresco by hand; no CI builds Windows | no (only the AMD, NVIDIA, LunarG and MS DLLs) | game: none. Forge: GameBanana, on request only, SHA-256 pinned | none | written |
-| mm3d | **Low–medium** | tgacquin; the zip is byte-identical to the hosted CI artifact | no (bundled Python is PSF-signed) | Azahar's own (multiplayer, Discord RPC, Artic) | none | **not written**: USA 1.1 only, the user's dump is Europe |
+| mm3d | **Low–medium** | tgacquin; the zip is byte-identical to the hosted CI artifact | no (bundled Python is PSF-signed) | Azahar's own (multiplayer, Discord RPC, Artic) | none | **not written**: needs USA 1.1 |
 | crystal | **Low–medium** | github-actions[bot] | no (MS CRT only) | curl via cmd.exe: update check at every start, plus opt-in cloud saves, mod index, art and fonts | asks, SHA-256-checked Lua payload that overrides the installed build | written |
 | mprime2 | **Low** | Odrannnn; all 52 files are byte-identical to the hosted CI artifact of the tag | no (dxil.dll MS) | update check (notify only), Discord IPC (off) | none (notify only) | written |
 
@@ -48,8 +48,8 @@ None of the four shows signs of malware: no stealers, persistence, miners, encod
 **Dump (US)**
 - The supported input is a decrypted `.3ds` or `.cci` of **Ocarina of Time 3D USA (CTR-P-AQEE, 0004000000033500), original or Rev 1**, or Europe (CTR-P-AQEP, original or Rev 1). Japanese, Korean and Taiwanese releases aren't supported.
 - Forge checks the extracted parts, not the file hash. For USA these are `.code` `ef210566…`, ExHeader `dbe5fa01…` and RomFS `dd6def65…`. The docs say No-Intro USA 0033 and USA Rev 1 1259 both produce exactly this triplet, so trimmed images work too.
-- **The user's `Legend of Zelda, The - Ocarina of Time 3D (USA) (En,Fr,Es) (Rev 1) Decrypted.3ds` is byte-identical to the developer's tested file** (SHA-1 `cc9a07e4c741194ed5c4b55405527fbd069f5861`, SHA-256 `42d2bd23…`, 536,870,912 bytes). Its header reads CTR-P-AQEE / 0004000000033500.
-- Like the developer's own file, it keeps the encrypted crypto flag (NCCH flags[7] = 0x00), which Forge's importer tolerates.
+- **The developer's tested file is `Legend of Zelda, The - Ocarina of Time 3D (USA) (En,Fr,Es) (Rev 1) Decrypted.3ds`** (SHA-1 `cc9a07e4c741194ed5c4b55405527fbd069f5861`, SHA-256 `42d2bd23…`, 536,870,912 bytes). Its header reads CTR-P-AQEE / 0004000000033500.
+- That file keeps the encrypted crypto flag (NCCH flags[7] = 0x00), which Forge's importer tolerates.
 - How the USA dump runs: Forge rebuilds the canonical Europe code image from the USA `.code` with a COPY-only recipe of 55,745 offset/length operations (no literal bytes), verified by SHA-256 in and out. It renames `message/us` → `eu` and the hint movies. So **the Europe game logic runs on the USA ROM's own assets and English/French/Spanish text.** The README says USA has been checked through install, title intro and file select, not a full playthrough.
 
 **Handover**
@@ -75,7 +75,7 @@ None of the four shows signs of malware: no stealers, persistence, miners, encod
 
 ## 2. mm3d: tgacquin/mm3d-dekui v1.1.0 (DekUI)
 
-**Verdict: low–medium.** It is clean and CI-built, but AI-heavy and a single developer. **No entry was written: DekUI supports only Majora's Mask 3D USA v1.1, and the user's dump is the Europe release.**
+**Verdict: low–medium.** It is clean and CI-built, but AI-heavy and a single developer. **No entry was written: DekUI supports only Majora's Mask 3D USA v1.1.**
 
 **What it is.** Single-screen and 60 fps mods for MM3D, running on **a custom fork of Azahar** (`Dekui.exe`, Qt 6/MinGW, with dynarmic and teakra) plus Project Restoration (`code.bps` and a patched `exheader.bin`). It is an emulator with game patches, not a recompilation.
 
@@ -87,9 +87,9 @@ None of the four shows signs of malware: no stealers, persistence, miners, encod
 
 **Dump**
 - `resources\mm3d\supported-rom.json` and the setup scripts hard-code **program ID `0004000000125500` (USA) and one main-partition SHA-256 (`9c756279…`, USA Rev 1)**: "other dumps not yet supported".
-- The user's `The.Legend.of.Zelda.Majoras.Mask.3D.EUR.3DS-CONTRAST Decrypted.3ds` reads CTR-P-AJRP / **0004000000125600 (Europe)**, so setup would refuse it.
-- It would also fail the probe's NoCrypto check, because its NCCH flags[7] is 0x00. That is the README's "main partition is encrypted despite having the right version" case.
-- The game file must sit beside `Dekui.exe`; there is no picker or argument. The user's Europe dump keeps playing through the existing Azahar tile.
+- The Europe release (CTR-P-AJRP / **0004000000125600**) is refused by setup.
+- A dump whose NCCH flags[7] is 0x00 also fails the probe's NoCrypto check. That is the README's "main partition is encrypted despite having the right version" case.
+- The game file must sit beside `Dekui.exe`; there is no picker or argument. Europe dumps keep playing through the existing Azahar tile.
 
 ---
 
@@ -129,7 +129,7 @@ None of the four shows signs of malware: no stealers, persistence, miners, encod
 - A hand-placed payload without a sums file is mounted with only a warning.
 - **Mods are Lua with full access**, including `io.popen`. The bundled `DRAMATIC_SHAPE` voxel mod carries an unsigned Khronos `openxr_loader.dll` for its VR mode.
 
-**Dump (US):** **Pokémon Crystal (USA)**, Rev 0 `f4cd194bdee0d04ca4eac29e09b8e4e9d818c133` or Rev 1 `f2f52230b536214ef7c9924f483392993e226cfb`. The user's `Pokemon Crystal.gbc` is **Rev 0, accepted**. Their `Pokemon Gold.gbc` (`d8b8a360…`) and `Pokemon Silver.gbc` (`49b163f7…`) also match. Their `Pokemon Prism.gbc` (`c31839cd…`) is not the Prism build it accepts (`75207669…`).
+**Dump (US):** **Pokémon Crystal (USA)**, Rev 0 `f4cd194bdee0d04ca4eac29e09b8e4e9d818c133` or Rev 1 `f2f52230b536214ef7c9924f483392993e226cfb`. It also accepts Pokémon Gold (`d8b8a360…`) and Silver (`49b163f7…`), and only one Prism build (`75207669…`).
 
 **Handover:** the game's own launcher has a picker and drag-and-drop, and verifies by SHA-1. The import builds a private cache, then the ROM is no longer needed. The launcher passes nothing.
 
@@ -187,14 +187,14 @@ It is a separate repo and a separate install.
 - **Metroid Prime 2: Echoes GameCube USA 1.00, `G2ME01`, revision 0.** PAL `G2MP01` and Trilogy `R3ME01`/`R3MP01` are experimental (the USA code runs on their data).
 - It accepts .iso, .gcm, .rvz, .wia, .gcz, .ciso, .wbfs and NKit images.
 - At mount it checks the disc ID and revision, then reads the last byte of the 8 files that end last (the "cut short" check). It doesn't hash the image; F1 > System > Disc image > Check disc image hashes it against the G2ME01 chunk table on request.
-- **The user's `Metroid Prime 2 - Echoes.iso` is G2ME01, revision 0. It is an NKit image** ("NKIT" at 0x200, 1,455,458,304 bytes).
+- **NKit images:** a G2ME01 revision 0 NKit image ("NKIT" at 0x200, 1,455,458,304 bytes) was read.
 - Its FST is consistent: all 215 files end inside the file (the last at 1,455,456,956), so the port's FST-based reads and its completeness check should pass. nod and the port's own picker both list NKit.
 
 **Handover:** the first argument (`%ROM%`), or `MP2_DISC`, or a picker that remembers `disc_path`. The disc is read live, not extracted.
 
 **Paths:** everything is in `user\` beside the exe: `settings.cfg`, `controls.toml`, the memory card (Dolphin/PrimeHack import/export), save states, `mods\`, `user_textures\`, `metroid_prime2_port.log` and the caches. An older install with `settings.cfg` in `%APPDATA%\Metroid Prime 2 Echoes` keeps using that folder.
 
-**Couldn't verify:** runtime behaviour, including that the user's NKit image mounts (static reading says it will).
+**Couldn't verify:** runtime behaviour, including that an NKit image mounts (static reading says it will).
 
 **Mitigations:** none needed beyond `MP2_UPDATE_CHECK=0`, which the entry sets. Keep Discord presence off.
 
@@ -202,6 +202,6 @@ It is a separate repo and a separate install.
 
 ## Overall
 - Add: **mprime2** (Low), and **oot3d** and **crystal** (Low–medium). Their entries are in `<scratchpad>\entries-group-15.json` and pass the validator.
-- Don't add **mm3d**: DekUI only takes MM3D USA v1.1, and the user owns the Europe release. That dump stays on the Azahar tile.
+- Don't add **mm3d**: DekUI only takes MM3D USA v1.1. Other releases stay on the Azahar tile.
 - For crystal, ignore its in-app update banner, and consider removing Gold/Silver/Crystal from `pokemon-gen1`.
 - oot3d embeds recompiled game code, so its entry has `archive: false`.

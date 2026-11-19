@@ -13,8 +13,6 @@ Audited 2026-11-06. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Stars.** GitHub still hides stargazer lists, so stars couldn't be sampled. Issue authors and forks were used instead. All four trackers look organic: many different reporters filing real crash and graphics bugs within hours of each release.
 
-**The user's dumps.** In `a ROM folder` there is no TotK, Prime Remastered or Pokopia dump. Metroid Dread is there as `Metroid Dread.xci` (4.43 GB, Oct 2021) plus `Metroid Dread Update210.nsp`. That NSP's PFS0 table holds the ticket `010093801237c800…0d.tik` (title `010093801237C800`, key generation 13, i.e. firmware 14.0+), which fits 2.1.0 from April 2022. The exact version number sits inside the encrypted CNMT and wasn't read.
-
 ---
 
 ## 1. totk: valentderah/totk-pc-recomp v0.3.12
@@ -83,14 +81,14 @@ Audited 2026-11-06. Static analysis only. Nothing downloaded was run or loaded. 
 
 ## 2. dread: yozander2009-stack/Metroid-Dread-Recomp v0.5.0
 
-**Verdict: low–medium (provenance, updater). Add it, and it should replace the Eden tile `metroid-dread`** once the user has extracted folders. Note that the entry's `roms[]` only claims a folder dump, so the existing XCI keeps going to Eden until then.
+**Verdict: low–medium (provenance, updater). Add it, and it should replace the Eden tile `metroid-dread`** for extracted folder dumps. Note that the entry's `roms[]` only claims a folder dump, so an XCI keeps going to Eden.
 
 **What it needs**
 - **Metroid Dread 2.1.0** (title `010093801237C000`) as **decrypted, extracted folders**:
   - the ExeFS from the 2.1.0 update (`main` build ID `646761F643AFEBB379EDD5E6A5151AF2CEF93DC1`, checked by `dread_setup.py`);
   - the RomFS with 2.1.0 merged. Every file is checked against `dread/romfs_v210.manifest` (SHA-1 and sizes) before compiling.
 - Setup also takes the base dump plus the update dump as a separate "Update folder", and layers them.
-- **NSP/XCI are not read and no keys are used.** So the user's `Metroid Dread.xci` and `Metroid Dread Update210.nsp` are the right game and (very likely) the right version, **but not directly usable**. Extract them first, for example in Ryubing: add both, then Extract Data → ExeFS and RomFS with the 2.1.0 update applied. Dread is a single worldwide title, so the US cart fits.
+- **NSP/XCI are not read and no keys are used.** So an XCI/NSP base plus the 2.1.0 update NSP is **not directly usable**. Extract it first, for example in Ryubing: add both, then Extract Data → ExeFS and RomFS with the 2.1.0 update applied. Dread is a single worldwide title, so a US cart fits.
 - **Handover:** the exe's first-run screen asks for the folder (and optionally the update folder). It runs `recompiler\python\python.exe recompiler\dread_setup.py --out … --base … [--update …]`, which compiles with the bundled GCC and links `Metroid Dread_code.dll` beside the exe. There's no CLI argument for the dump.
 - **Where things live:**
   - `Metroid Dread.ini` (settings);
@@ -131,7 +129,7 @@ Audited 2026-11-06. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Game data:** none in the zip. `dread_v210_patches.json` holds the author's replacement lines, anchored by hashes of the generated C. The manifest holds names, sizes and SHA-1s only. So the entry keeps the default `archive`.
 
-**Couldn't verify:** `Metroid Dread.exe` against its source (no CI); SDL2 and the five conda DLLs; the exact version inside the user's update NSP.
+**Couldn't verify:** `Metroid Dread.exe` against its source (no CI); SDL2 and the five conda DLLs.
 
 ---
 
@@ -143,7 +141,6 @@ Audited 2026-11-06. Static analysis only. Nothing downloaded was run or loaded. 
 - **Metroid Prime Remastered v1.0.0, no updates** (title `010012101468C000`, one worldwide release).
 - Either the **NSP or XCI** as dumped, with your `prod.keys`, or a **decrypted folder with `exefs\` + `romfs\`**. NSZ/XCZ must be decompressed first.
 - Keys are looked for next to the package, in `%USERPROFILE%\.switch\prod.keys`, or in Ryujinx's or yuzu's folder.
-- The user has no dump of it.
 - **Handover:** the start screen's picker → Set up. It recompiles with the bundled Zig into `extracted\primegame.dll`. A package is played in place; a folder is copied into `extracted\` (about 7 GB). `--play` and `--preload-shaders` skip the start screen once set up. There's no CLI for the dump.
 - **Where things live** (all beside the exe on Windows):
   - `primerecomp.ini`, `save\`, `mods\`, `cache\`;
@@ -181,7 +178,7 @@ Audited 2026-11-06. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Which repo is real:** they are **one repo**. `drakolordx7/pokopia-recomp` redirects to `drakolordx7/switch2-recomp`: the API returns the same repo id, the same stars (474) and the same forks (46). The README and download link still say pokopia-recomp, and commit `12fce85` is literally "Rename to Pokopia Recomp". It is a **Switch 2** port (`game.toml`: `platform = "switch2"`, title `0400A3A01EE4C000`).
 
-**Verdict: low–medium (provenance). Add it** (`console: "Switch 2"`). The user has no dump.
+**Verdict: low–medium (provenance). Add it** (`console: "Switch 2"`).
 
 **What it needs**
 - Pokémon Pokopia with **update 2.0.1a** (`2.0.1 (update 655360)`). The launcher checks the SHA-256 of all five ExeFS files (main `8a8ce87b…a336f`).
@@ -231,6 +228,6 @@ Audited 2026-11-06. Static analysis only. Nothing downloaded was run or loaded. 
 
 - **Add all four.** Each is low–medium for the same reason: hand-uploaded, unsigned builds with no release CI, from authors who rely heavily on AI. In each case every bundled third-party toolchain that could be checked is byte-identical to upstream, the shipped scripts equal the tags, and no binary has unexplained network code.
 - **totk** is the strongest: a large real community, upstream-identical llvm-mingw/Python/SDL3, and no network in the game.
-- **dread** replaces the Eden `metroid-dread` tile, but only after the user extracts the XCI + 2.1.0 update to folders. Turn its update check off.
+- **dread** replaces the Eden `metroid-dread` tile, but only for a dump extracted to folders (XCI + 2.1.0 update). Turn its update check off.
 - **mprimer:** re-check when v0.0.8 adds its updater.
 - **pokopia** is Switch 2 and very early.

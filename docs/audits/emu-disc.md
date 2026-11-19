@@ -86,7 +86,7 @@ The existing version compare works with this:
 - `Dolphin.exe` (22.7 MB) and `Updater.exe` are unsigned. `DolphinTool.exe` ships too.
 - Bundled DLLs: only Qt6 (Core/Gui/Svg/Widgets). Everything else is linked statically.
 - Imports are what you'd expect: input (dinput8, hid, bthprops for Wii Remote passthrough), networking (ws2_32, iphlpapi, bcrypt/crypt32/secur32 for SSL), OpenGL, WinRT (Windows.Gaming.Input).
-- It needs the VC++ 14.51 runtime. `build_info.txt` names it, and this PC has 14.51.36247.
+- It needs the VC++ 14.51 runtime. `build_info.txt` names it.
 
 **Online services**, from strings and source:
 - `analytics.dolphin-emu.org/report`. The backend only exists when `[Analytics] Enabled=True`, which defaults to False. `PermissionAsked` defaults to False, so a prompt appears at first start, **including in `-b` batch mode**. Answer No.
@@ -100,7 +100,7 @@ The existing version compare works with this:
   - RetroAchievements (off);
   - WiiLink / RC24 (off by default, `EnableWiiLink=False`);
   - Broadband Adapter modes.
-- **Tools > Perform Online System Update** posts to `fakenus.dolphin-emu.org`, then downloads Wii system titles from Nintendo's CDN. It is user-triggered only. **Don't use it.** Firmware and the Wii Menu should come from the user's own console (BootMii NAND backup).
+- **Tools > Perform Online System Update** posts to `fakenus.dolphin-emu.org`, then downloads Wii system titles from Nintendo's CDN. It is user-triggered only. **Don't use it.** Firmware and the Wii Menu should come from a user's own console (BootMii NAND backup).
 
 **Setup**
 - Portable mode: `portable.txt` next to `Dolphin.exe` puts data in `<exe dir>\User\`. That is case 1 in `UICommon::SetUserDirectory`.
@@ -159,7 +159,7 @@ The existing version compare works with this:
 - Portable mode: `portable.ini` or `portable.txt` next to the exe, or the `-portable` flag. In `Pcsx2Config.cpp`, **the contents of portable.txt are a sub-path**, and DataRoot = AppRoot + that path.
 - The entry writes `portable.txt` containing `user`, so all data lands in `user\` (inis, bios, memcards, sstates, logs …). `user` and `portable.txt` are both in the launcher's default preserve list.
 - Without it, PCSX2 uses `Documents\PCSX2`.
-- **BIOS:** the user's `scph39001.bin` is a PS2 (USA, SCPH-39001) BIOS: put it in `user\bios`. **`SCPH1001.BIN` is a PS1 BIOS**: it belongs to DuckStation, not PCSX2.
+- **BIOS:** a PS2 BIOS such as `scph39001.bin` (USA, SCPH-39001) goes in `user\bios`. **`SCPH1001.BIN` is a PS1 BIOS**: it belongs to DuckStation, not PCSX2.
 - Games folder: the first-run setup wizard, or Settings > Game List.
 - Formats (`VMManager::IsDiscFileName`): `.iso .bin .img .mdf .gz .cso .zso .chd`, plus `.elf`. There is **no `.cue` and no `.m3u`**: load the .bin or convert to CHD.
 - **CLI** (`QtHost::ParseCommandLineOptions`):
@@ -184,7 +184,7 @@ The existing version compare works with this:
 - **Licence change:** commit 7f4e5d55d on **2024-09-01** relicensed it from GPL-3.0 to **CC BY-NC-ND 4.0**.
   - The README says redistributing **unmodified** releases is allowed, but "pre-configured settings and packages are considered modifications".
   - `AutoUpdaterDialog::warnAboutUnofficialBuild()` shows a 10-second nag on unofficial builds.
-  - The launcher installs the official zip unchanged and only writes settings at run time, so it stays within those terms. The user's private archive repo keeps the unmodified zip.
+  - The launcher installs the official zip unchanged and only writes settings at run time, so it stays within those terms.
 - Since 2025, Linux is AppImage only (Flatpak builds were removed 2025-10-16). That doesn't affect Windows.
 - **No telemetry.**
 
@@ -280,7 +280,7 @@ The existing version compare works with this:
 | PPSSPP | `["--fullscreen", "--pause-menu-exit", "%ROM%"]` |
 
 ## Not verified
-- Nothing was run, so none of these is confirmed on this PC:
+- Nothing was run, so none of these is confirmed:
   - the portable-mode switches;
   - the `-C` config override;
   - `-nogui` combined with a first-run wizard;

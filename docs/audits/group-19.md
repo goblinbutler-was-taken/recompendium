@@ -14,7 +14,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in `audit-colosseum\` (both portable exes, both unpacked apps and asars, the official Electron zip, the npm tarballs) or in `audit-ttyd\` (the zip, its extracted files, and the upstream Dawn, nod and SDL3 packages).
 
-**The user's dumps.** `gcn\Pokemon Colosseum (USA).nkit.iso` (GC6E01, revision 0, 660,795,392 bytes) and `gcn\Paper Mario - The Thousand-Year Door (USA).nkit.iso` (G8ME01, revision 0, 605,339,648 bytes). Both are the right release for these ports. Both are NKit images, and neither port verifies a whole-disc hash:
+**Dumps.** The ports want the USA discs: Pokémon Colosseum `GC6E01` revision 0 and Paper Mario: The Thousand-Year Door `G8ME01` revision 0. Many dumps of both are NKit images, and neither port verifies a whole-disc hash:
 - **Colosseum accepts an NKit .iso as it is.** Its source says so in as many words (`src/disc.js`: "An NKit .iso isn't here: it's a GameCube image whose file table points at every file (only the junk between them is gone), so the game reads it"). The launcher checks the disc ID, the revision byte and that the image is long enough to hold every file in its file table. The game itself only checks for `GC6E01` and reads through the file table.
 - **Paper Cut should accept it, but nothing says so.** It opens discs with Aurora's nod library, which reads a `.nkit.iso` as a plain (short) ISO, and Paper Cut then checks the disc ID and a few marker files through the file table. NKit isn't mentioned in its docs, source or issues, and I couldn't run it. If it is refused or misbehaves, convert the image to a plain ISO first: Dolphin (right-click the game > Convert File > ISO) or NKit's `ConvertToISO.exe`.
 
@@ -77,7 +77,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Self-updater: the red flag for this launcher, same as SMS.** `setupAppUpdater` (`src/main.js`) skips electron-updater only when `PORTABLE_EXECUTABLE_DIR` is set, which only the portable stub does. This launcher runs the unpacked `Colosseum Launcher.exe` directly, `resources\app-update.yml` is present, and `autoDownload` and `autoInstallOnAppQuit` are on. So with "Update automatically" on (the default) it checks 10 seconds after start and every 30 minutes, downloads `Colosseum-Launcher-Setup-<v>.exe`, checks it against the sha512 in `latest.yml` (same release: integrity, not authorship), and installs it silently on quit into `%LOCALAPPDATA%\Programs`. **Fix: turn off Settings > Launcher > Update automatically** on first open; the entry's notes say so. Stable never takes a prerelease; Beta and PR previews are opt-in channels.
 
-**Game data:** none in the asset. The background art is the launcher's own, the Pokédex models are read from the user's disc at run time, and the game is compiled on the PC. So the entry keeps the default `archive`. Two things to know: the built game under `%APPDATA%\colosseum-launcher\game` is compiled decompiled code (keep it out of git/LFS), and the "HD textures" are all 7,498 of the game's textures upscaled 4×, hosted on the author's GitHub and downloaded at setup.
+**Game data:** none in the asset. The background art is the launcher's own, the Pokédex models are read from the disc at run time, and the game is compiled on the PC. So the entry keeps the default `archive`. Two things to know: the built game under `%APPDATA%\colosseum-launcher\game` is compiled decompiled code (keep it out of git/LFS), and the "HD textures" are all 7,498 of the game's textures upscaled 4×, hosted on the author's GitHub and downloaded at setup.
 
 **Option the main agent may want (not in the entry).** Adding `"env": { "PORTABLE_EXECUTABLE_DIR": "%GameDir%" }` would put the unpacked launcher in its own portable mode: electron-updater is never loaded (only a "newer version is out" notice), and all data, the game build and the saves go to `Colosseum-Launcher-Portable\` inside the game folder (which would then need `"preserve": ["Colosseum-Launcher-Portable"]`). That removes the "turn off Update automatically" step. I read this from `src/portable.js` and `src/main.js` but could not run it, and it would put several GB of toolchain and compiled game code inside `recomps\colosseum`, so I left the entry modelled on `sms`.
 
@@ -146,8 +146,8 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 ### Overall
 
-- **colosseum:** low. Add it, following stable (v0.3.0), set up like `sms`. CI-built from a verified commit, packaged code equal to the tag, Electron and npm files equal to their official releases, every setup download hash-pinned. Turn off its own "Update automatically" (it would install a second copy), and note the 10-minute usage heartbeat. The user's `Pokemon Colosseum (USA).nkit.iso` (GC6E01, revision 0) is the right disc, and the launcher's source says NKit .iso images are accepted as they are.
-- **ttyd:** low–medium. Add it with `"archive": false`. No better TTYD port exists. Hand-built and unsigned, entirely AI-written, with an update check and "paper notes" contacting the internet by default, a `papercut://` handler written to HKCU at each start, and its own in-place updater (don't use it). The upstream DLLs are byte-identical and nothing hostile was found. The user's `Paper Mario - The Thousand-Year Door (USA).nkit.iso` (G8ME01) is the right disc; NKit should load because nothing hashes the disc, but that is unconfirmed, and a plain ISO from Dolphin's Convert File is the fallback.
+- **colosseum:** low. Add it, following stable (v0.3.0), set up like `sms`. CI-built from a verified commit, packaged code equal to the tag, Electron and npm files equal to their official releases, every setup download hash-pinned. Turn off its own "Update automatically" (it would install a second copy), and note the 10-minute usage heartbeat. It wants GC6E01 revision 0, and the launcher's source says NKit .iso images are accepted as they are.
+- **ttyd:** low–medium. Add it with `"archive": false`. No better TTYD port exists. Hand-built and unsigned, entirely AI-written, with an update check and "paper notes" contacting the internet by default, a `papercut://` handler written to HKCU at each start, and its own in-place updater (don't use it). The upstream DLLs are byte-identical and nothing hostile was found. It wants G8ME01; NKit should load because nothing hashes the disc, but that is unconfirmed, and a plain ISO from Dolphin's Convert File is the fallback.
 
 ---
 
@@ -164,17 +164,13 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any of the four folders (each zip and its extracted files).
 
-**The user's dumps.** All four are in `a ROM folder` and all four fit:
-- `wii\Metroid Prime 3 - Corruption (USA).iso`: RM3E01 revision 0, the only disc Corruption_3 PC accepts.
-- `n64\Mario Party.z64` (SHA-1 `1159bd56…34f3`), `n64\Mario Party 2.z64` (`166eda1c…d6e3`) and `n64\Mario Party 3.n64` (`6beb80ff…8259` once in .z64 order): each is exactly the SHA-1 its recomp names in `src/main/main.cpp` and the README.
-
 **Finding the Prime 3 port.** Odrannnn (author of `mprime` and `mprime2`) has no Prime 3 port: the account's seven repos are MetroidPrimePort, MetroidPrime2Port and five forks. `gh search repos` for "metroid prime 3", "MetroidPrime3", "prime 3 corruption", "RM3E01" and the recomp/port variants turns up one PC port, `bonllavier/Corruption_3-PC`. Everything else is trackers, a randomizer patcher, a QoL mod and a Dolphin build.
 
 ---
 
 ### 1. mprime3: bonllavier/Corruption_3-PC v0.1.6
 
-**Verdict: medium (provenance). Don't add; the user decides.** Nothing I found is malicious, and a good deal checks out. But this is a 157 MB unsigned exe, built on one person's PC, from source that is not published anywhere, and it contains network code (an update check that is on by default, a RetroAchievements sign-in, Wii socket emulation). `nsmbwii`, the other WiiCompiled port in the library, got Low–medium because its strings could be traced to public source. Here there is no source to trace to, which is the same reason Project Gotham Racing 4 was held at Medium.
+**Verdict: medium (provenance). Held.** Nothing I found is malicious, and a good deal checks out. But this is a 157 MB unsigned exe, built on one person's PC, from source that is not published anywhere, and it contains network code (an update check that is on by default, a RetroAchievements sign-in, Wii socket emulation). `nsmbwii`, the other WiiCompiled port in the library, got Low–medium because its strings could be traced to public source. Here there is no source to trace to, which is the same reason Project Gotham Racing 4 was held at Medium.
 
 **Releases.** v0.1.1 (2026-10-25), v0.1.2, v0.1.3, v0.1.5, **v0.1.6 (2026-11-01 23:32 UTC)**. None is a prerelease. Assets: `Corruption_3-PC-v0.1.6-win64.zip` (88,583,374 bytes, SHA-256 `6b1a5135…a0165`, which equals GitHub's digest, the `.sha256` asset and the release notes) and the `.sha256` file. 593 downloads.
 
@@ -224,7 +220,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Couldn't verify:** anything about the exe against source, because none is published (also a GPL question: the port distributes a modified GPL-3.0 runtime without its source); the SDL3, libpng and zlib DLLs against upstream; the VirusTotal figures; what `WII_COMPILED_PRIME_CHECK_UPDATES` accepts.
 
-**If the user says yes:** the entry is ready. Suggested use: leave RetroAchievements signed out, turn the update check off in F1 > Info, and leave `[network]` and `[discord]` off.
+**If it is added:** the entry is ready. Suggested use: leave RetroAchievements signed out, turn the update check off in F1 > Info, and leave `[network]` and `[discord]` off.
 
 ---
 
@@ -235,7 +231,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 **Releases.** 15 since 2026-10-29 (v0.1.0–v0.1.2 are prereleases, v0.2.0 onward stable); **v0.2.11 (2026-11-11 03:47 UTC)**. Assets: `MarioPartyRecompiled-v0.2.11-windows-x64.zip` (24,352,413 bytes, SHA-256 `6f2bffd3…384ca`, equal to GitHub's digest) and a Linux `.tar.gz`. A new build has come out every day or two.
 
 **What it needs**
-- **Mario Party (USA)**, 32 MiB, SHA-1 `1159bd56730094bfc71be30113e1cfc8bacf34f3` as a big-endian `.z64`. `src/main/main.cpp` registers the game by the XXH3 of that file (`0x19f905a0cbc9fe8f`) and names the SHA-1 beside it. The runtime byte-swaps `.n64`/`.v64` before hashing. Other regions are refused. **The user's `Mario Party.z64` matches.**
+- **Mario Party (USA)**, 32 MiB, SHA-1 `1159bd56730094bfc71be30113e1cfc8bacf34f3` as a big-endian `.z64`. `src/main/main.cpp` registers the game by the XXH3 of that file (`0x19f905a0cbc9fe8f`) and names the SHA-1 beside it. The runtime byte-swaps `.n64`/`.v64` before hashing. Other regions are refused.
 - **Handover:** Load ROM in the launcher window stores the ROM as `<game_id>.z64` in the app folder (`librecomp/src/recomp.cpp`: `config_path / (game_id + ".z64")`), that is `%LOCALAPPDATA%\MarioPartyRecompiled\marioparty.n64.us.1.0.z64`. The entry copies the dump there (`copyTo`), as the Banjo and Dinosaur Planet entries do. A stored file with the wrong hash is deleted at startup. There is no ROM argument. `--boot` starts the game without the launcher menu once a ROM is stored; `--window WxH` sets the window size.
 - **Where things live:** `%LOCALAPPDATA%\MarioPartyRecompiled\`: `general.json`, `graphics.json`, `controls.json`, `sound.json`, `mods.json`, `saves\` (4 Kbit EEPROM), `mods\`, `mod_config\`. A `portable.txt` in the working directory moves it all beside the exe (RecompFrontend `file.cpp`). No log file.
 - **Requirements:** a D3D12 or Vulkan GPU (RT64) and the VC++ 2015–2022 x64 runtime.
@@ -266,7 +262,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 **Verdict: low–medium (provenance). Add it.** Same author, same engine (`n64hub/mario-party-engine`), same release script and the same findings as Mario Party.
 
 - **Releases:** 15 since 2026-10-29 (v0.1.0 is a prerelease); **v0.2.13 (2026-11-11 03:51 UTC)**. `MarioParty2Recompiled-v0.2.13-windows-x64.zip`, 25,094,320 bytes, SHA-256 `d5afdaee…ee919` (equals GitHub's digest). 31 stars, 3 issues, 209 commits since 2026-10-26.
-- **ROM:** Mario Party 2 (USA), 32 MiB, SHA-1 `166eda1c05670d337e2c3f15a5db528ae1e5d6e3` (XXH3 `0xd2dbfb3b4d7a5e81` in `main.cpp`). **The user's `Mario Party 2.z64` matches.** Stored as `%LOCALAPPDATA%\MarioParty2Recompiled\marioparty2.n64.us.1.0.z64`; the entry copies it there. 4 Kbit EEPROM saves in `saves\`.
+- **ROM:** Mario Party 2 (USA), 32 MiB, SHA-1 `166eda1c05670d337e2c3f15a5db528ae1e5d6e3` (XXH3 `0xd2dbfb3b4d7a5e81` in `main.cpp`). Stored as `%LOCALAPPDATA%\MarioParty2Recompiled\marioparty2.n64.us.1.0.z64`; the entry copies it there. 4 Kbit EEPROM saves in `saves\`.
 - **Provenance:** tag v0.2.13 is commit `20e50b8f`; CI run 42953943863 on it succeeded (same no-ROM, no-link workflow). Merge 03:37:04, exe link time 03:48:28, asset uploaded 03:51:02 UTC by `amazingalek`.
 - **Zip:** `MarioParty2Recompiled.exe` (24.1 MB, unsigned) has **exactly the same import list** as the Mario Party exe: no network, process-launch or registry imports, and the same three font-licence URLs. `SDL2.dll`, `dxcompiler.dll`, `dxil.dll`, the fonts and `recompcontrollerdb.txt` are the same files as in the Mario Party zip. All 32 asset files equal the v0.2.13 tag.
 - **Network / updater:** none.
@@ -278,7 +274,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 **Verdict: low–medium (provenance). Add it.** The same again. Its README says the repo "started from Mario Party: Recompiled".
 
 - **Releases:** 20 since 2026-10-30, all stable; **v0.2.19 (2026-11-11 03:57 UTC)**. `MarioParty3Recompiled-v0.2.19-windows-x64.zip`, 26,258,976 bytes, SHA-256 `ef36f94e…1f826` (equals GitHub's digest). 30 stars, 9 issues (three "Failed to allocate memory" reports, all closed), 208 commits since 2026-10-26.
-- **ROM:** Mario Party 3 (USA), 32 MiB, SHA-1 `6beb80ff822b96bcf85dcdb512e8b2b7969d8259` (XXH3 `0x39f865d6ec68e629`). **The user's `Mario Party 3.n64` matches** (the SHA-1 is of its .z64 order; the launcher's `copyTo` converts it, and the game would too). Stored as `%LOCALAPPDATA%\MarioParty3Recompiled\marioparty3.n64.us.1.0.z64`. 16 Kbit EEPROM saves in `saves\`.
+- **ROM:** Mario Party 3 (USA), 32 MiB, SHA-1 `6beb80ff822b96bcf85dcdb512e8b2b7969d8259` (XXH3 `0x39f865d6ec68e629`). The SHA-1 is of the .z64 byte order; for a `.n64` dump the launcher's `copyTo` converts it, and the game would too. Stored as `%LOCALAPPDATA%\MarioParty3Recompiled\marioparty3.n64.us.1.0.z64`. 16 Kbit EEPROM saves in `saves\`.
 - **Provenance:** tag v0.2.19 is commit `564bd3d7`; CI run 42953950868 on it succeeded. Merge 03:37:08, exe link time 03:54:55, asset uploaded 03:57:03 UTC by `amazingalek`.
 - **Zip:** `MarioParty3Recompiled.exe` (27.9 MB, unsigned), the same import list as the other two, the same DLLs and assets; all 32 asset files equal the v0.2.19 tag.
 - **Network / updater:** none.
@@ -287,9 +283,9 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 ### Overall
 
-- **mprime3: medium, held.** The only Prime 3 PC port there is, and Odrannnn has none. It is a docs-only repo: the exe is hand-built from unpublished source, with an update check on by default and a RetroAchievements sign-in. Its third-party files are genuine and Defender is clean, but nothing about the exe itself can be checked. The user's RM3E01 revision 0 ISO is exactly what it wants. The entry is written (`archive: false`, no `provide`: the port only takes the disc through its own picker, a `game` folder or `Config.toml`).
-- **marioparty, marioparty2, marioparty3: low–medium, add.** Original AI-written recomps by one maintainer, fully public, with no network code. The releases are hand-built because CI has no ROM. All three of the user's ROMs match the required SHA-1s, and the launcher can hand each over with `copyTo`.
-- **For the main agent:** (1) mprime3 needs the user's yes. (2) If it is added, choose between the one-time picker (as written) and a 4.38 GB `copyTo` into `game\`. (3) The Mario Party exes hold recompiled game code like every N64Recomp entry; I kept the default `archive` to match `banjo`/`zelda64`. (4) n64hub publishes a build of each game every day or two, so auto-update will be busy.
+- **mprime3: medium, held.** The only Prime 3 PC port there is, and Odrannnn has none. It is a docs-only repo: the exe is hand-built from unpublished source, with an update check on by default and a RetroAchievements sign-in. Its third-party files are genuine and Defender is clean, but nothing about the exe itself can be checked. It wants RM3E01 revision 0. The entry is written (`archive: false`, no `provide`: the port only takes the disc through its own picker, a `game` folder or `Config.toml`).
+- **marioparty, marioparty2, marioparty3: low–medium, add.** Original AI-written recomps by one maintainer, fully public, with no network code. The releases are hand-built because CI has no ROM. The launcher can hand each over with `copyTo`.
+- **Open decisions:** (1) whether to add mprime3. (2) If it is added, choose between the one-time picker (as written) and a 4.38 GB `copyTo` into `game\`. (3) The Mario Party exes hold recompiled game code like every N64Recomp entry; I kept the default `archive` to match `banjo`/`zelda64`. (4) n64hub publishes a build of each game every day or two, so auto-update will be busy.
 
 ---
 
@@ -304,10 +300,6 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 | Arceuszada | **Medium-high: don't add** | CarlosExabyte by hand | no | exe keeps ZA Recomp's updater (curl + tar, no hash); its links point at a GitHub account that does not exist | yes (unhashed) | not written |
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any of the five folders: Star Fox's two zips and their extracted files, LZ&A Recomp's two zips and their extracted files, and Arceuszada's zip with its extracted files.
-
-**The user's dumps.** Names only were read.
-- `a ROM folder` holds one file, the Ocarina of Time `.nup`. There is **no Switch 2 Star Fox dump**. The four Star Fox files in the ROM folders are other games: `snes\Star Fox.smc` (1993), `snes\Star Fox 2.smc`, `n64\Star Fox 64.n64` (already used by the Starship tile) and `gcn\Star Fox Adventures.iso`. **None of them is what SpaceAnimalsRecomp needs.**
-- `a ROM folder` holds 10 entries (Animal Crossing, Metroid Dread + update, Breath of the Wild, Triangle Strategy, Xenoblade 3 + update, Xenoblade DE, `prod.keys`, a Google doc). **Nothing named Arceus.** The `prod.keys` there is what the pla setup would use.
 
 ---
 
@@ -361,7 +353,7 @@ The zip unpacks into one folder, `SpaceAnimalsRecomp-1.0.2\` (4,321 files, 485 M
 
 **Game data:** none in the zip apart from the six clips above, so the entry keeps the default `archive`. If recorded gameplay should not go into the archive repo, set `"archive": false`.
 
-**Couldn't verify:** `lanceur.exe` against its source (hand-built); the title ID against an independent source; gameplay; whether a `.nup` from the user's dumper is the container version `tools\nup.py` reads; AMD and Intel GPUs.
+**Couldn't verify:** `lanceur.exe` against its source (hand-built); the title ID against an independent source; gameplay; whether a `.nup` from a given dumper is the container version `tools\nup.py` reads; AMD and Intel GPUs.
 
 ---
 
@@ -394,7 +386,7 @@ The zip unpacks into one folder, `SpaceAnimalsRecomp-1.0.2\` (4,321 files, 485 M
   - `.nsz`/`.xcz` are refused. One worldwide title, so a US dump fits.
   - The `README.txt` inside the zip is out of date here: it still says packed files are not accepted. The source at the tag and the start screen's own messages say they are.
 - **Handover:** `PLARecomp.exe` > **Set up game** > **Select game folder…**. It copies or unpacks the files, then generates the C code (bundled Python: capstone, unicorn, lz4) and compiles `lasgame.dll` with the bundled Zig, using a shipped profile (`gamelib-src\pgo.profdata`, 16.8 MB of LLVM profile counters, no game code). Several minutes on a big CPU, about 25 GB free. Then **Play**; the first start prepares shaders. `--play` (or "Skip the launcher") starts the game directly afterwards.
-  - The start screen also honours **`LARECOMP_SETUP_DIR=<folder>`** (set up from that folder at once). The launcher here only substitutes `%ROM%` with a file path, not its folder, so the entry has no `provide`; picking `a ROM folder` once does the same.
+  - The start screen also honours **`LARECOMP_SETUP_DIR=<folder>`** (set up from that folder at once). The launcher here only substitutes `%ROM%` with a file path, not its folder, so the entry has no `provide`; picking the dump folder once does the same.
 - **Where things live** (all beside the exe; on Windows the data root is the exe's folder): `extracted\` (exefs, romfs.bin, the compiled game code), `save\save_0\` (the Switch's own save files; PKHeX opens them), `larecomp.ini`, `cache\`, `mods\<name>\` (LayeredFS-style; the zip brings one, "Lush Foliage", off until switched on), `plugins\`, `lua\` (scripts, if Legends Lua is on), `pokemon\export|import\` (`.pa8` files), `lasrecomp.log`.
 - **Requirements:** Windows 10/11, AVX2, Vulkan 1.3. Status by its README: playable into the open world (Jubilife Village); "only the beginning of the game has been tested", on Linux with an RTX 4090; "the Windows build is tested under Wine".
 
@@ -414,7 +406,7 @@ The zip unpacks into one folder, `SpaceAnimalsRecomp-1.0.2\` (4,321 files, 485 M
 
 **Network: everything it contacts**
 1. **No update check, no self-updater, no telemetry.** The runtime sources have no HTTP client and no project URL.
-2. **Local wireless (`runtime/services/ldn.c`).** The game's "Nearby" Link Trades and battles are answered by the port: when the game initialises local wireless (`nn::ldn::Initialize`; by the notes, when you open a local trade at Simona's) it binds **UDP 39100 on all of this PC's addresses** (loopback only if that fails; plus 39101 on loopback as a slot marker), broadcasts on the LAN to find other copies, and then carries the game's own UDP sockets between them. Unencrypted and unauthenticated, like a Switch's local wireless. Internet requests from the game are refused ("nothing ever goes to the internet").
+2. **Local wireless (`runtime/services/ldn.c`).** The game's "Nearby" Link Trades and battles are answered by the port: when the game initialises local wireless (`nn::ldn::Initialize`; by the notes, when you open a local trade at Simona's) it binds **UDP 39100 on all of the PC's addresses** (loopback only if that fails; plus 39101 on loopback as a slot marker), broadcasts on the LAN to find other copies, and then carries the game's own UDP sockets between them. Unencrypted and unauthenticated, like a Switch's local wireless. Internet requests from the game are refused ("nothing ever goes to the internet").
 3. **PKHeX Link (off by default; Settings).** `pkhex_link = 1` listens on **TCP 6000 on 127.0.0.1**, `= 2` on every interface. It speaks sys-botbase's text protocol: **anyone who can reach the port can read and write the game's memory** (addresses inside the guest window only). Leave it off, or on "this PC".
 4. **Steam relay plugin (off by default; Mods page).** Carries local-wireless traffic to Steam friends through Steam's relay: `steamrelay-helper.exe` loads `steam_api64.dll` from your own Steam install and registers as Spacewar (app 480). Only friends' messages are accepted.
 5. **Plugins in general.** `plugins\*.dll` are loaded into the game at start. The two shipped ones are opt-in (`plugins_on` in `larecomp.ini`); **any other DLL placed there is on by default**, and the Mods page can install a `.dll`. Legends Lua runs `lua\*.lua` with full access to the game's memory.
@@ -442,6 +434,6 @@ The zip unpacks into one folder, `SpaceAnimalsRecomp-1.0.2\` (4,321 files, 485 M
 
 ### Overall
 
-- **starfox-s2:** low-medium. Add. It is the Switch 2 Star Fox (2026) and needs a `.nup` of program `0400E88025B1A000` with update 2.0.0 (v131072). **The user has no such dump**; their SNES, N64 and GameCube Star Fox files are different games. Hand-built by one new author, but scripts equal the tag and GCC, glslang, Python and the wheels are byte-identical to upstream. The launcher checks GitHub at start (switchable); the game is offline. Needs 32 GB RAM.
-- **pla:** low-medium. Add **LZ&A Recomp's Arceus branch from GitLab**, not Arceuszada. Needs the base game, the 1.1.1 update and prod.keys; **the user has no Arceus dump**. No update check; LAN trades open sockets only on demand; PKHeX Link, the Steam relay and Lua scripting are off by default. The zips are hand-uploaded with no checksum, and it is a release candidate tested mostly on Linux.
+- **starfox-s2:** low-medium. Add. It is the Switch 2 Star Fox (2026) and needs a `.nup` of program `0400E88025B1A000` with update 2.0.0 (v131072). The SNES, N64 and GameCube Star Fox titles are different games. Hand-built by one new author, but scripts equal the tag and GCC, glslang, Python and the wheels are byte-identical to upstream. The launcher checks GitHub at start (switchable); the game is offline. Needs 32 GB RAM.
+- **pla:** low-medium. Add **LZ&A Recomp's Arceus branch from GitLab**, not Arceuszada. Needs the base game, the 1.1.1 update and prod.keys. No update check; LAN trades open sockets only on demand; PKHeX Link, the Steam relay and Lua scripting are off by default. The zips are hand-uploaded with no checksum, and it is a release candidate tested mostly on Linux.
 - **Arceuszada:** medium-high, don't add: no source for its exe, upstream names stripped, and an updater whose links point at an unregistered GitHub account.

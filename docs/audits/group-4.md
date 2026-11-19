@@ -171,7 +171,7 @@ None of the five shows signs of malware: no stealers, persistence, miners, encod
 - Build run 39710178901 (push to main, commit `3232792d`) ran on hosted ubuntu-24.04 and windows-latest runners. All assets were uploaded by `github-actions[bot]`.
 - The `SHA256SUMS` asset says `08c92e94…  tlg-windows-x86_64.zip`, which equals the archive. The CI log lists the zip at 113657792 bytes, which also matches.
 - The workflow's "Delete older builds" step deletes previous Actions runs, so older CI evidence is pruned. It also posts each release to a Discord webhook from CI; that is a CI secret and nothing client-side.
-- The source is public. The game needs the user's PS4 dump plus an optional `libSceNgs2.sprx` in `system_lib\`.
+- The source is public. The game needs a PS4 dump plus an optional `libSceNgs2.sprx` in `system_lib\`.
 
 **Signatures**
 - Unsigned:

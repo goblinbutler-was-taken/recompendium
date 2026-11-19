@@ -2,9 +2,9 @@
 
 Static analysis only. Nothing downloaded was run, installed or loaded, and nothing under `recomps\` was touched. Downloads and extracts are in `<scratchpad>\audit-<slug>\`. The scripts I wrote for this audit are in `<scratchpad>\g16scripts\`:
 - `ed25519-verify.js`: checks a release's `SHA256SUMS.sig` against a raw Ed25519 public key with Node's `crypto`;
-- `identify.mts` and `match.mts`: run the launcher's own `identifyFile` / `matchRom` on the user's dumps (read-only).
+- `identify.mts` and `match.mts`: run the launcher's own `identifyFile` / `matchRom` on reference dumps (read-only).
 
-The user's dumps were only listed and their headers read.
+The reference dumps were only listed and their headers read.
 
 | Slug | Verdict | Built by | Signed? | Network | Self-updater | Entry |
 |---|---|---|---|---|---|---|
@@ -30,7 +30,7 @@ The user's dumps were only listed and their headers read.
 - **All four US discs, as raw .bin (2352-byte sectors).**
 - `Unpacker.getIsoReader` reads the primary volume descriptor at sector 16 of every file in `isos\` and wants system ID `PLAYSTATION` and volume IDs **`SCUS94491`, `SCUS94584`, `SCUS94585`, `SCUS94586`** (discs 1-4). It names the European (SCES-03043…03047 ×4 languages), Japanese (SCPS-10119…10122) and Asian (SCPS-45461…45464) discs as "wrong region" and refuses them.
 - There is no hash check. A `.cue` is never read: it is too small to hold sector 16, so it is skipped.
-- **The user's set fits:** `Legend of Dragoon, The (USA) (Disc 1-4).bin`, single-track `MODE2/2352`. I read their PVDs: the volume IDs are exactly the four above. The launcher reads them as PS1 serials `SCUS-94491`, `SCUS-94584`, `SCUS-94585` and `SCUS-94586` from both the .bin and the .cue. With `ext: ["bin"]` each spec picks the .bin (`match.mts`).
+- **A USA set fits:** four single-track `MODE2/2352` .bin/.cue dumps. I read their PVDs: the volume IDs are exactly the four above. The launcher reads them as PS1 serials `SCUS-94491`, `SCUS-94584`, `SCUS-94585` and `SCUS-94586` from both the .bin and the .cue. With `ext: ["bin"]` each spec picks the .bin (`match.mts`).
 
 **Handover.**
 - There is no CLI, env or picker. The game polls `isos\` (beside `launch.bat`) once a second until all four discs are there.
@@ -122,7 +122,7 @@ The user's dumps were only listed and their headers read.
 - An Xbox disc image of Halo: CE, **any version or region**. PAL maps are converted to play like NTSC.
 - `port/linux/src/xiso.c` (used on Windows too) reads an **xiso** (partition at 0) or a **full redump ISO**: it tries `0x0FD90000`, `0x02080000` and `0x18300000` for `MICROSOFT*XBOX*MEDIA`.
 - No hash is checked.
-- **The user's `Halo (USA).iso` (4,699,979,776 bytes) is an xiso**: `MICROSOFT*XBOX*MEDIA` is at offset 0x10000, and nothing is at the XGD partition offsets. It fits.
+- **A plain xiso fits:** in a 4,699,979,776-byte `Halo (USA).iso`, `MICROSOFT*XBOX*MEDIA` is at offset 0x10000, and nothing is at the XGD partition offsets.
 
 **Handover**
 - If `maps\` is missing at start, a message box offers to extract it.

@@ -3,11 +3,11 @@
 Audited in parallel parts, one per batch of projects. Static analysis only: nothing downloaded was run or loaded. Each
 part below keeps its own summary table and per-project sections.
 
-Added to games.json: pw2, newsnap, feengage, lm3, splatraiders-s2. Not added: oot-mp-s2 (kept out by the owner after this audit).
+Added to games.json: pw2, newsnap, feengage, lm3, splatraiders-s2. Not added: oot-mp-s2 (kept out after this audit).
 
 ### 1. pw2: danicenador/gen5-recomp v0.1.0
 
-**Verdict: low (security). Add it if you want the tile, but nothing can play it yet on this PC: you have no White 2 dump and no MinGW gcc.** The release zip was built by GitHub Actions from the tagged commit, its docs match the tag, and neither the exe nor its source has any network code. As a game it is a day-old v0.1.0. White 2 plays from New Game past the first gym to Castelia City, saves and reloads. Some 3D effects are missing (fog, edge marking, shadow polygons).
+**Verdict: low (security). Add it. Playing it needs a White 2 dump and a MinGW gcc.** The release zip was built by GitHub Actions from the tagged commit, its docs match the tag, and neither the exe nor its source has any network code. As a game it is a day-old v0.1.0. White 2 plays from New Game past the first gym to Castelia City, saves and reloads. Some 3D effects are missing (fog, edge marking, shadow polygons).
 
 **Release.** v0.1.0 (published 2026-11-14 22:32, not a prerelease) is the only release. Assets:
 - `gen5-v0.1.0-windows-x64.zip`: 6,191,543 bytes, SHA-256 `6e99468b…5ca669` (equals GitHub's digest).
@@ -23,8 +23,8 @@ The zip holds `gen5.exe` (18.8 MB, unsigned), `README.md`, two licence files and
 
   There is no SHA-1 check. It reads the 4-byte game code and records the ROM's CRC-32. The author's dump is CRC-32 `95AB5437`, 536,870,912 bytes, revision 0, and every example uses it. I could not confirm the No-Intro SHA-1, so the entry matches on the game code.
 - **Black 2 is supported too.** It shares White 2's code but is less tested. Another entry could cover it (`IREO`; install folder `pokemon-black-2\<crc>`).
-- **Your dumps:** `a ROM folder` holds Black, Diamond, HeartGold, Platinum and Golden Sun: Dark Dawn. There is no White 2 or Black 2, and `the ROM folder` has no `.nds` files. Your **Pokemon Black** would install only as "experimental" (the README: "Black and White are analyzed but untested").
-- **A C compiler.** `install` turns the game's ARM9 code into C and compiles `game.dll` with `gcc -O1 -fwrapv -fno-strict-aliasing`. The default is `gcc` on `PATH`; `--cc=<path>` picks another. **No compiler is bundled.** The docs suggest a portable WinLibs UCRT gcc or MSYS2 UCRT64. I found no gcc on this PC (no `C:\msys64`, nothing on PATH). The llvm-mingw in `recomps\hwaoi-s2\llvm\bin\x86_64-w64-mingw32-gcc.exe` would take the same flags, but upstream hasn't tested it and it belongs to another tile.
+- **Pokémon Black/White** would install only as "experimental" (the README: "Black and White are analyzed but untested").
+- **A C compiler.** `install` turns the game's ARM9 code into C and compiles `game.dll` with `gcc -O1 -fwrapv -fno-strict-aliasing`. The default is `gcc` on `PATH`; `--cc=<path>` picks another. **No compiler is bundled.** The docs suggest a portable WinLibs UCRT gcc or MSYS2 UCRT64. The llvm-mingw that ships with the `hwaoi-s2` tile (`llvm\bin\x86_64-w64-mingw32-gcc.exe`) would take the same flags, but upstream hasn't tested it and it belongs to another tile.
 - **Handover (`docs/launcher.md`):**
   - `gen5 install <rom.nds> --data-dir=<dir> [--cc=…] [--json]` imports the ROM into `<dir>\pokemon-white-2\<crc32>\`. It keeps a copy as `rom.nds`, translates the code to C and builds `game.dll`. That takes about 200 s on 14 threads and about 1.2 GB.
   - `gen5 run <install>` plays.
@@ -53,7 +53,7 @@ The zip holds `gen5.exe` (18.8 MB, unsigned), `README.md`, two licence files and
 
 ### 2. oot-mp-s2: daurosk/oot-remake-multiplayer v0.11.1 ("OoT Co-op (Longshot)")
 
-**Verdict: medium. Don't add without your yes.** It is online co-op (up to 4 players per the server limits; the README says 16) for the **Switch 2 Ocarina of Time**, built into **Longshot**. Longshot is Team MagicBean's continuation of Hookshot, on their own Forgejo. It is not Ship of Harkinian or the N64 game, and not NX2navi. It takes the same dump as your `ootr-s2` tile. The network code is unusually careful: a join password, encryption, signed punches, rate limits and fuzz tests. What keeps it at Medium:
+**Verdict: medium. Held.** It is online co-op (up to 4 players per the server limits; the README says 16) for the **Switch 2 Ocarina of Time**, built into **Longshot**. Longshot is Team MagicBean's continuation of Hookshot, on their own Forgejo. It is not Ship of Harkinian or the N64 game, and not NX2navi. It takes the same dump as the `ootr-s2` tile. The network code is unusually careful: a join password, encryption, signed punches, rate limits and fuzz tests. What keeps it at Medium:
 - a **hand-built, unsigned DLL** loaded into the game, from an owner account created 2026-11-08;
 - a ~35 GB game build pulled from a three-day-old third-party fork's infrastructure;
 - a host that **opens a UDP port and asks the router (UPnP) to forward it**;
@@ -78,7 +78,7 @@ Host and Join are in the game's pause menu (Multiplayer tab). The stage-1 emulat
   - a Linux zip and `.sha256` files.
 
 **What it needs**
-- **Dump: Ocarina of Time (Switch 2), program `0400486024DEC000` with update v131072, main build `e0f3ccfa(f50065ae)`.** As a `.nup` (or romfs + exefs folders), no keys. This is exactly Hookshot's requirement; the module refuses other builds. **Your `a ROM folder Legend of Zelda Ocarina of Time [0400486024DEC000][v131072].nup` fits.** It does **not** use an existing Hookshot install. It builds its own Longshot, and its saves are separate (`hookshot\game\bin\user\save`). The first build offers to copy saves from a Longshot folder you point at.
+- **Dump: Ocarina of Time (Switch 2), program `0400486024DEC000` with update v131072, main build `e0f3ccfa(f50065ae)`.** As a `.nup` (or romfs + exefs folders), no keys. This is exactly Hookshot's requirement; the module refuses other builds. It does **not** use an existing Hookshot install. It builds its own Longshot, and its saves are separate (`hookshot\game\bin\user\save`). The first build offers to copy saves from a Longshot folder you point at.
 - **Handover:** `hookshot-build.ps1 -Game <.nup>` (or a drag-and-drop prompt) writes the path to `hookshot\game-files.txt`. `-Longshot none` skips the one other prompt. After that, `Start OoT Co-op.bat` asks nothing in the normal case. It runs `start.ps1` → `play.ps1 -Hookshot`, which brings the co-op build up to date when the kit changed (a module copy takes seconds, a pin move rebuilds) and then starts `longshot.exe`.
 - **Where things live** (all under the kit):
   - `hookshot\game\bin\`: `longshot.exe`, the module and `coop.ini`;
@@ -109,7 +109,7 @@ Host and Join are in the game's pause menu (Multiplayer tab). The stage-1 emulat
 - No WinHTTP/WinINet in either, so the game module makes no HTTPS calls.
 
 **Network: everything it can contact**
-1. **Kit update check** (every start unless `-NoUpdate`): one GitHub API call for this repo's releases (15 s cap). With `auto_update = ask` (the default), **the update installs by itself if nobody presses a key in 10 s**. It downloads only from this repo's releases over HTTPS and checks the `.sha256`. With `gh` installed and signed in (it is on this PC), it also checks the attestation using the installed kit's own `verify_kit.ps1`. With the launcher's `-NoUpdate`, none of this runs.
+1. **Kit update check** (every start unless `-NoUpdate`): one GitHub API call for this repo's releases (15 s cap). With `auto_update = ask` (the default), **the update installs by itself if nobody presses a key in 10 s**. It downloads only from this repo's releases over HTTPS and checks the `.sha256`. With `gh` installed and signed in, it also checks the attestation using the installed kit's own `verify_kit.ps1`. With the launcher's `-NoUpdate`, none of this runs.
 2. **Build downloads** (first build, a pin move, or when OOTRR is missing):
    - about 400 MB of tools and the Longshot source from git-cdn/git.magicbean.dev (GitHub mirror fallback);
    - the OOTRR zip from GitHub.
@@ -175,8 +175,6 @@ Audited 2026-11-15. Static analysis only. Nothing downloaded was run or loaded. 
 | splatraiders-s2 | **Low–medium** (CI-built now, but earlier releases were hand-uploaded) | GitHub Actions from the tag (zip = artifact) for v0.1.4 | no | setup window: GitHub latest release (off with `DKB_NO_UPDATE_CHECK=1`); game none | no (notify only) | written |
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any download or extracted folder (the four releases, the rival's zip and build kit, the two CI artifacts and the reference downloads).
-
-**The user's dumps.** None of the four games is among the dump names: `the ROM folder` has no New Pokémon Snap, Fire Emblem Engage (only Fortune's Weave), Luigi's Mansion 3 or Splatoon Raiders folder, and `a ROM folder` and `\switch2` hold none of them either. `E:\…\switch\prod.keys` exists (useful for Engage and for extracting Snap), but no firmware folder appears anywhere in the ROM folders, which Engage requires.
 
 ---
 
@@ -326,8 +324,7 @@ Medium on the token alone; **use finalpantasy's.**
 
 ### Overall
 
-- **newsnap:** low–medium. Pick finalpantasy's port. It is honest about what it downloads and signs its updates, but its runtime is prebuilt objects, it isn't CI-built, and it is a command-line build with Visual Studio Build Tools and self-extracted files. NewSnapRecomp is friendlier to use but sends the user's GitHub CLI token with its update checks: Medium, not added.
+- **newsnap:** low–medium. Pick finalpantasy's port. It is honest about what it downloads and signs its updates, but its runtime is prebuilt objects, it isn't CI-built, and it is a command-line build with Visual Studio Build Tools and self-extracted files. NewSnapRecomp is friendlier to use but sends the GitHub CLI token with its update checks: Medium, not added.
 - **feengage:** low–medium. Verified toolchain and sources, a hand-built runtime exe. Needs base, the 2.0.0 update, prod.keys **and a firmware folder** (for the six shared fonts only), and an install folder outside the launcher's game folder.
 - **lm3:** low. CI-built with the artifact matched, offline game, a GitHub check on every launcher start.
 - **splatraiders-s2:** low–medium. v0.1.4 is CI-built and offline, but the author has uploaded releases by hand before.
-- **The user owns none of the four dumps**, and has no firmware folder for Engage.

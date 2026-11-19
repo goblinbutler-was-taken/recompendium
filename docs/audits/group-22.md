@@ -8,22 +8,21 @@ Added to games.json: ac6, scv, sfassault, mm2. Held (medium): aladdin (its first
 
 Audited 2026-11-18. Static analysis only. I downloaded both Windows release zips and read them: archive listings, hashes, signatures, the PE import table, strings, and text files compared with the tagged source. Nothing downloaded was run, loaded or installed.
 
-| Slug | Project | Release | Risk | Your dump | Blocker |
+| Slug | Project | Release | Risk | Needs | Blocker |
 |---|---|---|---|---|---|
-| ac6 | Dipshet/GracemeriaRecomp | v1.0.0 | low-medium | **no**: there is no Ace Combat 6 image in either ROM folder | needs the USA disc `.iso` (title 4E4D07D1) |
+| ac6 | Dipshet/GracemeriaRecomp | v1.0.0 | low-medium | the USA disc `.iso` (title 4E4D07D1) | none |
 
 ---
 
 #### 1. ac6: Dipshet/GracemeriaRecomp v1.0.0 ("Ace Combat 6: Fires of Liberation (GracemeriaRecomp)")
 
-**Verdict: low-medium. You can add it, but it can't play here yet: you have no Ace Combat 6 dump.** It is a XenonRecomp static recompilation of the Xbox 360 game, with its own runtime and a Vulkan renderer that writes SPIR-V directly. It is the successor to AC6Recomp (sal063/AC6_recomp, Rexglue-based, BSD-3-Clause).
+**Verdict: low-medium. Add it.** It is a XenonRecomp static recompilation of the Xbox 360 game, with its own runtime and a Vulkan renderer that writes SPIR-V directly. It is the successor to AC6Recomp (sal063/AC6_recomp, Rexglue-based, BSD-3-Clause).
 - **Security:** the code is clean. The only network call is a GitHub update check, which the entry turns off. There is no telemetry, no registry write, no admin prompt and no Defender exclusion.
 - **Why not "low":** the provenance is thin.
   - The two exes are unsigned and were uploaded by hand.
   - There is no CI.
   - The repo is one squashed commit, created 4 minutes before the release.
   - The exe can't be rebuilt to compare, because building it needs the game's `default.xex`.
-- **Your dump:** you don't have one.
 
 **Release.** v1.0.0, "Initial release version" (published 2026-11-18 00:10 UTC, not a prerelease), is the only release. Its three assets were all uploaded by `Dipshet`:
 - `GracemeriaRecomp-1.0.0-windows-x64.zip` (AVX2 build): 15,191,947 bytes, SHA-256 `1d218844d9320d9cc15041b67a089b70cef70c20793ed4fe4b918d6a7f4143eb` (equals GitHub's digest). 421 downloads.
@@ -44,7 +43,6 @@ There are no DLLs at all: SDL3, ImGui, FFmpeg's XMA/WMA Pro decoders and FSR 3.1
   - Europe (its `default.xex` is version 9) and Japan are refused. `main.cpp` reads the image's `default.xex` and accepts it only if its XEX entry point (`0x821F5ED0` per `AC6.toml`) is one of the recompiled functions.
   - No title update is needed: `tu_mission_check.cpp` carries TU1's mission 6 soft-lock fix on the base image.
   - No hash is published.
-- **Your dump: not owned.** `the ROM folder` holds only `Forza Horizon (USA) (...).iso`; `a ROM folder` has no `x360` folder; its `xbox` folder holds only `Halo (USA).iso`, and `the ROM folder` only Two Towers and PGR2.
 - **Handover:** `fs::FindIsos()` takes `AC6_ISO` (a path) first; otherwise every `*.iso` in the first folder that has one, from the exe's folder up through its parents. The entry passes `AC6_ISO=%ROM%`, so nothing is copied. There is no installer or import step: the game reads the image directly every launch. A loose `default.xex` (argument or `AC6_XEX`) is for development only.
 - **Requirements:** Windows 10/11 x64, AVX2 and a Vulkan 1.2 GPU. On a CPU without AVX2, the AVX2 exe tries to start `AceCombat6_compat.exe` beside itself (`cpu_level.cpp`); that file isn't shipped, so it shows a message box pointing at the compat zip.
 - **Where things live:** all in the game folder: `saves\` (staged writes, `.backup\` versions, deleted saves moved to `.trash\` and never destroyed); `ac6_settings.toml` (the F4 overlay writes it); `ac6_runtime.log` and `package_log.tsv`; `shadercache\`; `mods\`, `dlc\` (plus `dlc_report.txt`) and `localization\`; `dump\`. DLC is also read from a `dlc` folder next to the `.iso`; packages for other titles and title updates are rejected.
@@ -77,15 +75,15 @@ There are no DLLs at all: SDL3, ImGui, FFmpeg's XMA/WMA Pro decoders and FSR 3.1
 
 Audited 2026-11-18. Static analysis only: I downloaded the release assets and read them (archive listing, hashes, signatures, strings, text files compared with the tagged source, the bundled LLVM compared with LLVM's official build). Nothing downloaded was run, loaded or installed.
 
-| Slug | Project | Release | Risk | Your dump | Blocker |
+| Slug | Project | Release | Risk | Needs | Blocker |
 |---|---|---|---|---|---|
-| scv | Jstackzz/scv-recomp | v0.1.1 | low-medium (online parts need care) | **no**: no Soulcalibur V disc or title update in either ROM folder | needs the World disc image and title update 1 |
+| scv | Jstackzz/scv-recomp | v0.1.1 | low-medium (online parts need care) | the World disc image and title update 1 | none |
 
 ---
 
 #### 2. scv: Jstackzz/scv-recomp v0.1.1 ("Soulcalibur V (SC5 Online)")
 
-**Verdict: low-medium. It is safe enough to add, but you can't play it yet: you don't have the dump.** It is a ReXGlue static recompilation of Soulcalibur V (Xbox 360) with rollback netplay, by the author of MK3D Online and MK9 Online, using their launcher and server. The zip holds no game code: `SC5Launcher.exe` checks your disc image and title update, extracts them and compiles the game on your PC with the bundled LLVM.
+**Verdict: low-medium. It is safe enough to add.** It is a ReXGlue static recompilation of Soulcalibur V (Xbox 360) with rollback netplay, by the author of MK3D Online and MK9 Online, using their launcher and server. The zip holds no game code: `SC5Launcher.exe` checks your disc image and title update, extracts them and compiles the game on your PC with the bundled LLVM.
 - **Provenance:** **no CI**: every binary of the author's own (launcher, game host, ReXGlue runtime and codegen) was built on the author's PC, uploaded by hand and is unsigned. The account is from 2025-06 and the repo is one day old. All 3 commits are co-authored by Claude.
 - **Toolchain:** the bundled clang and lld-link are **byte-identical to LLVM 23.1.4's official build**; every other third-party DLL is signed by Microsoft or Qt.
 - **Network:** **always online while the launcher runs** (TLS with a pinned certificate to the author's server `129.80.13.245:7797`, Oracle Cloud, Virginia); a UPnP port mapping on your router, on by default; your IP goes to opponents in direct matches; once signed in, crash, desync and F3 reports go to the server; a self-updater where the server names the URL and the SHA-256 and the launcher asks before installing.
@@ -100,7 +98,6 @@ One top folder `SC5-Online\` with 951 files: `SC5Launcher.exe` (4,075,520 bytes,
 **What it needs**
 - **Dump: Soulcalibur V (World), Xbox 360**, title `4E4D083D`, media `165FAD4F`, the only Xbox 360 release (USA/Europe). The disc image is an `.iso` (XGD2/XGD3 or XISO); the author's is 8,738,846,720 bytes with Redump SHA-1 `43dbb40b9ef4e5a651623ada40ed4eb2066017d5`. The launcher checks `default.xex`: SHA-1 `dfe4d5e1e9198bc9df6db46ddf2bdf2a5cbf3f80`, version 0.0.0.2.
 - **Plus Title Update 1**, the extensionless package `TU_174Q21T_0000008000000.0000000000082` (872,448 bytes, STFS `LIVE`); its `default.xexp` must be SHA-1 `47a09662fd3fe376d283208fcd8a31eee819c736` (0.0.0.2 â†’ 0.0.1.2). Your own DLC packages are optional. Any other region, print, update or modified file is refused, because both players must run the same code.
-- **Your dumps: not owned.** `the ROM folder` holds only Forza Horizon; `a ROM folder` has no x360 folder; no `TU_*` package or Soulcalibur V file in either tree.
 - **Handover:** no headless builder; the launcher does it in-process. `SC5Launcher.exe --extract <iso>` opens the Build page with the ISO filled in (the title update is picked there once). It extracts the disc into `games\sc5\disc\`, then `build-game.cmd` runs `rexglue codegen` and the bundled ninja/clang/lld to build `sc5game.dll` (about 25-30 s on a 16-thread PC) and writes `built.txt`. A new release with another `project\VERSION` rebuilds by itself at the next start without the disc.
 - **Where things live:** beside the exe: `sc5-launcher.ini` (settings, server, the 30-day login token), `sc5-launcher.log`, `controls.toml`, `display.txt`, `sessions\`; under `games\sc5\`: `user\` (saves) and `cache\` (shaders).
 - **Requirements:** Windows 10/11 x64, a D3D12 GPU, the disc's full extracted size free.
@@ -126,13 +123,13 @@ One top folder `SC5-Online\` with 951 files: `SC5Launcher.exe` (4,075,520 bytes,
 
 ## Part: Group 22c audit: Star Fox: Assault (sfa-recomp), Mega Man 2 Recompiled, AgrabahPort (Aladdin)
 
-Audited 2026-11-18. Static analysis only. I downloaded the Windows release assets into empty scratch folders, checked them against GitHub's digests, extracted them with `C:\Windows\System32\tar.exe`, and read their imports (`dumpbin /imports`), strings and Authenticode signatures. I compared the shipped text and source with the tagged source. Nothing downloaded was run, loaded or installed, and your dumps were only read and hashed.
+Audited 2026-11-18. Static analysis only. I downloaded the Windows release assets into empty scratch folders, checked them against GitHub's digests, extracted them with `C:\Windows\System32\tar.exe`, and read their imports (`dumpbin /imports`), strings and Authenticode signatures. I compared the shipped text and source with the tagged source. Nothing downloaded was run, loaded or installed, and reference dumps were only read and hashed.
 
-| Slug | Project | Release | Risk | Your dump | Blocker |
+| Slug | Project | Release | Risk | Needs | Blocker |
 |---|---|---|---|---|---|
-| sfassault | Elroy1995/starfox-assault-recomp | v0.2.0 (prerelease) | low-medium | **no**: no Star Fox: Assault image in either ROM folder | needs a full USA `GF7E01` ISO |
-| mm2 | gabbycat4/MegaMan2Recomp | v1.0.0 | low-medium | **yes**: `Mega Man 2.nes` (exact data) | none |
-| aladdin | testsenvergonha-sys/AgrabahPort | v0.1.0 | **medium** | **yes**: `Aladdin.sfc` (exact) | unchecked "latest" toolchain download on first run |
+| sfassault | Elroy1995/starfox-assault-recomp | v0.2.0 (prerelease) | low-medium | a full USA `GF7E01` ISO | none |
+| mm2 | gabbycat4/MegaMan2Recomp | v1.0.0 | low-medium | Mega Man 2 (USA) `.nes` | none |
+| aladdin | testsenvergonha-sys/AgrabahPort | v0.1.0 | **medium** | Disney's Aladdin (USA) SNES, headerless | unchecked "latest" toolchain download on first run |
 
 None of the three installs anything system-wide, asks for admin, adds Defender exclusions or writes the registry. Added sfassault and mm2; held aladdin, as re2-claire was held.
 
@@ -140,7 +137,7 @@ None of the three installs anything system-wide, asks for admin, adds Defender e
 
 #### 3. sfassault: Elroy1995/starfox-assault-recomp v0.2.0 ("Star Fox: Assault (sfa-recomp)")
 
-**Verdict: low-medium (provenance). You can add it. It's playable but early, and you have no disc for it.**
+**Verdict: low-medium (provenance). Add it. It's playable but early.**
 
 **Is it playable? Yes, in part.** The repo calls itself a decompilation, and that part is 0% decompiled. The release itself is a working static recompilation of the PowerPC code: `main.dol` plus 22 REL modules, about 7,654 functions, with an OpenGL GX renderer, AX audio HLE and an emulated memory card.
 - **Works (author's notes):** the whole front end; Mission 1 from start to Oikonny's flagship, with HUD, comms, subtitles and music; the first stage of all ten missions (each started with `--stage` and auto-played for 3 minutes without a crash); the opening cinematic and the attract demo's 4-player VS.
@@ -154,7 +151,6 @@ None of the three installs anything system-wide, asks for admin, adds Defender e
 
 **What it needs**
 - **Disc: Star Fox: Assault (USA) `GF7E01`**, as a full `.iso`/`.gcm` or an extracted `sys/` + `files/` tree. RVZ, WIA, GCZ, CISO, WBFS and NKit images are refused. The boot loader checks the disc ID, then `main.dol`'s size and CRC32 (DOL SHA-1 `ae7201e7acd5a29acc807d7668a856392fd37ff9`). No whole-disc hash is published.
-- **Your dumps:** neither `a ROM folder` nor `the ROM folder` has it (`Star Fox Adventures.iso` is a different game). **Not owned.**
 - **Handover:** `sfa.exe <disc>` skips the start screen (the entry's `%ROM%`). Without an argument the start screen finds a `GF7E01` image beside the exe or lets you Browse, remembered in `user\launcher.cfg`. `--fullscreen`, `--window=WxH`; F11 or Alt+Enter toggle fullscreen.
 - **Where things live:** `user\` beside the exe: `user\GF7E01\card_a\` (Dolphin-compatible `.gci` saves), `launcher.cfg`, `crash.log`, `sfa.log`. Updates are extracted over the folder.
 - **Requirements:** Windows 10/11 x64, OpenGL 3.3.
@@ -169,7 +165,7 @@ None of the three installs anything system-wide, asks for admin, adds Defender e
 
 #### 4. mm2: gabbycat4/MegaMan2Recomp v1.0.0 ("Mega Man 2 Recompiled")
 
-**Verdict: low-medium (provenance). Add it. Your ROM is the exact data it checks.** Same author, engine, UI and pipeline as contra (group 21b); that audit applies.
+**Verdict: low-medium (provenance). Add it.** Same author, engine, UI and pipeline as contra (group 21b); that audit applies.
 - **On the evidence it would rate Low:** GitHub Actions built it from the tag and the release zip is **byte-identical to the Actions artifact**; SDL2 is the official 2.30.0; no HTTP code, updater or telemetry.
 - **What keeps it at low-medium:** the account is seven weeks old and the repo was made hours before the release; the author's sixth NES recomp in a week; the exe contains the translated 6502 code, generated in CI from the author's ROM kept in repo secrets.
 
@@ -179,7 +175,7 @@ None of the three installs anything system-wide, asks for admin, adds Defender e
 
 **What it needs**
 - **Dump: Mega Man 2 (USA) `.nes`.** The game checks SHA-256 `1e588d435e75d80c5c0b578b4fa8d196f2cf4346c11c9a7b7e435d768828ad01` of the data after the 16-byte iNES header (embedded in the exe and `restore_rom.py`). The README's SHA-1 `2290d8d8â€¦` matches neither file nor data and isn't used.
-- **Your dump:** `a ROM folder Man 2.nes`, 262,160 bytes; data SHA-256 **an exact match**. Whole-file SHA-1 `6b5b9235c3f630486ed8f07a133b044eaa2e22b2`, used by the entry (the launcher hashes `.nes` with its header).
+- **A 262,160-byte headered dump** matches the data SHA-256 exactly. Whole-file SHA-1 `6b5b9235c3f630486ed8f07a133b044eaa2e22b2`, used by the entry (the launcher hashes `.nes` with its header).
 - **Handover:** as Contra: `mm2recomp.exe <rom>`; the recomp-ui launcher still opens first (press Play); ROM remembered in `rom.cfg`; `NESRECOMP_NO_LAUNCHER=1` goes straight in.
 - **Where things live:** beside the exe: `config.ini`, `keybinds.ini`, `rom.cfg`, `saves\` (save states; the game uses passwords), `megaman2_password.txt`.
 - **Settings:** on a high-refresh monitor, 240 or 180 pictures a second, VSync Off with FreeSync/G-Sync, Second core On.
@@ -196,13 +192,13 @@ None of the three installs anything system-wide, asks for admin, adds Defender e
 
 #### 5. aladdin: testsenvergonha-sys/AgrabahPort v0.1.0 ("Disney's Aladdin (AgrabahPort)") â€” HELD
 
-**Verdict: medium. Not added, although your ROM is the exact one it pins.** The zip is CI-built from the tag and matches the public source, but it carries **no game code**: it's a SNESRecomp **setup host** whose first-run wizard downloads a toolchain, turns your ROM into C, compiles the game into `build\` and hands over to it.
+**Verdict: medium. Not added.** The zip is CI-built from the tag and matches the public source, but it carries **no game code**: it's a SNESRecomp **setup host** whose first-run wizard downloads a toolchain, turns your ROM into C, compiles the game into `build\` and hands over to it.
 - **The download is the same pattern that held re2-claire:** `cmake-clang-v1-windows-x64.zip` (about 209 MB: clang, cmake, ninja, SDL3 and a CPython) from `releases/latest`, **not pinned and not checksummed**, whose programs then run on your PC.
 - **Also against it:** a new account (2026-09-26, 0 followers, unrelated repos); a template scaffold with a minimal seed (only reset/NMI vectors; the rest runs on SNESRecomp's interpreter), likely one of a mass-produced batch; **no gameplay claim at all**; the one issue is a start-up failure (a wrong launch from the other RecompLauncher).
 
 **Release.** v0.1.0 (2026-11-18 05:21 UTC), uploaded by `github-actions[bot]`. `agrabahport-0.1.0-windows-x64.zip`: 23,871,791 bytes, SHA-256 `c2992506a015d1806afce169c095a58772a18e6c6df1982041adcbd798c8378e` = GitHub's digest, `SHA256SUMS` and the artifact of run 44243061885. 1,651 files: `AgrabahPort.exe` (setup host, unsigned, static SDL3), `snesrecomp-analyze.exe` (Rust analyzer, same run), the full source tree. 1,591 files equal the tag; one differs by a CI-applied patch; 59 are build outputs.
 
-**Dump:** Disney's Aladdin (USA) SNES, headerless, 1,310,720 bytes, SHA-1 `bd5fea18ce7456cc0231a39473927d8ea9c6589b`, SHA-256 `aa768b8b00123717c8d49f2c6731cdbfd80ab6a54128bae7594e93f45e38a19e`. **Your `a ROM folder` is an exact match.**
+**Dump:** Disney's Aladdin (USA) SNES, headerless, 1,310,720 bytes, SHA-1 `bd5fea18ce7456cc0231a39473927d8ea9c6589b`, SHA-256 `aa768b8b00123717c8d49f2c6731cdbfd80ab6a54128bae7594e93f45e38a19e`.
 
 **Network:** (1) the unchecked toolchain download via `curl.exe` from `TechnicallyComputers/retcomm-toolchains/releases/latest` (redirects to RetroPortingToolKit/RetroPorting-Toolchains; current v1.0.14 SHA-256 `28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d`), only when no pack is cached; (2) an update check to the same repo's API when the wizard opens, and accepting an update downloads "latest" again, unchecked; (3) CMake fetches SDL3 and libjuice with SHA-256 pins; (4) the built game's debug server on `127.0.0.1:4377`. No telemetry or Discord. It writes `%LOCALAPPDATA%\retcomm\toolchains`.
 

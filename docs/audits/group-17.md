@@ -9,8 +9,6 @@ Audited 2026-11-09. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any of the four folders: each game's download and its extracted files.
 
-**The user's dumps.** There is no `switch2` folder under `a ROM folder`, and nothing named Pokopia, Bananza or `.nup` anywhere in the ROM folders. The user owns neither game yet.
-
 **What changed since group 14.** `drakolordx7/switch2-recomp` (the repo the `pokopia` entry tracks) now returns **404**, and so does its old name `pokopia-recomp`. drakolordx7's account went from 13 public repos to 4. The `pokopia` tile can no longer be updated.
 
 ---
@@ -129,7 +127,7 @@ Recompia is the clear keeper. The old repo is gone, so `pokopia` will never upda
 
 **Game data:** none in the zip (`check_content.py` runs in CI before and after packaging). `dkb.exe`, the packed RomFS and the shader cache are built on your PC into `game\`, so the entry keeps the default `archive` and preserves `game` and `temp`.
 
-**Couldn't verify:** gameplay; the 3.2.0 path past the start; whether the `.nup` the user may get from their dumper is the format version `extract_nup.py` reads.
+**Couldn't verify:** gameplay; the 3.2.0 path past the start; whether a dumper's `.nup` is the format version `extract_nup.py` reads.
 
 ---
 
@@ -137,4 +135,4 @@ Recompia is the clear keeper. The old repo is gone, so `pokopia` will never upda
 
 - **recompia:** low–medium. Add it and **remove `pokopia`**, whose repo is gone. It is the same port continued with CI-built releases. Its network use is a GitHub release check on every launcher start, an asking, hash-checked updater (use the launcher's updates instead), and Link Play, which stays idle until you host or visit in the game and is unencrypted over the internet.
 - **dkb:** low. CI-built, with the artifact verified byte-for-byte, pinned toolchains, sources equal to the tag, and no network. As a game it is a very early preview.
-- **The user owns neither dump.** Both want Switch 2 dumps as exefs/romfs folders or a `.nup`; neither reads NSP/XCI, and neither uses keys.
+- **Dumps:** both want Switch 2 dumps as exefs/romfs folders or a `.nup`; neither reads NSP/XCI, and neither uses keys.

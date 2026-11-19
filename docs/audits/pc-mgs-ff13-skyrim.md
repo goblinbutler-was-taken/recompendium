@@ -1,6 +1,6 @@
 # PC mods audit: MGS Master Collection (MGSHDFix, MGSM2Fix), FF XIII trilogy (NovaFix), Skyrim SE (Wabbajack + Nordic Souls)
 
-Audited 2026-11-04. Static analysis only: nothing downloaded was run, opened or loaded. Archives were listed and unpacked with Windows `tar.exe`, and everything sits in `<scratchpad>\audit-mgs\`, `<scratchpad>\audit-ff13\` and `<scratchpad>\audit-skyrim\`. None of these games is installed on this PC (no matching `appmanifest_*.acf` in any Steam library), so no game folder was looked at. Steam app ids, install folders, launch commands and current build ids come from the public SteamCMD info API (`api.steamcmd.net`). Imports and strings came from the existing `pe-imports.mjs` / `dino-strings.mjs` helpers.
+Audited 2026-11-04. Static analysis only: nothing downloaded was run, opened or loaded. Archives were listed and unpacked with Windows `tar.exe`, and everything sits in `<scratchpad>\audit-mgs\`, `<scratchpad>\audit-ff13\` and `<scratchpad>\audit-skyrim\`. No install of these games was available, so no game folder was looked at. Steam app ids, install folders, launch commands and current build ids come from the public SteamCMD info API (`api.steamcmd.net`). Imports and strings came from the existing `pe-imports.mjs` / `dino-strings.mjs` helpers.
 
 | Slug(s) | Component | Verdict | Built by | Signed? | Network | Self-updater | Entry |
 |---|---|---|---|---|---|---|---|

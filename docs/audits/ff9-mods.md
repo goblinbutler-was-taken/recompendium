@@ -14,9 +14,9 @@ Static analysis only. Nothing was run, and nothing under the Steam library was m
 
 ---
 
-## The user's install (read-only check)
+## Stock install reference (read-only check)
 
-- `E:\SteamLibrary\steamapps\common\FINAL FANTASY IX` is app 377840, buildid 5378074, 9.72 GB. **It's stock.**
+- A Steam install of app 377840, buildid 5378074 (9.72 GB), was listed and hashed. **It's stock.**
   - No `Memoria.ini`, no `Memoria*` file anywhere, no `.bak` files.
   - Nothing in the folder is newer than the Steam files of 2025-09-02, apart from `Settings.ini` and `x64\FF9_Data\output_log.txt`, which the game itself writes.
   - `x64\FF9_Data\Managed` has only the 12 stock assemblies. `Assembly-CSharp.dll` SHA-256 is `2fd5a4b7…39b8d2` (4,036,608 bytes). Its URLs are the stock Square Enix ones.
@@ -194,4 +194,4 @@ Unverified: whether Echo-S 9's 820 replaced event scripts conflict with gameplay
 - The contents of `References/Dependencies.7z` (encrypted), and so whether the rebuilt `Assembly-CSharp.dll` corresponds exactly to the public source.
 - Echo-S 9's demo length and its compatibility with gameplay mods.
 - The exact working directory where `Memoria.log` lands (the Steam root is expected).
-- How long the patcher takes on this PC.
+- How long the patcher takes.

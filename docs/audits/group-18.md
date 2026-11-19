@@ -15,8 +15,6 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any of the four folders (downloads and extracted files).
 
-**The user's dumps.** `a ROM folder` holds one file: `The Legend of Zelda Ocarina of Time [0400486024DEC000][v131072].nup` (25.6 GB, name read only). It is the exact title and update both Hookshot and NX2navi want. There is no Mario Kart World or Fortune's Weave dump.
-
 ---
 
 ### 1. mkw-s2: adriadam10/mkw-recomp v0.1.7
@@ -112,7 +110,7 @@ EmblemWeave adds nothing the port lacks except a save editor and a mod browser, 
 **What it needs**
 - **Ocarina of Time (Switch 2), program `0400486024DEC000`, game 1.1.1 (v131072), main build `e0f3ccfa…`** (`tools/make_game.py`). **This is the same build Hookshot requires.**
 - **Input:** one **`.nup`** (the launcher's picker and auto-search look only for `.nup`) or a folder with `exefs\` + `romfs\` (`make_game.py --exefs/--romfs`; the launcher accepts a folder it is given). No keys.
-- **Handover:** `NX2navi-Setup-<v>.exe` unpacks into `%LOCALAPPDATA%\Programs\NX2navi` (no admin), writes an HKCU "Apps" uninstall entry and Start menu/Desktop shortcuts (`--no-shortcuts` skips them), and starts `NX2navi.exe`. The launcher looks for a `.nup` in the setup's folder, Downloads, Desktop, Documents and drive roots (not `a ROM folder`, so you pick it), proposes `<launcher>\game` as the game folder, then **Begin Installation**: downloads the toolchain, checks the dump, packs the RomFS (26 GB), lifts and compiles `ocarina.exe`, prepares shaders, checks the RomFS. 10–25 minutes. Then Play.
+- **Handover:** `NX2navi-Setup-<v>.exe` unpacks into `%LOCALAPPDATA%\Programs\NX2navi` (no admin), writes an HKCU "Apps" uninstall entry and Start menu/Desktop shortcuts (`--no-shortcuts` skips them), and starts `NX2navi.exe`. The launcher looks for a `.nup` in the setup's folder, Downloads, Desktop, Documents and drive roots (other folders have to be picked), proposes `<launcher>\game` as the game folder, then **Begin Installation**: downloads the toolchain, checks the dump, packs the RomFS (26 GB), lifts and compiles `ocarina.exe`, prepares shaders, checks the RomFS. 10–25 minutes. Then Play.
 - **Where things live** (game folder, default `%LOCALAPPDATA%\Programs\NX2navi\game`): `ocarina.exe`, `nx2navi.ini`, `profile\save\<account>\` (`account.sav`, `option.sav`, `slot_00`–`05`), `logs\nx2navi.log`, `mods\<name>\` (romfs, exefs `.ips/.pchtxt`, cheats, or Atmosphere layout), `saves\` (imports and backups), `build-cache\`. Launcher: `%LOCALAPPDATA%\Programs\NX2navi\data\launcher.json`, `data\logs\launcher.log`; `toolchain\` (MSYS2, ~275 MB; `C:\NX2navi\toolchain` if the path has non-ANSI characters).
 - **Requirements:** Windows 10+, SSE4.2 CPU (AVX2/FMA builds faster code), 16 GB RAM, ~30 GB for the game + 1.5 GB for the launcher, Vulkan 1.3 with `VK_EXT_external_memory_host` **and** `VK_EXT_mesh_shader`.
 
@@ -145,7 +143,7 @@ EmblemWeave adds nothing the port lacks except a save editor and a mod browser, 
 
 | | Hookshot (`ootr-s2`, v2.0.14) | NX2navi (v0.7.1) |
 |---|---|---|
-| Dump | `0400486024DEC000` v131072 build e0f3ccfa; `.nup` or folders | **identical**; the user's `.nup` works for both |
+| Dump | `0400486024DEC000` v131072 build e0f3ccfa; `.nup` or folders | **identical**; one `.nup` works for both |
 | Saves | `user\<id>\` | `profile\save\<account>\`: **the same game save files**; Hookshot's `scripts/oot_saves.py export/import nx2navi` and NX2navi's "Import a Save Folder" copy them across |
 | Mods | **RomFS only** | RomFS **plus ExeFS `.ips/.pchtxt` patches (built into the game) and cheats**, Atmosphere layouts |
 | Ultrawide | 3D widens, **HUD stretched** | HUD, menus and movies kept 16:9 |
@@ -161,7 +159,7 @@ Performance: both claim 60 fps in most areas and struggle in Hyrule Field (NX2na
 
 Worth offering for players who want exefs/cheat mods, correct ultrawide HUD, a non-AVX2 CPU, or less disk; and as a fallback when one port has a regression. Since saves move between them, trying both costs only disk space. The schema's `alternativeTo` field already names this case.
 
-**Couldn't verify:** `libnx2navirt.a`, `nx2navi_xlate.exe`, `nx2navi_dlssg.dll`, `libtommath.dll` against sources; gameplay; whether the user's `.nup` (from their dumper) is a format version both readers accept (both read a55uka's `.nup`).
+**Couldn't verify:** `libnx2navirt.a`, `nx2navi_xlate.exe`, `nx2navi_dlssg.dll`, `libtommath.dll` against sources; gameplay; whether every dumper's `.nup` is a format version both readers accept (both read a55uka's `.nup`).
 
 ---
 
@@ -184,8 +182,6 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 | pbd | **Low-medium** (unpinned toolchain at setup, code from `main`) | GitHub Actions (`workflow_dispatch` on the tagged commit) | no (Python PSF-signed) | installer: GitHub (releases, `main` commit, source tarball), download.qt.io, GitHub for SDL3 and FFmpeg (BtbN) at setup; **game: none** | installer: Ed25519-signed manifest + SHA-256, on click | written |
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in `audit-ssbu\rel`, `audit-plza` or `audit-pbd` (downloads, extracted files and the unpacked installer bundle).
-
-**The user's dumps.** `a ROM folder` holds 10 entries and none is Smash Ultimate, Legends: Z-A or Brilliant Diamond. There is a `prod.keys` there, which ssbu, plza (dump route) and pbd all need. The user owns none of the three games' dumps yet.
 
 ---
 
@@ -333,7 +329,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any of the three folders (`audit-xc2`, `audit-xcx`, `audit-xc3r`): each holds the release zip, its extracted files, the CI artifact where one was available, and a clone of the tagged source.
 
-**The user's dumps** (file names only, nothing opened). `a ROM folder` holds `Xenoblade Chronicles 3.xci`, `Xenoblade Chronicles 3 Updatev65536.nsp` (73.8 MB, July 2022) and `Xenoblade Chronicles Definitive Edition.nsp` (XC1 DE, which none of these ports use). There is **no XC2 and no XCX dump**. For XC3, **v65536 is update 1.0.1 (the first patch, 2022-07-26), not 2.2.1**: XC3 Recomp's own `NOTES.md` lists "update 2.2.1 (v720896)", the newest XC3 update (2025-06-10 in titledb). The setup identifies the update by the SHA-256 of its ExeFS and refuses anything else (`check.update_wrong_version`), so the user needs the **v720896** update NSP. The XCI base is fine.
+**XC3 update version.** XC3 Recomp's own `NOTES.md` lists "update 2.2.1 (v720896)", the newest XC3 update (2025-06-10 in titledb). The first patch, **v65536 (update 1.0.1, 2022-07-26), is not enough**: the setup identifies the update by the SHA-256 of its ExeFS and refuses anything else (`check.update_wrong_version`), so it needs the **v720896** update NSP. An XCI base is fine. XC1 DE is used by none of these ports.
 
 **Shared toolchain (all three).** Compared with TotK-Setup 0.3.12's package, which group 14 matched to upstream:
 - `llvm\`: all 4,647 files byte-identical (official llvm-mingw 20261020).
@@ -424,7 +420,7 @@ v0.1.16 assets: `XCX-Setup-0.1.16-windows.zip` (139,364,937 bytes, SHA-256 `c349
 
 **Network:** none (DLSS is bundled, not downloaded).
 
-**Your dump:** the XCI base is fine; **Updatev65536 (1.0.1) is not enough. You need the 2.2.1 update, v720896.**
+**Dump:** an XCI base is fine; **the update must be 2.2.1, v720896** (1.0.1, v65536, is refused).
 
 ---
 
@@ -432,7 +428,7 @@ v0.1.16 assets: `XCX-Setup-0.1.16-windows.zip` (139,364,937 bytes, SHA-256 `c349
 
 - **xc2:** low. Add it. CI-built and artifact-verified, no network. It is the agreed successor of jmars125's deleted xc2-recomp. Early: it plays through the opening battle.
 - **xcx:** low. Add it with the defaults (no `releaseTag`, `prerelease` false): `/releases/latest` gives the newest stable, and every `-test` build is a prerelease with a non-matching asset name. Only network: the opt-out DLSS download on RTX GPUs, which is hash-pinned.
-- **xc3r:** low. Add it. It auto-releases on every merge, so it will update often. The user has the base but **needs update 2.2.1 (v720896)**, not v65536.
+- **xc3r:** low. Add it. It auto-releases on every merge, so it will update often. It **needs update 2.2.1 (v720896)**, not v65536.
 - **All three** need NSP/XCI + an update NSP + `prod.keys`, run a one-time `<X>-Setup.exe` that compiles the game into an install folder (use `<game folder>\game`), and keep saves in `game\profile`.
 - **Launcher quirk (pre-existing):** the `xcde` (XC1 DE, Eden) entry's name words `xenoblade chronicles definitive edition` would also fit an "Xenoblade Chronicles X Definitive Edition" file name, because `x` isn't a sequel word. NSP title ids are read first, so it only matters for XCI files.
 
@@ -607,8 +603,6 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in any of the six folders: each project's download and its extracted files.
 
-**The user's dumps.** `a ROM folder` holds no Hyrule Warriors and no Pokémon Sword/Shield file, and `switch2\` holds only the Ocarina of Time `.nup`. The user owns none of the dumps these three ports need. `prod.keys` is there for HWDER.
-
 **What changed since group 8.** `sonsegajp/HWDER` (the repo the `hwde` entry tracks) now returns **404** on the API and the web (a plain 404, not a DMCA 451), and it is no longer in sonsegajp's repo list. The installed `hwde` tile (v0.1.1) can never update again.
 
 ---
@@ -653,7 +647,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Game data:** none in the zip. `hwaoi.exe`, the generated C and the RomFS cache are built into the output folder, which must be outside the compiler folder, so the launcher's install never holds game code and `archive` stays at its default.
 
-**Couldn't verify:** the translator's five unsigned managed DLLs against source; the Tcl/Tk tree against python.org's installer; any gameplay; whether a `.nup` from the user's dumper carries v196608 (the check will say).
+**Couldn't verify:** the translator's five unsigned managed DLLs against source; the Tcl/Tk tree against python.org's installer; any gameplay; whether a given dumper's `.nup` carries v196608 (the check will say).
 
 ---
 
@@ -768,7 +762,6 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 - **swsh:** low. Same author and same parts as the audited Let's Go Recomp, no network at all. A single preview release with open crash reports. Needs extracted Sword 1.3.2 folders.
 - **hwde:** low. Switch the entry to `blocker-3/HWDER`: the old repo is gone, and the new one is CI-built, game-free and verifiable. It needs a one-time setup that downloads pinned tools.
 - **hwaoc:** nothing exists.
-- **The user owns none of these dumps.**
 
 ---
 
@@ -783,7 +776,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` found no threats in `audit-pokesv` (the exe, its unpacked bundle, the payload and the source) or in `audit-mp4` (the zip, its 6,281 extracted files and the source).
 
-**The user's dumps.** A name-only listing of `a ROM folder` (no file opened) shows nothing named Scarlet, Violet or Metroid Prime 4 in `switch\` or `switch2\`. The user owns neither dump yet. Both projects need `prod.keys`, like `totk`.
+**Keys.** Both projects need `prod.keys`, like `totk`.
 
 **Alternatives searched.** GitHub repository search for Scarlet/Violet recomp, static recompilation and PC port finds only KarPur. For Metroid Prime 4 it finds exactly the two repos compared in section 2.
 
@@ -907,7 +900,7 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 - **pokesv:** low–medium. Add. One hand-built, unsigned launcher exe whose carried project files equal the tag; first build downloads about 202 MB (Python, five wheels, 31 MSYS2 packages, one header), every file pinned by size and SHA-256, with the PyPI pins confirmed against PyPI. Handles Violet (tested) and Scarlet (community reports) with update 4.0.0. Don't use its Update tab: it swaps the exe without a hash check.
 - **mp4:** low–medium. Add. Hand-built zip; scripts equal the tag, toolchains byte-identical to verified copies, one Cisco download pinned to Cisco's published hash, no other network. The prebuilt runtime library is the unverifiable part. Switch 1 dump only (1.0.0 + update 1.1.0). linuxopt's port has no Windows release yet.
-- **Both need `prod.keys` and decrypt XCI/NSP themselves**, which is the DMCA exposure issue #3 describes. The user has neither dump.
+- **Both need `prod.keys` and decrypt XCI/NSP themselves**, which is the DMCA exposure issue #3 describes.
 
 ---
 
@@ -915,9 +908,9 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 
 Re-checked 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. The Savage Wind zip went into `<scratchpad>\audit-botw\`; it was extracted with Windows `tar.exe`, hashed and parsed by a read-only script (`pe18g.mjs`: PE imports and URL/path strings). For ACNH nothing new had to be downloaded: the files from the 2026-11-09 audit are still the current release.
 
-Both projects were audited before and left out only because the user's dumps are the wrong version (BotW 1.6.0 as XCZ, ACNH 1.8.0 inside the XCI). The user will dump the right updates, so both get an entry.
+Both projects were audited before and left out only over dump versions: BotW needs update 1.9.0 and ACNH 3.0.2 or 3.0.3, which older cart dumps (BotW 1.6.0, ACNH 1.8.0) don't carry. Both now get an entry.
 
-| Slug | Verdict | Latest | Changed since the earlier audit | Network | Dump to get |
+| Slug | Verdict | Latest | Changed since the earlier audit | Network | Needs |
 |---|---|---|---|---|---|
 | botw | **Low** | v0.5.0-alpha.5 (2026-11-09, prerelease) | Audited at v0.2.0-alpha.2 (group 3). Now 1.9.0 instead of 1.8.2, DLC, SSE4.2 instead of AVX2, 15-minute setup, a loopback developer socket (off by default) | none | **BotW update 1.9.0**, extracted as folders |
 | acnh | **Low-medium** (closed-source importer) | v0.8.1 (2026-11-09) + importer 1.0.6 | **Nothing**: same tag, same asset hashes, no commits since | launcher: notify-only release check; Local Play opt-in | **ACNH update 3.0.2 or 3.0.3** as NSP |
@@ -930,7 +923,7 @@ Both projects were audited before and left out only because the user's dumps are
 
 **Verdict: Low. Add it back (slug `botw`).** The earlier audit (`docs/audits/group-3.md`, v0.2.0-alpha.2) found no network code and a release that matched its source. Three alphas later that still holds. The one new thing a security check has to look at is Winsock in `savagewind.exe`, and it is a developer control port bound to 127.0.0.1 that stays closed unless an environment variable is set.
 
-**History in this repo.** The entry was added in `7b666c8` and removed in `1e5fc15` ("every release needs BotW 1.8.2 or 1.9.0 and the user's dump is 1.6.0"). That commit also deleted `art/botw.png` and edited `README.md` and `docs/roms-needed.md`. `recomps\botw\` is still on disk, never set up (no `extracted\`, no `save\`), and its `savagewind.exe` is `ec2bb34f…`, the same hash as this release and as the removed entry's `installedExeSha256`. `recomps\_archive\botw\` still holds alpha 3, 4.1 and 5.
+**History.** The entry was added in `7b666c8` and removed in `1e5fc15` (every release needs BotW 1.8.2 or 1.9.0). That commit also deleted `art/botw.png` and edited `README.md` and `docs/roms-needed.md`. The removed entry's `savagewind.exe` was `ec2bb34f…`, the same hash as this release.
 
 **Releases.** Seven, all prereleases, all uploaded by `Revivedx`: 0.1.0 (10-17), 0.2.0 (10-22), 0.3.0, 0.3.1, 0.4.0, 0.4.1 (11-01) and **0.5.0-alpha.5 (2026-11-09 01:26Z)**. Nothing newer; `main` is still at the tagged commit `78798084`, and work continues on the `test` branch.
 
@@ -957,7 +950,7 @@ The Windows hash equals GitHub's digest, the hash printed in the release notes a
   - `romfs\` with base game and the 1.9.0 update merged;
   - optional `aoc1\` and `aoc2\`.
 - NSP, XCI and XCZ files are not read, and no keys are used ("Savage Wind never decrypts anything").
-- **The user's dump:** the XCZ holds 1.6.0 plus both DLC. The base game and the DLC are fine as they are; only the update is too old. **The user needs the 1.9.0 update dumped from their own Switch**, then the ExeFS and RomFS extracted with that update applied (an emulator's Extract Data does this). 1.9.0 is the newest update, so a fully updated console has it.
+- **Dump:** the base game and DLC as dumped (an XCZ with an older update is fine for those), plus **the 1.9.0 update**, then the ExeFS and RomFS extracted with that update applied (an emulator's Extract Data does this). 1.9.0 is the newest update, so a fully updated console has it.
 - **Handover:** `savagewind.exe` asks for the folder on first start; **Set up game files** copies it into `extracted\` and recompiles with the bundled zig. `Savage Wind Configuration.exe` reopens that screen. No CLI for the dump.
 - **Where things live** (all beside the exe; `SAVAGEWIND_DATA_ROOT` moves it): `extracted\`, `save\`, `save-profiles\`, `save_profile.txt`, `save-backups\`, `savagewind.ini`, `launch-flags.txt`, `savagewind.log`, `cache\`, `screenshots\`, `luts\`, `lang\`, `fonts\`, `splash.jpg/png`, `problem-report-*.zip`.
 - **Requirements:** Windows 10+, Vulkan 1.3.
@@ -981,7 +974,7 @@ The Windows hash equals GitHub's digest, the hash printed in the release notes a
 - **Problem report** writes a zip locally for the player to attach by hand.
 - No update check, no telemetry, no online play.
 
-**Unverified:** the exe isn't reproducible (hand-built). The MSYS2 DLLs weren't matched to package hashes. The update's numeric version and whether the DLC in the user's XCZ is version 3.0 (it should be: 3.0 dates from 2017).
+**Unverified:** the exe isn't reproducible (hand-built). The MSYS2 DLLs weren't matched to package hashes. The update's numeric version and whether a given DLC dump is version 3.0 (it should be: 3.0 dates from 2017).
 
 ---
 
@@ -997,10 +990,10 @@ The Windows hash equals GitHub's digest, the hash printed in the release notes a
 - **Open items, unchanged:** PR #78 (third-party "Nextendo Online" for 3.0.3) is still open and unmerged, last touched 2026-11-10; re-check the network section if it lands. #48 (NSZ/XCZ input) and #58 (60 FPS balloon crash) are open. New since the audit: #82 to #84 (feature requests and a freeze report).
 - 300 stars, 31 forks.
 
-**What the user needs to dump**
-- The XCI (base 1.0.0 with update 1.8.0 on the cart) is fine as the base. 1.8.0 is not a known build.
+**What to dump**
+- A cart XCI (base 1.0.0, often with update 1.8.0 on the cart) is fine as the base. 1.8.0 is not a known build.
 - **Dump update 3.0.2 or 3.0.3 as an NSP** (title `01006F8002326800`) from the Switch. If Nintendo has shipped something newer than 3.0.3 by then, check `versions.txt` first: an unknown build means a black picture.
-- `prod.keys` must be new enough for 3.0.x; the user's go up to `master_key_15`, which is.
+- `prod.keys` must be new enough for 3.0.x (up to `master_key_15`).
 
 **Still unverified** (from the audit): what the closed-source `nxcore.dll` generates, and that the importer takes an XCI base that already carries 1.8.0 together with a separate 3.0.x update NSP.
 
@@ -1073,7 +1066,6 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 - The asset's name is the upload's file name, `Power_Moon_Recomp-0.2.1-windows.zip`; the SHA-256 line names it by the link text, `Power Moon Recomp-0.2.1-windows.zip`. The code already tries both.
 - `parseChecksums` reads v0.2.1's lines (`<hash>  <name>` inside a code block). It does **not** read the form the author used in v0.1.3–v0.2.0 (``- `<hash>` <name>``), and v0.1.0–v0.1.2 printed no hash. If a later release goes back to that form, the launcher installs it with no published checksum and records its own.
 - The checksum proves the download is the file the author described, nothing more: the same account writes the notes and uploads the file, and can edit both later. An upload's URL carries a random 32-hex folder, so a replaced file gets a new link, which the launcher would see as a changed asset URL and hash.
-- The user's ROM folders hold nothing named Odyssey (`a ROM folder`, names only), so no tile is claimed yet.
 
 **Game data:** none in the zip (no NSO, RomFS, fonts or keys; no `f_70` symbols in the exe). The game code and `romfs.bin` are built on your PC into `extracted\`, so the entry keeps the default `archive` and lists `extracted` under `preserve`, like `las` and `botw`.
 
@@ -1081,13 +1073,13 @@ Audited 2026-11-10. Static analysis only. Nothing downloaded was run or loaded. 
 - `PowerMoonRecomp.exe`, the four FFmpeg DLLs and the four compiled `zig\rt` libraries against the source (no CI, no reproducible build). Their imports and strings are clean, and the FFmpeg configure line and source pin are consistent with the repo.
 - Who the author is, when the GitLab account was created, and why GitHub closed the first account.
 - The older releases (v0.1.0–v0.2.0) and the Linux AppImage.
-- **Upload URL (matters for the launcher).** The zip I audited was already in the scratchpad from the group 18d check; its hash equals the notes. When I fetched it again, `https://gitlab.com/zzzarathustra-dev/power-moon-recomp/uploads/c2943d662cc803b10ca028c02907c8c5/Power_Moon_Recomp-0.2.1-windows.zip` returned GitLab's **404 page four times** (one full GET, three ranged GETs with different user agents, no redirect), while `https://gitlab.com/-/project/88379810/uploads/c2943d662cc803b10ca028c02907c8c5/Power_Moon_Recomp-0.2.1-windows.zip` returned **206, `application/octet-stream`** for the first 1 KB. Right after that gitlab.com started answering this PC with **429 (Retry-After about 25 minutes, until roughly 15:00 local)**, so I could not repeat the test, download the whole file through the working form, or read how GitLab renders the link (`?include_html_description=true`). `src/server/github.ts` line 221 builds the first form (`${host}/${repo}/uploads/…`), and `tests/github.test.ts` line 146 expects it. The project id for the second form is the `id` field of `GET /api/v4/projects/zzzarathustra-dev%2Fpower-moon-recomp` (88379810). A background re-test was left running; if it survives it writes `<scratchpad>\audit-smo\pmr\meta\probe.txt` at about 15:03.
-- Gameplay (the user has no SMO dump yet).
+- **Upload URL (matters for the launcher).** The zip I audited was already in the scratchpad from the group 18d check; its hash equals the notes. When I fetched it again, `https://gitlab.com/zzzarathustra-dev/power-moon-recomp/uploads/c2943d662cc803b10ca028c02907c8c5/Power_Moon_Recomp-0.2.1-windows.zip` returned GitLab's **404 page four times** (one full GET, three ranged GETs with different user agents, no redirect), while `https://gitlab.com/-/project/88379810/uploads/c2943d662cc803b10ca028c02907c8c5/Power_Moon_Recomp-0.2.1-windows.zip` returned **206, `application/octet-stream`** for the first 1 KB. Right after that gitlab.com started answering the audit machine with **429 (Retry-After about 25 minutes, until roughly 15:00 local)**, so I could not repeat the test, download the whole file through the working form, or read how GitLab renders the link (`?include_html_description=true`). `src/server/github.ts` line 221 builds the first form (`${host}/${repo}/uploads/…`), and `tests/github.test.ts` line 146 expects it. The project id for the second form is the `id` field of `GET /api/v4/projects/zzzarathustra-dev%2Fpower-moon-recomp` (88379810). A background re-test was left running; if it survives it writes `<scratchpad>\audit-smo\pmr\meta\probe.txt` at about 15:03.
+- Gameplay.
 
 ---
 
 ### Overall
 
 - **smo: low–medium, add.** A LAS Recomp-family port with no network code at all. Zig, Python, the three wheels and the six MSYS2 DLLs are byte-identical to their official releases, and every shipped script equals the tag. The exe and FFmpeg are hand-built by one anonymous author whose accounts are nine days old (the GitHub one was closed about 11 hours after it was created), and the checksum in the notes comes from that same author.
-- **The user has no SMO dump.** It needs Super Mario Odyssey 1.0.0 (base game, no update) as decrypted `exefs\` + `romfs\` folders; NSP/XCI are refused and no keys are used.
-- **The launcher needs its GitLab source for this entry.** The upload link as the code builds it today (`<host>/<owner>/<repo>/uploads/…`) returned 404; `<host>/-/project/<id>/uploads/…` worked. Re-test once gitlab.com stops rate-limiting this PC.
+- **Dump:** it needs Super Mario Odyssey 1.0.0 (base game, no update) as decrypted `exefs\` + `romfs\` folders; NSP/XCI are refused and no keys are used.
+- **The launcher needs its GitLab source for this entry.** The upload link as the code builds it today (`<host>/<owner>/<repo>/uploads/…`) returned 404; `<host>/-/project/<id>/uploads/…` worked. Re-test once gitlab.com stops rate-limiting.

@@ -4,7 +4,7 @@ Audited 2026-10-27. Static analysis only: nothing downloaded was run, opened or 
 
 ## What applies to all four
 
-- **The user's dumps.** The user owns US/English XCI/NSP files and their own `prod.keys`. Only SSBU and HWDER read packages and keys; Bayonetta 2 and MHGU want decrypted `exefs\` + `romfs\` folders and never touch keys.
+- **Dumps.** Only SSBU and HWDER read packages and keys; Bayonetta 2 and MHGU want decrypted `exefs\` + `romfs\` folders and never touch keys.
 - **Stars.** GitHub now hides stargazer lists: the REST stargazers endpoint returns 404 and GraphQL returns empty edges, even for torvalds/linux. So star counts (512 / 483 / 77 / 243) couldn't be sampled. Issue authors and forks were used instead as the organic-interest signal.
 - **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` on each download folder (the zips plus the extracted files) found no threats for all four.
 

@@ -2,7 +2,7 @@
 
 Static analysis only. Nothing downloaded was run. Archives were listed and unpacked with Windows `tar.exe`, and the OpenMW NSIS installer with 7-Zip (extraction only). Downloads are in `<scratchpad>\audit-<slug>\`. Imports and strings came from the existing `pe-imports.mjs` and `dino-strings.mjs` helpers. Sources were read from shallow clones (OpenJK, The Force Engine, umo) or through the GitHub/GitLab APIs (OpenMW, Daggerfall Unity, the KOTOR community patches).
 
-None of these games is installed on this PC: no Steam appmanifest or GOG registry key matched. So nothing was checked against a real install. Store ids come from Steam's `appdetails` API and GOG's catalog and `api.gog.com/v2/games` APIs. Several are also hard-coded in the ports themselves: OpenMW looks for GOG `1435828767` and `Steam App 22320`, and TFE for Steam `2292260`/`32400` and GOG `1853348102`/`1421404433`.
+No real install of these games was available, so nothing was checked against one. Store ids come from Steam's `appdetails` API and GOG's catalog and `api.gog.com/v2/games` APIs. Several are also hard-coded in the ports themselves: OpenMW looks for GOG `1435828767` and `Steam App 22320`, and TFE for Steam `2292260`/`32400` and GOG `1853348102`/`1421404433`.
 
 | Slug | Verdict | Key findings | Entry |
 |---|---|---|---|

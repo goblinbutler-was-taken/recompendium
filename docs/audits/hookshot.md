@@ -1,6 +1,6 @@
 # Hookshot audit: Ocarina of Time (Switch 2 remake), NotRexed/Hookshot v2.0.11
 
-Static analysis only. Nothing downloaded was run, and nothing under `recomps\` or the user's ROM folders was modified. Downloads and extracted files are in `<scratchpad>\audit-ootr-s2\`.
+Static analysis only. Nothing downloaded was run, and nothing under `recomps\` or any ROM folder was modified. Downloads and extracted files are in `<scratchpad>\audit-ootr-s2\`.
 
 | Slug | Verdict | Uploader | Signed? | Network | Self-updater |
 |---|---|---|---|---|---|
@@ -96,7 +96,7 @@ The builder GUI takes no dump or output arguments from the command line, only `-
 
   **No keys** are read or needed. Language is chosen in the builder (`language.txt` later). There is one global program ID, so a US copy is fine.
 - **For ns2jb + OunceCake:** OunceCake's exefs/romfs folders are the right shape. The dump has to come from the console **with the v131072 update installed**, so that `exefs/main` is build e0f3ccfa. A base-only dump fails the check. The builder copies the exefs and hard-links or copies the romfs, and never changes the source.
-- **The user's ROM folders** have no `switch2` folder yet, so there is nothing to check. Their N64 OoT (USA) `.n64` still matches Ship of Harkinian by its NZL header ID, so it does not compete with this spec.
+- An N64 OoT (USA) `.n64` matches Ship of Harkinian by its NZL header ID, so it does not compete with this spec.
 - **Hand-over is manual.** In the builder, choose "romfs and exefs folders" (or Browse… to a .nup). It auto-lists `.nup` files only from Downloads, Desktop and Documents. The launcher's `roms[]` spec claims the `switch2\…Ocarina of Time…` folder dump, so the Lichii tile goes away. It cannot pass the path, because the builder takes none on its command line.
 - **Requirements:** Windows 10/11, AVX2, Vulkan 1.3 **with mesh shaders** (RTX 20+, RX 6000+, Arc), 16 GB RAM, 8 GB VRAM recommended, and about 60 GB free while building.
 
@@ -135,5 +135,5 @@ Against:
 
 - Whether OunceCake's folders include the update. The build ID check will say.
 - The emsdk/wgpu-native/a64emit/zbic binaries against their sources.
-- Game behaviour on the user's GPU.
+- Game behaviour on a given GPU.
 - That `hookshot_version.txt`'s update prompt behaves as read. It runs only from the built game.

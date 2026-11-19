@@ -32,12 +32,12 @@ The projects written from scratch (oboromi in Rust, Pound in C, Voland) don't ru
 
 None of the three audited emulators is Medium or High. All three are **days old**, ship several builds a day, are unsigned, and regress often. Low–medium here means "built in the open by CI from public GPL source with nothing hostile in it". It doesn't mean stable.
 
-## What the user's console must provide
+## What a user must provide
 
 - **Switch 2 games: decrypted dumps.** Every eden-nx2 descendant loads a Switch 2 title as loose **`exefs\` + `romfs\` folders**, with updates in a sibling `updates\<version>\` folder. You point the emulator at `exefs\main`. Eglantine build 135 and later, and Lichii, can also pack a loose dump and its updates into a single **`.nup`** file through "Convert to NUP". This is the emulator's own zstd container, not a Nintendo format.
 - **How Switch 2 games get dumped:** through **ns2jb**, the tethered, software-only exploit by pepsipu. It runs on firmware 23.0.1 through SmileBASIC 4, and the PC is needed after every reboot. Reports say it dumps installed titles' decrypted files. I found no published step-by-step dumper, and nothing like Lockpick_RCM exists for Switch 2 keys yet. **Unverified**: the exact dump procedure, and whether any Switch 2 path needs keys at all.
 - **Keys and firmware:** the eden-nx2 notes show Switch 2 titles booting "with no keys or firmware installed", because system services are emulated at a high level. `prod.keys` and Switch 1 firmware are still needed for **Switch 1** XCI/NSP files, and the UI asks for keys on first start. They come from your own Switch 1 through Lockpick_RCM (keys) and TegraExplorer or NXDumpTool (firmware). The emulators download neither.
-- Hardware: 16 GB RAM is a practical minimum, and a Vulkan GPU with 8 GB VRAM. Single-core CPU speed limits OoT. The VC++ 2015–2022 x64 runtime must be installed: the zips include `vc_redist.x64.exe` but not the DLLs. This PC already has 14.51.
+- Hardware: 16 GB RAM is a practical minimum, and a Vulkan GPU with 8 GB VRAM. Single-core CPU speed limits OoT. The VC++ 2015–2022 x64 runtime must be installed: the zips include `vc_redist.x64.exe` but not the DLLs.
 
 ---
 
@@ -89,7 +89,7 @@ None of the three audited emulators is Medium or High. All three are **days old*
 ### Setup
 - **Data folder:** if a `user\` folder exists next to `lichii.exe`, Lichii runs portable (`PORTABLE_DIR "user"`). Otherwise it uses **`%APPDATA%\eden`**, the same folder as Eden for Switch 1, which Lichii deliberately keeps. The entry's one-time setup step creates `user\` so nothing is shared. The first Play only creates the folder: press Play again.
 - **Keys:** Tools > Install Decryption Keys > `prod.keys`, which ends up in `user\keys\`. **Firmware:** Tools > Install Firmware (folder or zip), which goes to `user\nand\system\`. Both are needed for Switch 1 titles, and may not be needed for Switch 2 loose dumps.
-- **Games folder:** double-click the empty game list, or use File > Add New Game Directory. Point it at your dumps (e.g. `<root>\_roms\Switch 2`). For a Switch 2 loose dump, use File > Load File > `…\exefs\main`, or first use **Convert to NUP** so the dump shows up in the list as one file.
+- **Games folder:** double-click the empty game list, or use File > Add New Game Directory. Point it at the folder that holds the dumps. For a Switch 2 loose dump, use File > Load File > `…\exefs\main`, or first use **Convert to NUP** so the dump shows up in the list as one file.
 - **CLI:** `lichii.exe -f -g "<path>\exefs\main"` or `-g "<file>.nup"`, which boots straight into fullscreen. `eden-cli.exe -g …` is the SDL-only frontend. Other flags: `-u <n>` picks the user and `-c <file>` an alternate config.
 - **Tuning:** `nx2_switches.txt` next to the exe holds the shipped defaults (`EDEN_NX2_SPLIT=2`, `EDEN_NX2_FENCE_BATCH=1`), and an update replaces it. Your own copy goes in the config folder.
 - **Paths in the portable folder:** configuration in `user\config\qt-config.ini`, saves in `user\nand\user\save\`, logs in `user\log\eden_log.txt`.

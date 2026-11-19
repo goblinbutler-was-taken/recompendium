@@ -3,9 +3,9 @@
 Audited 2026-11-09. Static analysis only. Nothing downloaded was run or loaded. Downloads went into `<scratchpad>\audit-acnh\`. They were listed and extracted with Windows `tar.exe`, hashed and parsed by read-only scripts:
 - `pe-imports.mjs` and `dino-strings.mjs`;
 - a small string grep;
-- a CNMT reader that decrypts only the few KB of the dump's `.cnmt.nca` metadata in memory with the user's `prod.keys`. It prints no key material and writes nothing.
+- a CNMT reader that decrypts only the few KB of the dump's `.cnmt.nca` metadata in memory with a `prod.keys`. It prints no key material and writes nothing.
 
-The user's dump was only listed (`tools/switch-unpack.mjs list`) and read at the header and CNMT.
+The reference dump was only listed (`tools/switch-unpack.mjs list`) and read at the header and CNMT.
 
 | Slug | Verdict | Uploader | Signed? | Network | Self-updater | Entry |
 |---|---|---|---|---|---|---|
@@ -47,11 +47,8 @@ Still, its core (`nxcore.dll`) can't be reproduced. That keeps the rating off Lo
   - **3.0.2** (v2162688, main `FCD2BB23…`) and **3.0.3** (v2228224, main `FF1D1C05…`) get every fix: native 60 FPS, wide aspect ratios, mouse, keyboard typing and the Phive guard.
   - **2.0.7** (`0948E487…`) and **1.0.0** (`7FC1BAFF…`) play, but with fewer fixes.
   - **Any other version** builds without hooks, and the doc says "the picture stays black" because the clear-on-bind fix is missing.
-- **The user's dump** (`switch\Animal Crossing New Horizons.xci`, 7.53 GB): the secure partition holds two CNMTs.
-  - **Application `01006F8002326000` v0** (1.0.0, requires system 9.0.0).
-  - **Patch `01006F8002326800` v1114112**, which is release 17 = **update 1.8.0** (Feb 2021, key generation 11).
-  - **1.8.0 isn't a supported version**, so as-is the importer would build an unhooked game that the docs say shows a black picture. **The user needs the 3.0.2 (or 3.0.3) update NSP dumped from their own Switch.** The XCI is fine as the base.
-  - `prod.keys` goes up to `master_key_15`, which is new enough for 3.0.x (SDK 20.5).
+- **Cart dumps** often carry an older bundled patch (e.g. `01006F8002326800` v1114112 = update 1.8.0). That isn't a supported version, so the importer would build an unhooked game that the docs say shows a black picture. Such an XCI is fine as the base, but it needs the 3.0.2 (or 3.0.3) update NSP beside it.
+  - `prod.keys` must go up to `master_key_15` for 3.0.x (SDK 20.5).
 - **Handover:** none from the launcher. The user runs the importer once:
   1. Pick the base, update and keys, plus an output folder (about 14 GB free; romfs alone is about 10.5 GB).
   2. It extracts the game, writes `exefs\`, `romfs\`, `aoc\`, `game.ini` and `gen\` (generated C++), and compiles `game\windows-x64\acnh_game.dll` with its bundled zig.
@@ -89,7 +86,7 @@ Still, its core (`nxcore.dll`) can't be reproduced. That keeps the rating off Lo
 ### Binaries (player zip, 56 files)
 
 - **Unsigned:** `acnh.exe` (6.7 MB player), `ACNHRecomp Launcher.exe` (2.8 MB) and `SDL3.dll`.
-- **`SDL3.dll`** (3.4.16) is byte-identical to the copy in the installed OpenCE/Halo CE, which group 9 matched to the official SDL 3.4.16 build.
+- **`SDL3.dll`** (3.4.16) is byte-identical to OpenCE/Halo CE's copy, which group 9 matched to the official SDL 3.4.16 build.
 - **Microsoft-signed:** the VC++ runtime DLLs.
 - **`acnh.exe` imports:**
   - SDL3, `dxgi`, `winmm`, `IMM32` and the clipboard;
@@ -151,5 +148,5 @@ None worth adding. GitHub has no other New Horizons PC port; searching for ACNH 
 ### Unverified
 
 - The contents of `nxcore.dll` and what it generates (closed source); `acnh_importer.exe`, `app.so` and `file_selector_windows_plugin.dll` weren't matched to any reference build.
-- That the importer accepts an XCI base together with a separate update NSP when the XCI already carries 1.8.0. The UI asks for the update as its own file, so this is expected but untested.
+- That the importer accepts an XCI base together with a separate update NSP when the XCI already carries an older update. The UI asks for the update as its own file, so this is expected but untested.
 - The macOS, Linux and Android packages (not downloaded).

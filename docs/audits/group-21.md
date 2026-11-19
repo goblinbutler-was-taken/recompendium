@@ -10,11 +10,11 @@ Added to games.json: relink-s2, pokestadium, albw, contra, mmpr-movie, re1. Held
 Audited 2026-11-16. Static analysis only: I downloaded the release assets and read them (archive listings, hashes,
 signatures, strings, text files compared with the tagged source). Nothing downloaded was run, loaded or installed.
 
-| Slug | Project | Release | Risk | Your dump | Blocker |
+| Slug | Project | Release | Risk | Needs | Blocker |
 |---|---|---|---|---|---|
-| relink-s2 | pixl27/ProjectReLink | v0.7.8 | low-medium | **yes**: the same `.nup` your Hookshot tile uses | none (needs about 60 GB free while it builds) |
-| pokestadium | clearmoon247/Kyujo | 0.1.0 | low-medium | **no**: yours is Europe Rev 1; the port needs USA v1.0 | needs the USA v1.0 ROM |
-| albw | PaceTea/world-across | v0.1.4 | low-medium | **partly**: yours is the Europe dump, which works only through the US entry points it carries over (new in 0.1.4) | only the opening plays |
+| relink-s2 | pixl27/ProjectReLink | v0.7.8 | low-medium | the Switch 2 OoT `.nup` that Hookshot uses | none (needs about 60 GB free while it builds) |
+| pokestadium | clearmoon247/Kyujo | 0.1.0 | low-medium | USA v1.0 (Europe Rev 1 and other versions are refused) | none |
+| albw | PaceTea/world-across | v0.1.4 | low-medium | the USA release; others, such as Europe, work only through the US entry points it carries over (new in 0.1.4) | only the opening plays |
 
 Proposed entries for all three are in `entries-21a.json`.
 
@@ -22,7 +22,7 @@ Proposed entries for all three are in `entries-21a.json`.
 
 #### 1. relink-s2: pixl27/ProjectReLink v0.7.8 ("Ocarina of Time (Project ReLink)")
 
-**Verdict: low-medium. You can add it.** It is a third static recompiler of the Switch 2 Ocarina of Time, after Hookshot and NX2navi. The code base comes from Hookshot through Longshot (GPL-3.0-or-later).
+**Verdict: low-medium. Add it.** It is a third static recompiler of the Switch 2 Ocarina of Time, after Hookshot and NX2navi. The code base comes from Hookshot through Longshot (GPL-3.0-or-later).
 - **Provenance:** GitHub Actions builds every release from the tagged commit. All 776 source and tool files in the zip equal tag v0.7.8.
 - **Hand-made parts:**
   - the **Python** part: the binaries are PSF-signed, but the pip wheels inside can't be checked;
@@ -31,7 +31,6 @@ Proposed entries for all three are in `entries-21a.json`.
 
   The maintainer uploads these to the `builder-parts` release by hand, and CI bundles them as uploaded. Hookshot's builder has the same weakness.
 - **Network:** the only call is an update check to `api.github.com` at game start, which the entry turns off. There is no telemetry.
-- **Your dump:** your `.nup` fits.
 
 **Release.** v0.7.8 (published 2026-11-16 05:12 UTC, not a prerelease). It is the 17th release since 2026-11-13, and a new one comes out several times a day. All three assets were uploaded by `github-actions[bot]`:
 - `ProjectReLink-v0.7.8-Windows-x64.zip`: 318,591,975 bytes, SHA-256 `09fb5a14be6df5f5487fb7fdefde79a0c5db457b4b67d60b957df978880a3b8d` (equals GitHub's digest). It holds 11,732 files: ReLink.exe (the .NET 9 WPF launcher) and its runtime, `recomplauncher.json` at the root, and `tools\` with Python, llvm-mingw, the cpm headers and libraries, `nx2\` (lifter and build scripts), `host\`, `gpu\`, `third_party\`, `work\` (the play profile) and `version.txt` = `v0.7.8`.
@@ -40,7 +39,6 @@ Proposed entries for all three are in `entries-21a.json`.
 
 **What it needs**
 - **Dump:** The Legend of Zelda: Ocarina of Time (Switch 2), program `0400486024DEC000` with update v131072, build `e0f3ccfa` (`make_game.py` `BUILD_ID`). It takes a `.nup` or a folder with `exefs` and `romfs`, and no keys. This is exactly Hookshot's and NX2navi's requirement.
-  - **Your `the ROM folder Legend of Zelda Ocarina of Time [0400486024DEC000][v131072].nup` (25,622,267,860 bytes) fits.** It is the file your `ootr-s2` tile already matches.
   - The builder checks the `.nup`'s own SHA-256 table of contents, so I did not hash the 25 GB file. No SHA pin is published.
 - **Handover (from `recomplauncher.json` and `docs/releasing.md`):**
   1. `tools\python\python.exe -I tools\nx2\make_game.py --game <.nup> --out <install>\game --progress-lines` builds the game in 10 to 45 minutes. It needs about 60 GB free while it runs and keeps about 4 GB of objects under `%LOCALAPPDATA%\ReLink`, which it deletes at the end unless `RELINK_KEEP_BUILD_FILES=1`.
@@ -109,7 +107,7 @@ It has features Hookshot lacks (item wheel, item cycling, FoV, a 30 fps smooth c
 
 #### 2. pokestadium: clearmoon247/Kyujo 0.1.0 ("Pokémon Stadium (Kyujo)")
 
-**Verdict: low-medium. You can add it, but it can't play here: your dump is the European Rev 1 and Kyujo accepts only USA v1.0.** It is a native port of the Pokémon Stadium decompilation (team-hippodrome/pokestadium, pret). It is built on your PC from public source with a pinned llvm-mingw; the download holds no binaries at all.
+**Verdict: low-medium. Add it. Kyujo accepts only USA v1.0.** It is a native port of the Pokémon Stadium decompilation (team-hippodrome/pokestadium, pret). It is built on your PC from public source with a pinned llvm-mingw; the download holds no binaries at all.
 - **Provenance:** the kit was zipped by hand from a private commit. It differs from the public tag in a handful of strings and a developer menu page.
 - **Author:** an unnamed account with no other activity.
 
@@ -127,7 +125,6 @@ The README and RELEASING.md call the asset `Kyujo-Setup-Windows.zip`; the real n
   - `rom_tool.py` requires MD5 `ed1378bc12115f71209a77844965ba50`.
   - The game re-checks SHA-1 **`ed7bef5a306f88c0a6e96b15e71fee2ef32058f3`** (`host_rom.c`, from the decomp's `yamls/us/header.yaml`).
   - USA Rev 1/Rev 2, Japan and every European version are listed and refused.
-- **Your dump:** `a ROM folder Stadium.z64` is header `NPOP`, version byte 1, MD5 `31ee2de8e65e30f5934c450dbaa924f0`, SHA-1 `9470f899ad0107677b7dfd24e1dd567723a5f84f`. That is **Pokémon Stadium (Europe) (Rev 1)**, which the kit's own table names and marks unusable. **Not owned in the right version.** (`Pokemon Stadium 2.z64` is a different game.)
 - **Handover:** `powershell -NoProfile -ExecutionPolicy Bypass -File setup\Setup.ps1 -Rom <rom> -NoLaunch`, with no prompts once `-Rom` is given. The steps:
   1. It refuses a kit path over 100 characters.
   2. It downloads llvm-mingw 20240619 (142,797,010 bytes) and checks SHA-256 `810703594a7e…d265e7`. I downloaded the official zip from mstorsjo's release: **identical**.
@@ -196,7 +193,7 @@ The zip has one top folder `World-Across-Windows\` with:
   - The builder knows `CTR-P-BZLE` (USA), `BZLP` (Europe), `BZLJ` and `BZLK`.
   - Only the US release has its own entry-point list. Since 0.1.4 other releases get the US list carried over by layout ("the European one, say"), which is less tested.
   - No hash is pinned.
-- **Your dump:** `a ROM folder of Zelda, The - A Link Between Worlds (Europe) (En,Fr,De,Es,It) Decrypted.3ds` (748,580,864 bytes). That is the **European** release. Under the "US/English only" rule it is the English EU cart, and there is no USA dump. It should build, but the routes the author checks are US-only.
+- **A European dump** (`(Europe) (En,Fr,De,Es,It)`, 748,580,864 bytes) should build, but the routes the author checks are US-only.
 - **Handover:** `WorldAcross.exe <card.3ds>` (or `ALBW_ROM`). The path is remembered in `%APPDATA%\albw-port\card`. On Play, the launcher builds the game for that card once ("a few minutes", about 4 GB of RAM):
   1. `kit\python\python.exe -E -X utf8` runs extract, find-functions and recompile;
   2. `kit\gcc` compiles `%LOCALAPPDATA%\albw-port\build\game.dll`.
@@ -245,14 +242,14 @@ The zip has one top folder `World-Across-Windows\` with:
 ## Part: Group 21b audit: Mother 3 (Mother3PC), Contra Recompiled, Power Rangers: The Movie recomp
 
 Static analysis only. I downloaded the Windows release assets, hashed them, listed and extracted them with
-`C:\Windows\System32\tar.exe`, and read their strings. Nothing downloaded was run, loaded or installed. Your dumps
+`C:\Windows\System32\tar.exe`, and read their strings. Nothing downloaded was run, loaded or installed. Reference dumps
 were only read and hashed, never copied.
 
-| Project | Verdict | Dump owned | Entry |
+| Project | Verdict | Needs | Entry |
 | --- | --- | --- | --- |
-| mother3: xXGhostPantsXx/Mother3PC v2.0.0 | **Medium** | Yes: English-patched ROM (exact), Japanese ROM (exact) and GBA BIOS | Not written |
-| contra: gabbycat4/ContraRecomp v1.0.0 | **Low–medium** | Yes: `Contra.nes` (exact) | `contra` |
-| mmpr-movie: emanuelcnjunior/Mighty-Morphin-Power-Rangers---The-Movie-Recomp v0.2.1 | **Low–medium** | Yes: `Mighty Morphin Power Rangers The Movie.smc` (exact once its header is stripped) | `mmpr-movie` |
+| mother3: xXGhostPantsXx/Mother3PC v2.0.0 | **Medium** | English-patched ROM, or Japanese ROM plus patch, and a GBA BIOS | Not written |
+| contra: gabbycat4/ContraRecomp v1.0.0 | **Low–medium** | Contra (USA) `.nes` | `contra` |
+| mmpr-movie: emanuelcnjunior/Mighty-Morphin-Power-Rangers---The-Movie-Recomp v0.2.1 | **Low–medium** | MMPR The Movie (USA), headerless (a copier header is stripped) | `mmpr-movie` |
 
 All three are PolyForm Noncommercial and built on mstan's recompilers (gbarecomp, NESRecomp, SNESRecomp) and
 recomp-ui. None installs anything system-wide, needs admin, adds Defender exclusions or writes the registry.
@@ -307,13 +304,7 @@ The Windows zip has one top folder, `Mother3Recomp-Windows-x64\`, which holds:
     (Spanish and so on) run on the slower interpreter.
 - **A retail GBA BIOS**, SHA-1 `300c20df6731a33952ded8c436f7f186d25d3492` (16 KiB). It's required: `[bios] hle = false`.
   The README says so too (the APK wrongly calls it optional).
-- **Your dumps** in `a ROM folder` cover all of it:
-  - `Mother 3 (Japan) English Patch.gba`: SHA-1 `306fb887…`. This is exactly the pre-patched English v1.3 the exe
-    was built from. It's the file to use.
-  - `Mother 3 (Japan).gba`: SHA-1 `4f0f493e…`, the exact Japanese ROM it expects.
-  - `gba_bios.bin`: SHA-1 `300c20df…`, the right BIOS.
-
-  Both ROM files report game code `A3UJ` (the patch keeps it), so an entry would have to match on SHA-1, not on ID.
+- Both ROMs (pre-patched and Japanese) report game code `A3UJ` (the patch keeps it), so an entry would have to match on SHA-1, not on ID.
 - **Handover:** the first launch shows file pickers for the BIOS and the ROM, and remembers them in `bios.cfg` and
   `rom.cfg`. CI also uses `--rom`, `--bios`, `--no-launcher` and `--window`, but `--rom` skips the game's own
   launcher. The shipped `rom.cfg`, `bios.cfg` and `config.ini` would have to be deleted or kept from overwriting
@@ -419,7 +410,7 @@ The zip has one top folder, `ContraRecomp\`, which holds:
 **What it needs**
 - **Dump: Contra (USA), NES, `.nes`.** The game checks SHA-256 `d41e28b1a33b3b6768e7c39c9fdfb1fda4b49940542d14085911fabd399e1ca9`
   of the data after the 16-byte iNES header, so the header can vary.
-  - Your `a ROM folder` (131,088 bytes) matches it exactly.
+  - A 131,088-byte headered dump matches it exactly.
   - Its whole-file SHA-1 is `c9ea66bb7cb30ad5343f1721b1d4d3219859319b`, with header `4E 45 53 1A 08 00 21 00…`.
     The entry uses that SHA-1, because the launcher hashes `.nes` files with the header. Another header falls back
     to name matching, and the game still checks the data.
@@ -478,13 +469,13 @@ It has **no WinHTTP/WinINet**. The only URLs are documentation links (retcomm-to
 - No player issues yet.
 
 **Couldn't verify:** gameplay; the six fork commits beyond reading their titles and the network-relevant files;
-that the CI build is reproducible (it needs the author's ROM secrets, though your ROM is the same data).
+that the CI build is reproducible (it needs the author's ROM secrets).
 
 ---
 
 #### 3. mmpr-movie: emanuelcnjunior/Mighty-Morphin-Power-Rangers---The-Movie-Recomp v0.2.1
 
-**Verdict: low–medium (provenance). Add it if you want the tile, with `archive: false`; expect an early build.**
+**Verdict: low–medium (provenance). Add it, with `archive: false`; expect an early build.**
 In its favour:
 - the exe has no HTTP code and no updater;
 - it keeps everything in `%LOCALAPPDATA%\PowerRangersMovieRecomp`;
@@ -518,8 +509,8 @@ The zip has no top folder. It holds:
 - **Dump: Mighty Morphin Power Rangers - The Movie (USA), SNES.** It must be 1,572,864 bytes, **with no copier
   header**: SHA-256 `c706b70097c679f6f0ced6f77a30620807d0b2555fc3c683c0ec2fc791176039`, SHA-1 `82fbe365bc96fe3f03c3eb12e1620910b15f01f9`, CRC32 `E3EF6201`.
   - The game checks the size and SHA-256 itself, and **refuses a headered file**.
-  - Your `a ROM folder Morphin Power Rangers The Movie.smc` is 1,573,376 bytes (it has a
-    512-byte header). With the header stripped it matches exactly.
+  - A 1,573,376-byte `.smc` carries a
+    512-byte header. With the header stripped it matches exactly.
   - Its whole-file SHA-1 is `a26514dd…`. The launcher's matcher strips the header first, so it matches `82fbe365…`.
 - **Handover (retail Windows build):**
   - The game looks for a verified copy at `%LOCALAPPDATA%\PowerRangersMovieRecomp\Mighty Morphin Power Rangers - The Movie (USA).sfc`.
@@ -594,13 +585,13 @@ whether the WS2_32 import has any path you can reach.
 
 ## Part: Group 21c audit: Resident Evil (REcomp), Resident Evil 2 Claire, Midnight Club 3 ReDUB
 
-Audited 2026-11-16. Static analysis only: release assets were downloaded, hashed, listed and read (strings, PE imports, embedded archives), and nothing downloaded was run, loaded or installed. Your dumps were read and hashed in place and not copied anywhere.
+Audited 2026-11-16. Static analysis only: release assets were downloaded, hashed, listed and read (strings, PE imports, embedded archives), and nothing downloaded was run, loaded or installed. Reference dumps were read and hashed in place and not copied anywhere.
 
-| Slug | Project | Verdict | Your dump |
+| Slug | Project | Verdict | Needs |
 | --- | --- | --- | --- |
-| re1 | jmingardi/REcomp v0.0.4 | **low-medium** (provenance) | **Yes**: `ps1\Resident Evil\Resident Evil.bin` is the exact image it pins |
-| re2-claire | alexbeavs-ps1-ports/resident-evil-2-claire-recomp v0.1.0 | **medium** (first-run toolchain download) | **No**: your disc 2 is the original 1998 Claire disc (SLUS-00592), not Dual Shock Ver. (SLUS-00756) |
-| mc3-redub | dea7hsmiless/Midnight-Club-3-ReDUB v0.1.1 | **medium** (hand-uploaded, installs MSYS2 system-wide) | **No**: your `xbox` folder holds only Halo |
+| re1 | jmingardi/REcomp v0.0.4 | **low-medium** (provenance) | the exact SLUS-00170 image it pins |
+| re2-claire | alexbeavs-ps1-ports/resident-evil-2-claire-recomp v0.1.0 | **medium** (first-run toolchain download) | Dual Shock Ver. disc 2 (SLUS-00756), not the original 1998 Claire disc (SLUS-00592) |
+| mc3-redub | dea7hsmiless/Midnight-Club-3-ReDUB v0.1.1 | **medium** (hand-uploaded, installs MSYS2 system-wide) | Midnight Club 3: DUB Edition Remix (Xbox, USA or Europe) |
 
 Only re1 goes into `entries-21c.json`.
 
@@ -608,7 +599,7 @@ Only re1 goes into `entries-21c.json`.
 
 #### 1. re1: jmingardi/REcomp v0.0.4 ("Resident Evil Recompiled")
 
-**Verdict: low-medium (provenance). You can add it. Your disc is the exact image it pins.** The release is built by GitHub Actions from the tagged commit. The game code compiled into it, however, comes from a **private** repository of generated C that nobody else can check. The exe has no outbound network code: netplay is compiled out, and the only socket use is a debug listener on 127.0.0.1 that is off by default. It's an early experimental build. The author has checked that it boots, reaches the title screen, starts a game as Jill, goes through the first door into the dining room, and opens the inventory. Full campaigns and memory-card save/load haven't been tested.
+**Verdict: low-medium (provenance). Add it.** The release is built by GitHub Actions from the tagged commit. The game code compiled into it, however, comes from a **private** repository of generated C that nobody else can check. The exe has no outbound network code: netplay is compiled out, and the only socket use is a debug listener on 127.0.0.1 that is off by default. It's an early experimental build. The author has checked that it boots, reaches the title screen, starts a game as Jill, goes through the first door into the dining room, and opens the inventory. Full campaigns and memory-card save/load haven't been tested.
 
 **Release.** Both releases are **prereleases**: v0.0.4 (latest) and v0.0.3. The workflow never marks a release "latest", so the entry needs `prerelease: true`.
 
@@ -635,11 +626,11 @@ The zip has one top-level folder, `Resident-Evil-Recompiled-0.0.4-Windows-x64\`;
   - CRC-32 `133e3e0b`
 
   The README says it "currently accepts only the exact measured image revision". Director's Cut (SLUS-00551) and other regions aren't supported.
-- **Your dump matches.** `a ROM folder Evil\Resident Evil.bin` is 680,379,504 bytes, SHA-1 `dddb34b5…0e4f09b7` and MD5 `2b591b7a…0622204b`, with boot file `SLUS_001.70`.
-- **Your .cue is broken.** `Resident Evil.cue` says `FILE "Resident Evil (USA).bin"`, but the bin beside it is named `Resident Evil.bin`. Anything that opens the .cue, including this port's own disc picker, can't find the track.
-  - The launcher's matcher still picks the **.bin** (serial match), so the entry passes the .bin with `--disc`. PSXRecomp accepts a bare .bin offline; its netplay text says only netplay needs the full .cue.
-  - If the port refuses the bare .bin, fix the dump yourself: rename the bin to `Resident Evil (USA).bin`, or edit the cue's FILE line. I changed nothing.
-- **BIOS: none needed.** The bundled OpenBIOS is used, and the README says no retail BIOS is required. Your SCPH-1001 (below) isn't needed.
+- The pinned image boots `SLUS_001.70`.
+- **The .cue must name the bin.** If a cue's `FILE` line doesn't match the bin's file name, anything that opens the .cue, including this port's own disc picker, can't find the track.
+  - The launcher's matcher picks the **.bin** (serial match), so the entry passes the .bin with `--disc`. PSXRecomp accepts a bare .bin offline; its netplay text says only netplay needs the full .cue.
+  - If the port refuses the bare .bin, fix the cue's FILE line or rename the bin.
+- **BIOS: none needed.** The bundled OpenBIOS is used, and the README says no retail BIOS is required.
 - **Handover.** The exe started with no arguments opens the recomp-ui launcher; the author tested exactly that on the CI build. Its argument list includes `--disc`, `--game`, `--bios`, `--memcard-dir`, `--launcher` and `--no-launcher`. As with mmx4/mmx5 (same framework), `--disc <path>` should fill the launcher's Disc row; then press Play.
 - **Where things live** (all beside the exe):
   - `settings.toml`, `keybinds.ini`, `input.ini`, `mods\state.toml`;
@@ -678,13 +669,13 @@ The zip has one top-level folder, `Resident-Evil-Recompiled-0.0.4-Windows-x64\`;
 - Optional "60 FPS Motion" is experimental and off by default.
 - No issues filed.
 
-**Couldn't verify:** the private generated-code bundle; that a bare `.bin` passed with `--disc` is accepted by this build's disc check (the .cue route needs your cue fixed); gameplay past the first rooms.
+**Couldn't verify:** the private generated-code bundle; that a bare `.bin` passed with `--disc` is accepted by this build's disc check (the .cue route needs a matching cue); gameplay past the first rooms.
 
 ---
 
 #### 2. re2-claire: alexbeavs-ps1-ports/resident-evil-2-claire-recomp v0.1.0
 
-**Verdict: medium. Don't add it yet. Your disc is the wrong version anyway.** The release zip is CI-built from the tag, and it carries no game code: it's a PSXRecomp "setup host". On first run, its Generate & rebuild wizard turns your disc into C and compiles the game on your PC. What keeps it at medium:
+**Verdict: medium. Don't add it yet.** The release zip is CI-built from the tag, and it carries no game code: it's a PSXRecomp "setup host". On first run, its Generate & rebuild wizard turns your disc into C and compiles the game on your PC. What keeps it at medium:
 - To compile, the wizard runs `curl.exe` to download **`cmake-clang-v1-windows-x64.zip` (about 209 MB, compilers and a CPython) from `RetroPortingToolKit/RetroPorting-Toolchains` releases/latest**. That download is **neither pinned to a version nor checksummed**, and its contents then run on your PC.
 - It installs that pack into a shared per-user cache, `%LOCALAPPDATA%\retcomm\toolchains\cmake-clang-v1\`, outside the game folder.
 - The setup README also says "Install Python 3" (it looks for a system Python).
@@ -710,13 +701,8 @@ The zip has one top-level folder, `Resident-Evil-Recompiled-0.0.4-Windows-x64\`;
   - `require_cue = true`, boot exe SHA-256 `1664e7c6…`
 
   Leon (SLUS-00748) is a separate repo, `resident-evil-2-recomp`, with separate saves.
-- **Your RE2 dumps are the original 1998 release**, so neither fits:
-  - `a ROM folder Evil 2 (Disc 1)\…` boots `SLUS_004.21` (Leon);
-  - `…\Resident Evil 2 (Disc 2)\Resident Evil 2 (Disc 2) (Track 1).bin` (627,927,552 bytes) boots `SLUS_005.92` (Claire).
-- **Your RE2 cues are broken too.** For example, the Disc 2 cue names `Resident Evil 2 (USA) (Disc 2) (Track 1).bin`, but the files are named `Resident Evil 2 (Disc 2) (Track N).bin`.
-- **BIOS: retail SCPH-1001 required** (524,288 bytes, SHA-256 `71af94d1…1e99d3`). OpenBIOS is not used for this title. **You have it twice, and both match:**
-  - `a ROM folder Fantasy 9\CSR\ps1 bios file\SCPH1001.BIN`
-  - `a ROM folder`
+- **The original 1998 release doesn't fit**: its Claire disc boots `SLUS_005.92`.
+- **BIOS: retail SCPH-1001 required** (524,288 bytes, SHA-256 `71af94d1…1e99d3`). OpenBIOS is not used for this title.
 - **First run:** run the exe, pick the disc and BIOS, then the wizard:
   1. generates the C;
   2. downloads or locates cmake/clang (system cmake/ninja on PATH also works, or `RETCOMM_TOOLCHAIN_DIR` / a local `cmake-clang-v1-*.zip`);
@@ -752,13 +738,13 @@ The zip has one top-level folder, `Resident-Evil-Recompiled-0.0.4-Windows-x64\`;
 
 **Gameplay:** "a build of this title … played every recorded route … to its end, without a crash. That check compares memory, not the picture, and is not a play test. No setup run and no play test was made from these exact packages." In short: unverified.
 
-**Couldn't verify:** what the unpinned toolchain zip will contain on the day you run setup; the game exe it builds; gameplay; whether a Dual Shock disc 2 dump exists anywhere else on your PC (none in your ROM folders).
+**Couldn't verify:** what the unpinned toolchain zip will contain on the day you run setup; the game exe it builds; gameplay.
 
 ---
 
 #### 3. mc3-redub: dea7hsmiless/Midnight-Club-3-ReDUB v0.1.1 ("Midnight Club 3: ReDUB")
 
-**Verdict: medium. Don't add without your yes, and there's nothing to play it with anyway (no Remix dump).** The project is a Windows-focused repackage of laureladastra/mcdub3-nx (MIT, 122 stars) and sp00nznet/xboxrecomp. The source is public and the game is built on your PC, which is good. Against that:
+**Verdict: medium. Held.** The project is a Windows-focused repackage of laureladastra/mcdub3-nx (MIT, 122 stars) and sp00nznet/xboxrecomp. The source is public and the game is built on your PC, which is good. Against that:
 - The download is a **hand-uploaded, unsigned .NET launcher** from a two-year-old account with 1 repo and 0 followers.
 - The tags don't match the uploads.
 - Its first build **installs MSYS2 system-wide into `C:\msys64`**. It downloads `msys2-base-x86_64-latest.sfx.exe` (latest, no checksum), runs `pacman -Syuu` twice, installs about 190 packages, and may edit `C:\msys64\etc\pacman.conf`.
@@ -793,7 +779,6 @@ The optional Vulkan/DLSS path fetches NVIDIA DLSS SDK files from `raw.githubuser
   - EUR `0x4438fd3ef9473ce0`
 
   The non-Remix DUB Edition, PS2 and Switch dumps are refused.
-- **Your dumps:** `a ROM folder` has only `Halo (USA).iso`, and `the ROM folder` has no Xbox folder. **No match.**
 - **Also needed:** about an hour for the first build; MSYS2 (about 500 MB plus packages); OpenGL 3.3; internet.
 
 **Provenance**
@@ -808,6 +793,6 @@ The optional Vulkan/DLSS path fetches NVIDIA DLSS SDK files from `raw.githubuser
 
 ---
 
-#### Your PS1 BIOS
-- `a ROM folder Fantasy 9\CSR\ps1 bios file\SCPH1001.BIN` and `a ROM folder` both have SHA-256 `71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3`, which is retail SCPH-1001.
-- re1 doesn't need either (it bundles OpenBIOS). re2-claire would.
+#### PS1 BIOS
+- Retail SCPH-1001 (`SCPH1001.BIN`) has SHA-256 `71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3`.
+- re1 doesn't need it (it bundles OpenBIOS). re2-claire does.

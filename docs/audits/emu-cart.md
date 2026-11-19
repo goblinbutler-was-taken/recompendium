@@ -22,7 +22,7 @@ Defender scanned every audit folder (archives and extracted files): **no threats
 4. melonDS
 5. RMG
 
-RMG is last only because most of the user's N64 games already have native ports.
+RMG is last only because most N64 games in the catalog already have native ports.
 
 Skip:
 - Snes9x and bsnes as the main SNES emulator (see below);
@@ -34,7 +34,7 @@ Skip:
 ## Launcher integration issues (read first)
 
 1. **Saves next to the ROM.**
-   - melonDS and mGBA put `.sav` files beside the dump by default. The library's `romDirs` (the user's existing collection) are meant to stay read-only.
+   - melonDS and mGBA put `.sav` files beside the dump by default. The library's `romDirs` (a user's existing collection) are meant to stay read-only.
    - melonDS goes further: it **refuses to load a game whose save path isn't writable** (`EmuInstance::loadROM`: `CheckFileWritable(origsav)`).
    - Fixes in the entries:
      - **mGBA:** per-launch overrides `-C savegamePath=saves -C savestatePath=states`. mGBA creates the folders, and the paths resolve against the working directory (the game folder).
@@ -71,8 +71,8 @@ Skip:
 **Pick Mesen.**
 - One emulator covers NES and SNES, it is the accuracy reference, and it is actively developed with real releases.
 - Its updater is the safest of the five.
-- None of the user's known SNES dumps needs coprocessor firmware. Those dumps are SMW, Super Metroid, MMX 1–3 (Cx4, which Mesen emulates without a file), DKC 1–3, SMRPG (SA-1), EarthBound and ALttP.
-- The trade-off is DSP-1 games such as Super Mario Kart, whose `dsp1b.rom` the user can't easily dump from their own cart. If that matters, add Snes9x later just for those (`snes9x-x64.exe -fullscreen "<file>"`; `snes9xgit/snes9x`, asset `^snes9x-[\d.]+-win32-x64\.zip$`). Not audited here.
+- The common SNES targets need no coprocessor firmware: SMW, Super Metroid, MMX 1–3 (Cx4, which Mesen emulates without a file), DKC 1–3, SMRPG (SA-1), EarthBound and ALttP.
+- The trade-off is DSP-1 games such as Super Mario Kart, whose `dsp1b.rom` is hard to dump from a cart. If that matters, add Snes9x later just for those (`snes9x-x64.exe -fullscreen "<file>"`; `snes9xgit/snes9x`, asset `^snes9x-[\d.]+-win32-x64\.zip$`). Not audited here.
 - Don't use Mesen for GBA: its GBA core *requires* `gba_bios.bin` (`FirmwareHelper::LoadGbaBootRom` has no HLE fallback). mGBA covers GBA/GB/GBC.
 
 ## N64 choice: RMG

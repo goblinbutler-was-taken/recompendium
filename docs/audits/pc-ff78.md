@@ -1,6 +1,6 @@
 # FF7 and FF8 (Steam PC) mod stacks audit: 7th Heaven, Junction VIII, FFNx and their catalogs (2026-11-04)
 
-Static analysis only. Nothing was run, and nothing under any Steam library was touched (neither game is installed on this PC). Downloads are in `<scratchpad>\audit-ff7\` and `<scratchpad>\audit-ff8\`; shallow clones of the sources at the release tags are in `<scratchpad>\src-ff78\`. I listed the big mod archives without downloading them, using HTTP range requests and my own reader for the IRO format (`<scratchpad>\tools\iro-remote-list.mjs`, which follows `AppWrapper/IrosArc.cs`). Imports and strings came from the existing `pe-imports.mjs` and `dino-strings.mjs` helpers.
+Static analysis only. Nothing was run, and nothing under any Steam library was touched. Downloads are in `<scratchpad>\audit-ff7\` and `<scratchpad>\audit-ff8\`; shallow clones of the sources at the release tags are in `<scratchpad>\src-ff78\`. I listed the big mod archives without downloading them, using HTTP range requests and my own reader for the IRO format (`<scratchpad>\tools\iro-remote-list.mjs`, which follows `AppWrapper/IrosArc.cs`). Imports and strings came from the existing `pe-imports.mjs` and `dino-strings.mjs` helpers.
 
 | Component | Verdict | Key findings |
 |---|---|---|
@@ -51,7 +51,7 @@ Static analysis only. Nothing was run, and nothing under any Steam library was t
 **Installer** (`.iss/installer.iss`)
 - `PrivilegesRequired=lowest`, with the default folder `%LOCALAPPDATA%\Programs\7th Heaven`. It registers an uninstaller under HKCU. Desktop and Quick Launch icons are unchecked by default.
 - It adds .NET 10.0.14 Desktop Runtime (x86 **and** x64) and the VC++ 2015-2022 redistributable when they're missing. They are downloaded from `builds.dotnet.microsoft.com` and `aka.ms` with **no checksum** (an empty string is passed), then run via `ShellExec`. They elevate themselves, so expect UAC prompts.
-  - This PC has .NET Desktop 5–9 but no 10, so the first install will prompt.
+  - Without .NET Desktop 10 installed, the first install will prompt.
 - `[Run]` launches 7th Heaven after install, except in silent mode.
 
 **What it changes in the game folder** (`GameLauncher.LaunchGame`, `GameConverter`, `FFNxDriverUpdater`)
@@ -72,7 +72,7 @@ Static analysis only. Nothing was run, and nothing under any Steam library was t
   - The extra folders, FFNx's extra files, `steam_appid.txt` and `7H2.0-BACKUP` remain; delete them by hand for a fully stock folder.
   - Saves (Steam 2013: `Documents\Square Enix\FINAL FANTASY VII Steam\user_*`) aren't touched.
 
-**Admin, file associations, URL handler** (the user's specific questions)
+**Admin, file associations, URL handler**
 - **Admin: not needed to run.** The app manifest has no `requestedExecutionLevel`, so it runs as the invoker. Some parts do elevate, each only for its own step:
   - **Registry associations.** All registry writes go through `reg.exe` in a batch started with `runas` (UAC), in `RegistryHelper.CommitTransaction`.
     - `ApplyOptions()` runs on **every General Settings save**.
@@ -81,7 +81,7 @@ Static analysis only. Nothing was run, and nothing under any Steam library was t
     - The Explorer context menu ("Pack/Unpack IRO") is off by default.
     - With the options off, it still queues `reg delete` for those keys, so expect a UAC prompt on each save. Declining just logs "Error while trying to update registry settings".
   - **DEP.** If the system DEP policy is AlwaysOn or OptOut, launch asks whether to run `bcdedit /set nx OptIn` elevated. If you refuse, the game won't start.
-    - That would change a boot setting. This PC's policy is 2 (OptIn), so the prompt won't appear.
+    - That would change a boot setting. With the policy at 2 (OptIn), the prompt won't appear.
   - **PS4 controller support** (off by default) runs `ScpDriver.exe si` elevated, which installs a virtual bus kernel driver. Leave it off.
   - **ReShade with the Vulkan backend** (opt-in) writes `HKLM\Software\WOW6432Node\Khronos\Vulkan\ImplicitLayers`. That is a machine-wide Vulkan layer for every 32-bit Vulkan app. Avoid it.
   - `ulgp` runs elevated only during `ConvertToEnglishInstall` (non-English 1998 installs).
@@ -260,7 +260,6 @@ Static analysis only. Nothing was run, and nothing under any Steam library was t
 - The installers' payloads (Inno LZMA2): provenance is CI-from-tag, but the shipped .NET binaries weren't diffed against a build.
 - Echo-S 7 (4.3 GB), the SYW packs and Echo-S 8 / OST-RF weren't downloaded, so Defender didn't scan them. Their contents were listed, except SYW's `.7z` packs.
 - Mod-by-mod behaviour on the 2026 re-release data.
-- Whether you own the 2013 Edition (neither FF7 nor FF8 has ever been installed or run on this PC).
 - The real-world UAC count on first install (it depends on which runtimes are already present).
 
 Sources: [RPG Site on the 2013 Edition rename](https://www.rpgsite.net/news/19464-square-enix-is-releasing-a-new-version-of-final-fantasy-vii-on-steam-current-version-to-be-renamed), [RPG Site on Shinra Archaeology Cut and 7th Heaven support](https://www.rpgsite.net/news/19801-final-fantasy-7-steam-gog-shinra-archaeology-cut-mod-7th-heaven-manager-fully-compatible-new-port), [Final Boss on the launch problems](https://finalboss.io/final-fantasy-viis-steam-return-shipped-broken-and), [Gematsu](https://www.gematsu.com/2026/01/new-version-of-original-final-fantasy-vii-coming-to-pc), [PC Gamer](https://www.pcgamer.com/games/final-fantasy/modders-file-a-square-enix-job-application-after-it-ballses-up-yet-another-ff7-release-let-us-help-you), and the FFNx `docs/how_to_install.md` at tag 1.25.1.

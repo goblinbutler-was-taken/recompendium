@@ -7,7 +7,7 @@ Static analysis only (2026-10-27). Nothing was run, loaded or installed. Each do
 - **Downloads.** Every asset's SHA-256 equals its GitHub `digest`. For nsmbu and strikerscharged it also equals the release's checksum file and the hash printed in the CI log.
 - **Defender.** `MpCmdRun -Scan -ScanType 3 -DisableRemediation` on each `audit-<slug>` folder (downloads plus extracted files) reported "found no threats" for all four.
 - **Stars.** Stars couldn't be sampled. The stargazer API now returns 404 (REST) or 0 (GraphQL) for these repos. Issue and PR counts and contributor history were used instead.
-- **Region.** All four take the US dump the user owns.
+- **Region.** All four take the US dump.
 
 | Slug | Verdict | Uploader | Signed? | Network | Self-updater | Game code in the build |
 |---|---|---|---|---|---|---|

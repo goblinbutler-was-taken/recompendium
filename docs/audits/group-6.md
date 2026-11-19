@@ -57,7 +57,7 @@ None of the four shows signs of malware: no stealers, persistence, miners, encod
   - SHA-256 `411c7036…3c61`;
   - 2 MiB, LoROM.
   
-  These values are from `rom_identity.txt`. **The plain 1993 cart and the "+ Super Mario World" cart are refused.** It is a US release, but a different file from the classic cart; the user's ROM folder has no SMAS dump yet.
+  These values are from `rom_identity.txt`. **The plain 1993 cart and the "+ Super Mario World" cart are refused.** It is a US release, but a different file from the classic cart.
 - The host looks for the ROM in this order: its launcher, the command line, `smas.sfc` beside the exe, `rom.cfg`, then a picker. It checks SHA-256/CRC32. The entry uses `copyTo: smas.sfc`.
 - Settings are `config.ini`, `keybinds.ini` and `smas.ini` (cheats and voice mutes, written to the cwd), all next to the exe. The battery save is `saves\save.srm`.
 
@@ -241,6 +241,6 @@ None of the four shows signs of malware: no stealers, persistence, miners, encod
 - The biggest "trust the uploader" items:
   - smas: a 3-week-old, single-author, all-AI-co-authored account building by hand on a Mac.
   - mmx5: 100 prebuilt native shards with no CI.
-- Dump notes for the user:
+- Dump notes:
   - SMAS needs the **25th Anniversary** cart image, not the 1993 cart.
   - SotN needs the **Xbox 360 XBLA** package, not the PS1 disc.
