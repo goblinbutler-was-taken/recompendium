@@ -1,0 +1,388 @@
+import { useEffect, useState } from 'react';
+import type { GameView, UpdateStatus } from '../shared/api';
+import { api } from './api';
+import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration } from './ui';
+
+interface Props {
+  view: GameView;
+  update?: UpdateStatus;
+  now: number;
+  onEditConfig: (index: number) => void;
+  onChanged: () => void;
+  toast: (msg: string, kind?: 'ok' | 'error') => void;
+  archiveRepo?: string;
+  autoUpdate?: boolean;
+  /** Any sync is running (only one runs at a time). */
+  syncRunning: boolean;
+  /** The running sync includes this game. */
+  syncingThis: boolean;
+  onSync: () => void;
+  /** Show another port of the same game (`view.variants`) in place of this one. */
+  onSwitch: (slug: string) => void;
+  /** The tile is starred (the star belongs to the game's main entry, shared by its ports). */
+  favorite: boolean;
+  onFavorite: (on: boolean) => Promise<void>;
+}
+
+function romDetail(r: GameView['roms'][number]): string {
+  if (r.imported) return 'Already imported by the game; nothing more needed.';
+  if (!r.match && r.wrong) return `${r.wrong.rel} is this game (header ${r.wrong.headerId ?? '?'}) but the wrong version or revision, so the game would refuse it. Replace it with the dump named here.`;
+  if (!r.match) return 'Not found in the ROM folder.';
+  const how = { sha1: '✓ exact dump (SHA-1 verified)', id: `header ID ${r.match.headerId ?? ''}`, name: 'matched by file name only: check it\'s the right version' }[r.match.how];
+  const p = r.provide;
+  const next = !p
+    ? 'Pick this file when the game asks for it.'
+    : p.setup && !r.setupDone
+      ? 'First Play runs the importer.'
+      : 'Handed to the game automatically when you press Play.';
+  return `${r.match.rel} · ${how}. ${next}`;
+}
+
+// "Majora's Mask (Zelda 64: Recompiled)" -> the game, then the port
+function splitTitle(title: string): { name: string; port?: string } {
+  const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(title);
+  return m ? { name: m[1]!, port: m[2] } : { name: title };
+}
+
+/** The selected game's page, shown beside the library list. */
+export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, onSwitch, favorite, onFavorite, ...sync }: Props) {
+  const { game, paths, running, stats } = view;
+  const [busy, setBusy] = useState(false);
+  const [backups, setBackups] = useState<{ name: string; path: string; size: number }[]>([]);
+
+  const refreshBackups = () => {
+    if (game.savesDir) api.saveBackups(game.slug).then(setBackups, () => setBackups([]));
+  };
+  useEffect(refreshBackups, [game.slug, game.savesDir]);
+
+  const act = async (fn: () => Promise<unknown>, ok?: string) => {
+    setBusy(true);
+    try {
+      await fn();
+      if (ok) toast(ok);
+      onChanged();
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const folder = (kind: 'saves' | 'mods' | 'logs' | 'game', label: string, p?: { exists: boolean; path: string }) => (
+    <button
+      disabled={!p && kind !== 'game'}
+      title={p ? p.path + (p.exists ? '' : ' (does not exist yet)') : `No ${kind} folder is known for this game`}
+      aria-label={label}
+      onClick={() => act(() => api.open(game.slug, kind))}
+      className={p && !p.exists ? 'warn' : undefined}
+    >
+      {label}
+    </button>
+  );
+
+  const { name, port } = splitTitle(game.title);
+  const playable = paths.exe.exists || view.needsSetup;
+  return (
+    <section className="gd" aria-label={game.title} style={{ '--hue': consoleHue(game.console) } as React.CSSProperties}>
+      <header className="gd-hero">
+        <div className="gd-hero-bg" aria-hidden>
+          {view.hasSnap ? <img src={artUrl(view, 'snap')} alt="" /> : view.hasCover ? <img className="blur" src={artUrl(view, 'cover')} alt="" /> : null}
+        </div>
+        <div className="gd-hero-content">
+          <div className="gd-cover" aria-hidden>
+            {view.hasCover ? <img src={artUrl(view, 'cover')} alt="" /> : <span>{name.slice(0, 2).toUpperCase()}</span>}
+          </div>
+          <div className="gd-title">
+            <div className="gd-tags">
+              <span className="gd-tag">{game.console}</span>
+              {game.kind === 'emulator' && <span className="gd-tag">Emulator</span>}
+              {game.discontinued && <span className="gd-tag warn" title={game.discontinued}>Discontinued</span>}
+              {game.externalBuild ? <span className="gd-tag">Self-updated build</span> : game.installedVersion && <span className="gd-tag mono">{game.installedVersion}</span>}
+            </div>
+            <h2>{name}</h2>
+            {port && <p className="gd-port">{port}</p>}
+            <div className="gd-play">
+              {running ? (
+                <button className="primary big danger" data-autofocus disabled={busy} onClick={() => act(() => api.kill(game.slug), `Stopped ${game.title}`)}>
+                  ■ Stop · {formatClock(running.startedAt, now)}
+                </button>
+              ) : (
+                <button
+                  className="primary big"
+                  data-autofocus
+                  disabled={busy || !playable}
+                  title={playable ? undefined : view.needsBuild ? 'Build the game once first: see Notes' : 'Not installed yet: press Install below'}
+                  onClick={() =>
+                    act(async () => {
+                      const r = await api.launch(game.slug);
+                      for (const n of r.notes ?? []) toast(n);
+                    }, `Launched ${game.title}`)
+                  }
+                >
+                  ▶ {view.needsSetup ? 'Set up' : 'Play'}
+                </button>
+              )}
+              <button
+                className={`big gd-star${favorite ? ' on' : ''}`}
+                aria-pressed={favorite}
+                title={favorite ? 'Remove from Favorites' : 'Add to Favorites (always shown in My games)'}
+                onClick={() => void onFavorite(!favorite)}
+              >
+                <span aria-hidden>{favorite ? '★' : '☆'}</span> {favorite ? 'Favorite' : 'Add to favorites'}
+              </button>
+              <dl className="gd-stats">
+                <div>
+                  <dt>Last played</dt>
+                  <dd>{formatAgo(stats.lastPlayed).replace(/^Played /, '')}</dd>
+                </div>
+                <div>
+                  <dt>Play time</dt>
+                  <dd>{formatDuration(stats.totalSeconds)}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div className="detail gd-body">
+        {view.variants && (
+          <nav className="variants" aria-label="Version of this game">
+            <span className="muted small">Version</span>
+            {view.variants.map((v) => (
+              <button
+                key={v.slug}
+                className={`chip${v.slug === game.slug ? ' selected' : ''}`}
+                aria-pressed={v.slug === game.slug}
+                disabled={!!running}
+                onClick={() => v.slug !== game.slug && onSwitch(v.slug)}
+              >
+                {v.label}
+              </button>
+            ))}
+          </nav>
+        )}
+        {view.problems.length > 0 && (
+          <ul className="problems">
+            {view.problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+
+        {view.roms.length > 0 && (
+          <section className="gd-card wide">
+            <h3>Game files</h3>
+            <ul className="list rom-list">
+              {view.roms.map((r) => {
+                const state = r.imported ? 'imported' : r.match ? r.match.how : r.wrong ? 'name' : 'missing';
+                return (
+                  <li key={r.label}>
+                    <span className={`rom-dot rom-${state}`} aria-hidden />
+                    <span className="rom-label">{r.label}</span>
+                    <span className="muted small">{romDetail(r)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="row">
+              <button onClick={() => act(() => api.openRoms())}>Open ROM folder</button>
+              <span className="muted small">Drop dumps there with any name; they're identified by their contents.</span>
+            </div>
+          </section>
+        )}
+
+        <section className="gd-card">
+          <h3>Folders</h3>
+          <div className="row">
+            {folder('saves', 'Open saves', paths.saves)}
+            {folder('mods', 'Open mods', paths.mods)}
+            {folder('logs', 'Open logs', paths.logs)}
+            {folder('game', 'Open game folder', paths.game)}
+          </div>
+        </section>
+
+        <section className="gd-card">
+          <h3>Config files</h3>
+          {game.configFiles.length === 0 ? (
+            <p className="muted">None known for this game.</p>
+          ) : (
+            <div className="row">
+              {view.configs.map((c, i) => (
+                <button key={i} onClick={() => onEditConfig(i)} title={c.path.path} aria-label={`Edit ${c.label} (${c.format})`} className={c.path.exists ? undefined : 'warn'}>
+                  {c.label} <small>{c.format.toUpperCase()}{c.path.exists ? '' : ' · missing'}</small>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="gd-card">
+          <h3>Saves backup</h3>
+          <div className="row">
+            <button
+              disabled={busy || !paths.saves}
+              onClick={() =>
+                act(async () => {
+                  const r = await api.backupSaves(game.slug);
+                  toast(`Backed up ${r.files} files (${formatBytes(r.bytes)}) → ${r.zip}`);
+                  refreshBackups();
+                })
+              }
+            >
+              Back up saves now
+            </button>
+          </div>
+          {backups.length > 0 && (
+            <ul className="list">
+              {backups.slice(0, 5).map((b) => (
+                <li key={b.name}>
+                  {b.name} <span className="muted">{formatBytes(b.size)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <UpdateBlock view={view} update={update} {...sync} />
+
+        {game.notes && (
+          <section className="gd-card wide">
+            <h3>Notes</h3>
+            <p className="notes">{game.notes}</p>
+          </section>
+        )}
+
+        <section className="gd-card wide muted small">
+          <div>Exe: {paths.exe.path}</div>
+          <div>Working dir: {paths.workingDir.path}</div>
+          {game.args.length > 0 && <div>Args: {game.args.join(' ')}</div>}
+          <div className="row">
+            <button
+              className="ghost"
+              disabled={busy}
+              onClick={() =>
+                act(async () => {
+                  const results = await api.art([game.slug], true);
+                  const got = results.filter((r) => r.outcome === 'downloaded');
+                  const missing = results.filter((r) => r.outcome !== 'downloaded' && r.outcome !== 'present');
+                  if (got.length) toast(`Art updated from ${[...new Set(got.map((r) => r.source?.split('/')[0]))].join(', ')}`);
+                  if (missing.length) toast(missing.map((r) => `${r.kind}: ${r.message ?? r.outcome}`).join('\n'), 'error');
+                })
+              }
+            >
+              Refresh art
+            </button>
+            <span>Box art and screenshots come from libretro-thumbnails, Wikipedia or the project's repo.</span>
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+/** The project's home: its Forgejo repo, the site hosting its release.json, or GitHub. */
+function repoUrl(game: GameView['game'], repo: string, releaseUrl: string): string {
+  const host = game.source?.forgejo ?? game.source?.gitlab;
+  if (host) return `${host.replace(/\/+$/, '')}/${repo}`;
+  if (game.source?.json) return new URL(releaseUrl || game.source.json).origin;
+  if (game.source?.dolphin) return 'https://dolphin-emu.org/';
+  return `https://github.com/${repo}`;
+}
+
+type SyncProps =Pick<Props, 'archiveRepo' | 'autoUpdate' | 'syncRunning' | 'syncingThis' | 'onSync'>;
+
+function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, syncingThis, onSync }: { view: GameView; update?: UpdateStatus } & SyncProps) {
+  const { canSync } = view;
+  const latest = update?.latest;
+  const missing = !view.paths.exe.exists && !view.needsBuild;
+  const outdated = update?.state === 'update-available';
+  const label = missing ? `Install ${latest?.tag ?? 'the latest build'}` : outdated ? `Update to ${latest?.tag}` : archiveRepo ? 'Re-check & archive' : 'Re-check for updates';
+  return (
+    <section className="gd-card">
+      <h3>Updates</h3>
+      {update?.state === 'error' && <p className="error-text">Couldn’t check {update.repo}: {update.error}</p>}
+      {update?.state === 'update-available' && (
+        <p className="update-text">
+          Update available: {update.installedVersion} → {latest?.tag}
+        </p>
+      )}
+      {update?.state === 'up-to-date' && <p>Up to date ({update.installedVersion}).</p>}
+      {update?.state === 'discontinued' && (
+        <p>
+          Discontinued: {update.discontinued}. {missing ? 'There is no release left to install.' : `${update.installedVersion ?? 'The installed build'} keeps working; no more updates.`}
+        </p>
+      )}
+      {update?.state === 'unknown-installed' && (
+        <p>
+          Latest is {latest?.tag}.{!(canSync && missing) && ' Press the button below to reinstall it and track its version from then on.'}
+        </p>
+      )}
+      {canSync ? (
+        <>
+          <div className="row">
+            <button
+              className={missing || outdated ? 'primary' : undefined}
+              disabled={syncRunning}
+              onClick={onSync}
+              title="Download the newest official release, check its SHA-256, and install it if this game is missing or outdated"
+            >
+              {syncingThis ? 'Syncing…' : label}
+            </button>
+            {syncRunning && <span className="muted small">{syncingThis ? 'Progress is in the sync panel.' : 'Another sync is running.'}</span>}
+          </div>
+          {archiveRepo && (
+            <p className="muted small">
+              Every build is preserved in{' '}
+              <a className="inline-link mono" href={`https://github.com/${archiveRepo}/releases`} target="_blank" rel="noreferrer">
+                {archiveRepo}
+              </a>{' '}
+              Releases.
+            </p>
+          )}
+        </>
+      ) : view.sharedWith ? (
+        <p className="muted small">Uses the same install as {view.sharedWith}; it installs and updates from that game's page.</p>
+      ) : (
+        <p className="muted small">This entry has no release Recompendium can install; its Notes say how to set it up.</p>
+      )}
+      {latest && update && (
+        <>
+          <div className="row">
+            <a className="button" href={latest.url} target="_blank" rel="noreferrer">
+              Open release page ({latest.tag})
+            </a>
+            <a className="button ghost" href={repoUrl(view.game, update.repo ?? '', latest.url)} target="_blank" rel="noreferrer">
+              Repo
+            </a>
+          </div>
+          <p className="muted small">
+            Published {new Date(latest.publishedAt).toLocaleDateString()}
+            {update.fetchedAt && ` · checked ${new Date(update.fetchedAt).toLocaleTimeString()}`}.
+            {canSync && autoUpdate
+              ? missing
+                ? ' Auto-update only updates installed games: press Install to add this one.'
+                : ' Auto-update is on: new builds install on start and every 6 hours.'
+              : ' Nothing is downloaded automatically.'}
+          </p>
+          {latest.checksumAsset ? (
+            <details>
+              <summary>{latest.checksumAsset.name}</summary>
+              <pre className="sums">{latest.checksumAsset.text ?? '(could not fetch)'}</pre>
+            </details>
+          ) : Object.keys(latest.checksums).length > 0 ? (
+            <details>
+              <summary>SHA-256 (GitHub-computed asset digests)</summary>
+              <pre className="sums">
+                {Object.entries(latest.checksums)
+                  .map(([n, h]) => `${h}  ${n}`)
+                  .join('\n')}
+              </pre>
+            </details>
+          ) : (
+            <p className="muted small">This release publishes no checksums.</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

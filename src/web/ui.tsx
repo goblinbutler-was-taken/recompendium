@@ -1,0 +1,68 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const el = ref.current;
+    const first =
+      el?.querySelector<HTMLElement>('[data-autofocus]:not(:disabled)') ??
+      el?.querySelector<HTMLElement>('.dialog-body :is(button, input, textarea, select, a[href]):not(:disabled)') ??
+      el?.querySelector<HTMLElement>('button');
+    first?.focus();
+    return () => opener?.focus();
+  }, []);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`dialog${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} data-nav-scope ref={ref}>
+        <header className="dialog-head">
+          <h2>{title}</h2>
+          <button className="ghost" onClick={onClose} aria-label="Close">
+            Close <kbd>B</kbd>
+          </button>
+        </header>
+        <div className="dialog-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function artUrl(view: { game: { slug: string }; artStamp: number }, kind: 'cover' | 'snap'): string {
+  return `/api/games/${encodeURIComponent(view.game.slug)}/art/${kind}?v=${view.artStamp}`;
+}
+
+export function formatAgo(iso?: string): string {
+  if (!iso) return 'Never played';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'Played just now';
+  if (s < 3600) return `Played ${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `Played ${Math.floor(s / 3600)}h ago`;
+  if (s < 86400 * 30) return `Played ${Math.floor(s / 86400)}d ago`;
+  return `Played ${new Date(iso).toLocaleDateString()}`;
+}
+
+export function formatDuration(totalSeconds: number): string {
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  if (h) return `${h}h ${m}m`;
+  if (m) return `${m}m`;
+  return `${Math.floor(totalSeconds)}s`;
+}
+
+export function formatClock(sinceIso: string, now: number): string {
+  const s = Math.max(0, Math.floor((now - new Date(sinceIso).getTime()) / 1000));
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} KB`;
+  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} MB`;
+  return `${(n / 1024 ** 3).toFixed(2)} GB`;
+}
+
+const CONSOLE_HUES: Record<string, number> = { N64: 140, GCN: 265, PS2: 220, X360: 100, GBA: 300, PS1: 0, SNES: 30, PC: 190 };
+export function consoleHue(c: string): number {
+  return CONSOLE_HUES[c.toUpperCase()] ?? [...c].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
+}

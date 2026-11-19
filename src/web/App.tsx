@@ -1,0 +1,597 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { GameView, LibraryResponse, Section, SyncStatus, UpdateStatus } from '../shared/api';
+import { api } from './api';
+import { ConfigEditor } from './ConfigEditor';
+import { GameDetail } from './GameDetail';
+import { GameList, type SortMode } from './GameList';
+import { hasSavedView, inView, saveView, savedView, type LibView } from './libraryView';
+import { useNavigation } from './nav';
+import { FirstRun, SettingsDialog } from './Setup';
+import { SyncPanel, isProblem } from './SyncPanel';
+import { Verify } from './Verify';
+import { Wizard } from './Wizard';
+
+const PAGES: { id: Section; label: string; empty: string }[] = [
+  { id: 'recomps', label: 'Recomps', empty: 'No ports here yet. Press “+ Add game” to add one of your own.' },
+  { id: 'pc', label: 'PC + mods', empty: 'No PC games with mods yet.' },
+  { id: 'emulation', label: 'Emulation', empty: 'No emulators in the catalog yet.' },
+];
+
+const HINT_KEY = 'hint:star-and-install';
+const hintDismissed = () => {
+  try {
+    return localStorage.getItem(HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const pageFromHash = (): Section => (PAGES.find((p) => `#${p.id}` === window.location.hash)?.id ?? 'recomps');
+
+const byRecent = (a: GameView, b: GameView) =>
+  (b.stats.lastPlayed ?? '').localeCompare(a.stats.lastPlayed ?? '') || a.game.title.localeCompare(b.game.title);
+
+// Which port of a game its tile opens (games with `variants`): the one picked last, kept per browser.
+const variantKey = (main: string) => `variant:${main}`;
+function rememberVariant(main: string, slug: string) {
+  try {
+    localStorage.setItem(variantKey(main), slug);
+  } catch {
+    // (private window, storage blocked: the tile just opens the main entry)
+  }
+}
+function chosenVariant(g: GameView): string {
+  if (!g.variants) return g.game.slug;
+  try {
+    const saved = localStorage.getItem(variantKey(g.game.slug));
+    if (saved && g.variants.some((v) => v.slug === saved)) return saved;
+  } catch {
+    // (see rememberVariant)
+  }
+  return g.game.slug;
+}
+
+type Layer = { kind: 'config'; slug: string; index: number } | { kind: 'wizard' } | { kind: 'verify'; file?: File } | { kind: 'settings' };
+
+interface Toast {
+  id: number;
+  msg: string;
+  kind: 'ok' | 'error';
+}
+
+export function App() {
+  const [lib, setLib] = useState<LibraryResponse | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [updates, setUpdates] = useState<Record<string, UpdateStatus>>({});
+  const [checking, setChecking] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const [page, setPageState] = useState<Section>(pageFromHash);
+  // Each page keeps its own console filter; the page lives in the URL (#recomps, #pc, #emulation) so a reload keeps it.
+  const setPage = useCallback((p: Section) => {
+    setPageState(p);
+    setFilter('All');
+    history.replaceState(null, '', `#${p}`);
+  }, []);
+  useEffect(() => {
+    const onHash = () => {
+      setPageState(pageFromHash());
+      setFilter('All');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const [layers, setLayers] = useState<Layer[]>([]);
+  const [query, setQuery] = useState('');
+  // My games (installed or starred) / Favorites / All, kept per browser.
+  const [view, setViewState] = useState<LibView>(savedView);
+  const setView = useCallback((v: LibView) => {
+    setViewState(v);
+    saveView(v);
+  }, []);
+  const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem('sort') as SortMode) || 'recent');
+  useEffect(() => {
+    try {
+      localStorage.setItem('sort', sort);
+    } catch {
+      // (storage blocked: the sort just isn't remembered)
+    }
+  }, [sort]);
+  // The selected game per page (its main entry; a variant pick is remembered separately).
+  const [selected, setSelected] = useState<Partial<Record<Section, string>>>({});
+  const [, setVariantTick] = useState(0);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [hintHidden, setHintHidden] = useState(hintDismissed);
+
+  const toast = useCallback((msg: string, kind: 'ok' | 'error' = 'ok') => {
+    const id = Math.random();
+    setToasts((t) => [...t, { id, msg, kind }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === 'error' ? 9000 : 5000);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      setLib(await api.library());
+      setLoadError(null);
+    } catch (e) {
+      setLoadError((e as Error).message);
+    }
+  }, []);
+
+  const checkUpdates = useCallback(
+    async (force = false) => {
+      setChecking(true);
+      try {
+        const list = await api.updates(force);
+        setUpdates(Object.fromEntries(list.map((u) => [u.slug, u])));
+        if (force) {
+          const n = list.filter((u) => u.state === 'update-available').length;
+          const limited = list.find((u) => u.state === 'error' && /rate-limiting/.test(u.error ?? ''));
+          if (limited) toast(limited.error!, 'error');
+          else toast(n ? `${n} update${n > 1 ? 's' : ''} available` : list.some((u) => u.installedVersion) ? 'Your installed games are up to date' : 'Nothing installed to check yet');
+        }
+      } catch (e) {
+        toast(`Update check failed: ${(e as Error).message}`, 'error');
+      } finally {
+        setChecking(false);
+      }
+    },
+    [toast],
+  );
+
+  // Install / update / archive sync. `watching` is set once we've seen a sync running, so its finish
+  // (and only its finish) triggers the library refresh and problem toasts.
+  const [sync, setSync] = useState<SyncStatus | null>(null);
+  const [syncShown, setSyncShown] = useState(false);
+  const watching = useRef(false);
+  const syncPanelRef = useRef<HTMLElement>(null);
+  const syncAllRef = useRef<HTMLButtonElement>(null);
+  const syncRunning = !!sync?.running;
+
+  // startedAt of the newest run we know about; undefined until the first status arrives.
+  const lastRun = useRef<string | null | undefined>(undefined);
+
+  const onSyncStatus = useCallback(
+    (s: SyncStatus) => {
+      setSync(s);
+      const run = s.startedAt ?? null;
+      if (lastRun.current !== undefined && run && run !== lastRun.current) {
+        // A run we didn't start (auto-update), possibly already finished between polls.
+        watching.current = true;
+        setSyncShown(true);
+      }
+      lastRun.current = run;
+      if (s.running) {
+        watching.current = true;
+        return;
+      }
+      if (!watching.current) return;
+      watching.current = false;
+      void refresh();
+      void checkUpdates();
+      const bad = s.results.filter(isProblem);
+      if (bad.length) toast(bad.map((r) => `${r.slug} (${r.outcome}): ${r.message}`).join('\n'), 'error');
+    },
+    [refresh, checkUpdates, toast],
+  );
+
+  const startSync = useCallback(
+    async (slugs?: string[], force?: boolean) => {
+      try {
+        onSyncStatus(await api.sync(slugs, force));
+        setSyncShown(true);
+      } catch (e) {
+        toast(`Couldn’t start sync: ${(e as Error).message}`, 'error');
+      }
+    },
+    [onSyncStatus, toast],
+  );
+
+  const hideSync = useCallback(() => {
+    // Don't strand keyboard / gamepad focus on a control that's about to disappear.
+    if (syncPanelRef.current?.contains(document.activeElement)) syncAllRef.current?.focus();
+    setSyncShown(false);
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    void checkUpdates();
+    // Auto-update may already be running (the server starts it on launch when autoUpdate is on).
+    api.syncStatus().then(
+      (s) => {
+        onSyncStatus(s);
+        if (s.running) setSyncShown(true);
+      },
+      () => {},
+    );
+  }, [refresh, checkUpdates, onSyncStatus]);
+
+  useEffect(() => {
+    // Fast while a sync runs; slow otherwise so scheduled auto-updates still show up.
+    const t = setInterval(() => api.syncStatus().then(onSyncStatus, () => {}), syncRunning ? 1500 : 10_000);
+    return () => clearInterval(t);
+  }, [syncRunning, onSyncStatus]);
+
+  // Clean finishes fade away on their own; anything blocked or failed stays until closed.
+  const syncHasProblems = !!sync?.results.some(isProblem);
+  useEffect(() => {
+    if (!syncShown || syncRunning || syncHasProblems) return;
+    const t = setTimeout(hideSync, 20000);
+    return () => clearTimeout(t);
+  }, [syncShown, syncRunning, syncHasProblems, sync?.finishedAt, hideSync]);
+
+  // Poll so hand edits to your data files and game exits show up; tick the clock while something runs.
+  const anyRunning = !!lib?.games.some((g) => g.running);
+  useEffect(() => {
+    const poll = setInterval(refresh, anyRunning ? 2000 : 5000);
+    const tick = anyRunning ? setInterval(() => setNow(Date.now()), 1000) : undefined;
+    return () => {
+      clearInterval(poll);
+      if (tick) clearInterval(tick);
+    };
+  }, [refresh, anyRunning]);
+
+  // Another port of a game (variantOf) has no tile of its own: the main entry's page switches between them.
+  const onPage = useMemo(() => lib?.games.filter((g) => g.section === page && !g.variantOf) ?? [], [lib, page]);
+  // The tiles of this page in the chosen view (My games / Favorites / All).
+  const inViewOnPage = useMemo(() => onPage.filter((g) => inView(g, view, lib?.games ?? [])), [onPage, view, lib]);
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        PAGES.map((p) => [p.id, lib?.games.filter((g) => g.section === p.id && !g.variantOf && inView(g, view, lib.games)).length ?? 0]),
+      ),
+    [lib, view],
+  );
+  // Nothing of yours yet (a fresh install): open on All, without making that your saved choice.
+  const hasMine = !!lib?.games.some((g) => g.installed || g.favorite);
+  const viewChecked = useRef(false);
+  useEffect(() => {
+    if (!lib || lib.error || lib.needsSetup || viewChecked.current) return;
+    viewChecked.current = true;
+    if (!hasSavedView() && !lib.games.some((g) => g.installed || g.favorite)) setViewState('all');
+  }, [lib]);
+  const consoles = useMemo(() => ['All', ...[...new Set(inViewOnPage.map((g) => g.game.console))].sort()], [inViewOnPage]);
+  // A console filter from another view that has no games in this one falls back to all consoles.
+  useEffect(() => {
+    if (!consoles.includes(filter)) setFilter('All');
+  }, [consoles, filter]);
+  const push = (l: Layer) => setLayers((s) => [...s, l]);
+  const pop = useCallback(() => setLayers((s) => s.slice(0, -1)), []);
+
+  const cycle = useCallback(
+    (d: number) => {
+      if (layers.length) return;
+      setFilter((f) => consoles[(consoles.indexOf(f) + d + consoles.length) % consoles.length]!);
+    },
+    [consoles, layers.length],
+  );
+  const cyclePage = useCallback(
+    (d: number) => {
+      if (layers.length) return;
+      const i = PAGES.findIndex((p) => p.id === page);
+      setPage(PAGES[(i + d + PAGES.length) % PAGES.length]!.id);
+    },
+    [page, setPage, layers.length],
+  );
+  const focusSelectedRow = useCallback(() => {
+    (document.querySelector<HTMLElement>('.game-row.selected') ?? document.querySelector<HTMLElement>('.game-row'))?.focus();
+  }, []);
+  const navHandlers = useMemo(
+    () => ({
+      // B / Esc closes the top dialog; with none open it steps back from the game page to the list.
+      back: () => (layers.length ? pop() : focusSelectedRow()),
+      prevTab: () => cycle(-1),
+      nextTab: () => cycle(1),
+      prevPage: () => cyclePage(-1),
+      nextPage: () => cyclePage(1),
+      menu: () => layers.length === 0 && push({ kind: 'wizard' }),
+    }),
+    [pop, cycle, cyclePage, layers.length, focusSelectedRow],
+  );
+  useNavigation(navHandlers);
+
+  // Drag a downloaded zip anywhere to verify it.
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes('Files');
+    const enter = (e: DragEvent) => hasFiles(e) && (depth++, setDragging(true));
+    const leave = (e: DragEvent) => hasFiles(e) && --depth <= 0 && ((depth = 0), setDragging(false));
+    const over = (e: DragEvent) => hasFiles(e) && e.preventDefault();
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      const file = e.dataTransfer?.files[0];
+      if (file) setLayers((s) => [...s.filter((l) => l.kind !== 'verify'), { kind: 'verify', file }]);
+    };
+    window.addEventListener('dragenter', enter);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragenter', enter);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+    };
+  }, []);
+
+  const backupAll = async () => {
+    try {
+      const r = await api.backupAll();
+      const done = r.results.filter((x) => x.zip).length;
+      const failed = r.results.filter((x) => x.error);
+      toast(`Backed up ${done} game${done === 1 ? '' : 's'} to ${r.backupsDir}`);
+      if (failed.length) toast(failed.map((f) => `${f.slug}: ${f.error}`).join('\n'), 'error');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
+  };
+
+  // The list: filtered by console and search, grouped by console (emulators first on Emulation), each group sorted
+  // by last played or by title. Groups with more games come first.
+  const q = query.trim().toLowerCase();
+  const shown = inViewOnPage.filter(
+    (g) => (filter === 'All' || g.game.console === filter) && (!q || `${g.game.title} ${g.game.console} ${g.game.repo ?? ''}`.toLowerCase().includes(q)),
+  );
+  const order = sort === 'recent' ? byRecent : (a: GameView, b: GameView) => a.game.title.localeCompare(b.game.title);
+  const groups = useMemo(() => {
+    const by = new Map<string, GameView[]>();
+    for (const g of shown) {
+      const key = g.game.kind === 'emulator' ? 'Emulators' : g.game.console;
+      by.set(key, [...(by.get(key) ?? []), g]);
+    }
+    return [...by.entries()]
+      .map(([title, games]) => ({ title, games: games.toSorted(order) }))
+      .sort((a, b) => Number(b.title === 'Emulators') - Number(a.title === 'Emulators') || b.games.length - a.games.length || a.title.localeCompare(b.title));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown.map((g) => g.game.slug).join(), sort, lib]);
+  const flat = groups.flatMap((g) => g.games);
+  const mainSlug = flat.some((g) => g.game.slug === selected[page]) ? selected[page] : flat[0]?.game.slug;
+  const mainView = flat.find((g) => g.game.slug === mainSlug);
+  const detailSlug = mainView ? chosenVariant(mainView) : undefined;
+  const detailView = lib?.games.find((g) => g.game.slug === detailSlug);
+
+  const renderLayer = (l: Layer) => {
+    if (l.kind === 'config') return <ConfigEditor slug={l.slug} index={l.index} onClose={pop} toast={toast} />;
+    if (l.kind === 'wizard')
+      return (
+        <Wizard
+          root={lib?.root ?? ''}
+          existingSlugs={lib?.games.map((g) => g.game.slug) ?? []}
+          onClose={pop}
+          onAdded={() => {
+            pop();
+            toast('Added to your library');
+            void refresh();
+          }}
+        />
+      );
+    if (l.kind === 'settings')
+      return (
+        <SettingsDialog
+          onClose={pop}
+          onSaved={(notes) => {
+            pop();
+            toast('Settings saved');
+            for (const n of notes) toast(n);
+            void refresh();
+          }}
+        />
+      );
+    return <Verify initialFile={l.file} onClose={pop} />;
+  };
+
+  const toastList = (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className={`toast toast-${t.kind}`}>
+          {t.msg}
+        </div>
+      ))}
+    </div>
+  );
+
+  // First run: choose where games go (and, optionally, ROM folders and a token) before anything else.
+  if (lib?.needsSetup) {
+    return (
+      <div className="app">
+        <FirstRun
+          onDone={(notes) => {
+            for (const n of notes) toast(n);
+            // Nothing is installed yet, so "My games" would be empty: start on the whole catalog.
+            viewChecked.current = true;
+            setViewState('all');
+            void refresh();
+          }}
+        />
+        {toastList}
+      </div>
+    );
+  }
+
+  const dismissHint = () => {
+    setHintHidden(true);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      // (storage blocked: it shows again next time)
+    }
+  };
+
+  return (
+    <div className="app">
+      <div className="page" inert={layers.length > 0}>
+      <header className="topbar">
+        <h1>Recompendium</h1>
+        <nav className="pages" aria-label="Pages">
+          <kbd className="hint">LT</kbd>
+          {PAGES.map((p) => (
+            <button key={p.id} className={`page-tab${p.id === page ? ' selected' : ''}`} aria-current={p.id === page ? 'page' : undefined} onClick={() => setPage(p.id)}>
+              {p.label} <span className="count">{counts[p.id]}</span>
+            </button>
+          ))}
+          <kbd className="hint">RT</kbd>
+        </nav>
+        <div className="actions">
+          <button onClick={() => checkUpdates(true)} disabled={checking} title="Ask for the newest release of every game you installed">
+            {checking ? 'Checking…' : 'Check for updates'}
+          </button>
+          {/* While a sync runs this re-opens its status panel instead of starting another. */}
+          <button
+            ref={syncAllRef}
+            onClick={() => (syncRunning ? setSyncShown(true) : startSync(undefined, true))}
+            title="Download, verify and apply the newest build of every installed game. Nothing new is installed: use a game's own Install button for that."
+          >
+            {syncRunning ? 'Updating…' : 'Update all'}
+          </button>
+          <button onClick={backupAll}>Back up all saves</button>
+          <button onClick={() => push({ kind: 'verify' })}>Verify download</button>
+          <button onClick={() => push({ kind: 'settings' })}>Settings</button>
+          <button className="primary" onClick={() => push({ kind: 'wizard' })}>
+            + Add game
+          </button>
+        </div>
+      </header>
+
+      {loadError && <div className="banner error">Can’t reach Recompendium’s server: {loadError}</div>}
+      {lib?.github.limited && (
+        <div className="banner warn">
+          GitHub is rate-limiting update checks
+          {lib.github.resetAt && ` until ${new Date(lib.github.resetAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}.{' '}
+          {lib.github.hasToken ? 'They resume on their own.' : 'Add a free GitHub token in Settings for faster checks.'}{' '}
+          {!lib.github.hasToken && (
+            <button className="ghost" onClick={() => push({ kind: 'settings' })}>
+              Open Settings
+            </button>
+          )}
+        </div>
+      )}
+      {lib?.error && (
+        <div className="banner error">
+          <strong>{lib.error.message}</strong>
+          <ul>
+            {lib.error.issues.map((i) => (
+              <li key={i} className="mono">
+                {i}
+              </li>
+            ))}
+          </ul>
+          <p>This page reloads it automatically once it's fixed.</p>
+        </div>
+      )}
+      {lib && !lib.error && !hasMine && !hintHidden && (
+        <div className="banner hint">
+          <span>
+            <strong>Nothing installed yet.</strong> Browse the catalog, star ☆ the games you care about, then press <strong>Install</strong> on a game’s
+            page. Recompendium installs the port; the game files come from your own copy.
+          </span>
+          <button className="ghost" onClick={dismissHint}>
+            Got it
+          </button>
+        </div>
+      )}
+
+      {lib && !lib.error && onPage.length === 0 ? (
+        <main>
+          <p className="empty">{PAGES.find((p) => p.id === page)!.empty}</p>
+        </main>
+      ) : (
+        <div className="lib">
+          <GameList
+            games={inViewOnPage}
+            groups={groups}
+            selected={mainSlug}
+            updates={updates}
+            now={now}
+            query={query}
+            onQuery={setQuery}
+            sort={sort}
+            onSort={setSort}
+            consoles={consoles}
+            filter={filter}
+            onFilter={setFilter}
+            view={view}
+            onView={setView}
+            emptyText={
+              view === 'all'
+                ? 'No games match.'
+                : view === 'favorites'
+                  ? 'No favorites here yet. Star a game on its page to add it.'
+                  : 'None of your games are here yet. Pick All to browse the catalog, star what you like, then press Install on its page.'
+            }
+            onSelect={(slug) => setSelected((s) => ({ ...s, [page]: slug }))}
+            onEnter={() => document.querySelector<HTMLElement>('.gd [data-autofocus]:not(:disabled)')?.focus()}
+          />
+          <main className="lib-detail" key={detailSlug}>
+            {detailView ? (
+              <GameDetail
+                view={detailView}
+                update={updates[detailView.game.slug]}
+                now={now}
+                archiveRepo={lib?.archiveRepo}
+                autoUpdate={lib?.autoUpdate}
+                syncRunning={syncRunning}
+                syncingThis={syncRunning && (!sync?.slugs?.length || sync.slugs.includes(detailView.game.slug))}
+                onSync={() => startSync([detailView.game.slug], true)}
+                onSwitch={(slug) => {
+                  rememberVariant(detailView.variantOf ?? detailView.game.slug, slug);
+                  setVariantTick((n) => n + 1);
+                }}
+                onEditConfig={(index) => push({ kind: 'config', slug: detailView.game.slug, index })}
+                onChanged={refresh}
+                toast={toast}
+                // A tile stands for all ports of its game, so the star goes on the main entry.
+                favorite={!!mainView?.favorite}
+                onFavorite={async (on) => {
+                  if (!mainView) return;
+                  try {
+                    await api.favorite(mainView.game.slug, on);
+                    await refresh();
+                  } catch (e) {
+                    toast((e as Error).message, 'error');
+                  }
+                }}
+              />
+            ) : (
+              lib && <p className="empty">No games match.</p>
+            )}
+          </main>
+        </div>
+      )}
+
+      <footer className="footer muted small">
+        Games folder: <span className="mono">{lib?.root}</span> · Arrows / D-pad move through the list · A / Enter opens the game · B / Esc goes back · [ ] or LT / RT
+        switch page · LB / RB console · Drop a zip anywhere to verify it
+      </footer>
+      </div>
+
+      {layers.map((l, i) => (
+        // Only the top dialog is interactive; lower ones stay visible but inert.
+        <div key={`${l.kind}-${i}`} className="layer" inert={i < layers.length - 1}>
+          {renderLayer(l)}
+        </div>
+      ))}
+
+      {syncShown && sync && (
+        <SyncPanel
+          ref={syncPanelRef}
+          status={sync}
+          total={sync.running ? sync.results.length + (sync.queue?.length ?? 0) + (sync.currentSlug ? 1 : 0) : sync.results.length}
+          titles={Object.fromEntries(lib?.games.map((g) => [g.game.slug, g.game.title]) ?? [])}
+          compact={layers.length > 0}
+          onClose={hideSync}
+          onPause={() => api.syncPause().then(onSyncStatus, (e: Error) => toast(e.message, 'error'))}
+          onResume={() => api.syncResume().then(onSyncStatus, (e: Error) => toast(e.message, 'error'))}
+          onStop={() => api.syncStop().then(onSyncStatus, (e: Error) => toast(e.message, 'error'))}
+          onSkip={(slug) => api.syncSkip(slug).then(onSyncStatus, (e: Error) => toast(e.message, 'error'))}
+        />
+      )}
+
+      {dragging && <div className="dropzone">Drop to verify SHA-256</div>}
+
+      {toastList}
+    </div>
+  );
+}
