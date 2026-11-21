@@ -9467,6 +9467,221 @@
       "modsDir": "",
       "logsDir": "",
       "notes": "ROM: Mega Man 2 (USA) NES, .nes with its iNES header. The game checks SHA-256 1E588D43... of the data after the 16-byte header, so any header works (the SHA-1 2290D8D8... in its README is not what it checks). The SHA-1 above is for the whole file as dumped with header 4E 45 53 1A 10 00 11 00... (your Mega Man 2.nes). A file with another header matches by name and is still checked by the game. The launcher passes the ROM as the first argument. The game's own launcher still opens first: press Play there. It remembers the ROM in rom.cfg.\nNESRecomp cycle-accurate static recompilation (gabbycat4's fork of mstan/nesrecomp, one commit ahead of upstream) with a presentation layer: 120/180/240 pictures a second, camera easing, character glide, no sprite flicker, softened screen flashes, calm water and clouds. On a high-refresh monitor set Smooth motion > Pictures per second to 240 (or 180), Graphics > VSync Off with FreeSync/G-Sync, and keep Second core On. Escape opens the menu; F7 save states, F8 rewind (off by default), F11 fullscreen, F12 screenshot, Tab fast forward.\nSettings: config.ini beside the exe. Save states: saves\\ (the cartridge uses passwords; megaman2_password.txt is a note for yours, shown in the launcher). No log file unless asked for. No network: the only socket is a loopback debug server that is off unless you pass --tcp or create debug.ini. Built by GitHub Actions from the tag (the zip equals the run's artifact); the exe contains Mega Man 2's translated 6502 code (made in CI from the author's ROM) but no ROM file. v1.0.0, first release, a few hours old. Audited 2026-11-18: low-medium (provenance). See docs/audits/group-22.md."
+    },
+    {
+      "slug": "aoc",
+      "title": "Hyrule Warriors: Age of Calamity (AgeOfCalamityRecomp)",
+      "console": "Switch",
+      "artName": "Hyrule Warriors: Age of Calamity",
+      "exePath": "dist\\windows\\AgeOfCalamityRecomp.exe",
+      "env": {
+        "ACR_MSYS2": "%GameDir%\\msys64"
+      },
+      "repo": "eliasm4r/AgeOfCalamityRecomp",
+      "asset": "^AgeOfCalamityRecomp-v[\\w.-]+-Windows-x64\\.zip$",
+      "preserve": [
+        "dist",
+        "build",
+        "msys64",
+        "setup.ini"
+      ],
+      "afterUpdate": "Sync only replaced the setup kit. Delete dist\\windows\\AgeOfCalamityRecomp.exe (only that file), then press Play: the setup runs again and rebuilds only what changed. Saves (dist\\windows\\profile) and settings.ini are kept.",
+      "configFiles": [
+        {
+          "label": "Settings (graphics, frame rate, controls)",
+          "path": "dist\\windows\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Hyrule Warriors: Age of Calamity base game v0 (NSP, title 01002B00111A2000), in one folder with the 1.3.0 update NSP; prod.keys in the switch folder above it",
+          "ids": [
+            "01002B00111A2000"
+          ],
+          "names": [
+            "hyrule warriors age of calamity",
+            "age of calamity"
+          ],
+          "ext": [
+            "nsp"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "python\\python.exe",
+              "args": [
+                "-u",
+                "installer\\setup.py",
+                "--prepare",
+                "--game-dir",
+                "%ROM%\\..",
+                "--keys",
+                "%ROM%\\..\\..\\prod.keys"
+              ],
+              "unless": "dist\\windows\\AgeOfCalamityRecomp.exe"
+            }
+          }
+        },
+        {
+          "label": "Hyrule Warriors: Age of Calamity update 1.3.0 (NSP, title 01002B00111A2800, v327680), beside the base NSP",
+          "ids": [
+            "01002B00111A2800"
+          ],
+          "revision": 327680,
+          "names": [
+            "age of calamity update"
+          ],
+          "ext": [
+            "nsp"
+          ]
+        }
+      ],
+      "savesDir": "dist\\windows\\profile\\save",
+      "modsDir": "dist\\windows\\mods",
+      "logsDir": "dist\\windows\\logs",
+      "notes": "Dump: Hyrule Warriors: Age of Calamity (title 01002B00111A2000, one worldwide release) as NSPs in one folder: the base game (v0) and update 1.3.0 (title 01002B00111A2800, v327680), plus any DLC NSPs (all four are mounted when present). Only 1.3.0 is accepted: the build checks the ExeFS build IDs (main c3cf52bf...) and the merged RomFS size (11,719,230,892 bytes); 1.4.x is refused. Keep the folder as switch\\<game>\\ in a ROM folder: the setup is handed that folder and reads prod.keys from the switch folder above it (the key file's path is passed, never copied or printed). File names don't matter; NSPs are identified by their contents.\nONE-TIME BUILD: Play runs the package's own headless setup (python\\python.exe installer\\setup.py --prepare, the step the project wrote for RecompLauncher) until dist\\windows\\AgeOfCalamityRecomp.exe exists. It unpacks the sources here, sets up MSYS2 (in this game's msys64\\ via ACR_MSYS2, not C:\\msys64), unpacks the game code and the 10.9 GiB RomFS with the bundled hactool, translates about 101,000 functions to C, compiles them and prepares all 40,727 shaders: 20-30 minutes, about 45 GB free during the first build and 25 GB after, plus about 3 GB for MSYS2. Then press Play again. The build log is build\\logs\\forge-*.log.\nNeeds Windows 10 2004 or later, a Vulkan 1.3 GPU and 8 GB RAM (16 recommended). F1 (or Minus+Plus) opens the menu, F10 the performance overlay, F11 full screen; 60 fps works, 120-240 fps are experimental. Saves in dist\\windows\\profile\\save (backups in profile\\save-backup), settings in dist\\windows\\settings.ini, logs in dist\\windows\\logs, mods (RomFS files and Atmosphere cheats, no code) in dist\\windows\\mods.\nNetwork: only the build. The MSYS2 base installer from GitHub (pinned SHA-256), then pacman updates MSYS2 and installs clang, SDL3 and 12 other packages from MSYS2's mirrors (signed packages, latest versions, not pinned); with an NVIDIA RTX card, NVIDIA's nvngx_dlss.dll 310.9.1 from NVIDIA's DLSS repository (pinned SHA-256). The game has no network code: no update check, no telemetry, no online play.\nAlpha (first release 2026-11-20): it boots, plays missions and saves. Open reports: cutscenes and map movement at double speed at 60 fps, a Vulkan crash in a Daruk mission, no second controller for co-op.\nAudited 2026-11-21: low-medium. The zip equals GitHub's digest; its Python is the official 3.13.17 embeddable (signed), hactool.exe is byte-identical to SciresM's 1.4.0, the wheels match their RECORD hashes, and every source and text file equals tag v0.1.1-alpha. Not low: the zip is hand-built and uploaded (CI only runs a content check), the 78 MB shader translator xlate.exe (Ryujinx 1.3.2 plus 14 patches) and the 240 KB setup exe are unsigned and couldn't be rebuilt here, and the compiler comes unpinned from MSYS2. No admin, registry writes or Defender exclusions (the setup's own window can offer an admin WSL install, only for the Steam Deck build, which this entry doesn't use). Account from 2024 with two earlier recomp projects; repo two days old. docs/audits/group-23.md"
+    },
+    {
+      "slug": "evermore",
+      "title": "Secret of Evermore (Evertopia)",
+      "console": "SNES",
+      "artName": "Secret of Evermore",
+      "exePath": "build\\Evertopia.exe",
+      "env": {
+        "RETCOMM_TOOLCHAIN_DIR": "%GameDir%\\toolchain"
+      },
+      "repo": "PoultryTumor/Evertopia",
+      "asset": "^evertopia-[\\d.]+-windows-x64\\.zip$",
+      "prerelease": true,
+      "preserve": [
+        "build"
+      ],
+      "afterUpdate": "Sync only replaced the setup pack. Open Evertopia.exe in this game's folder and press Generate & rebuild (pick build\\evermore.smc if it asks for the ROM); until then Play keeps running the previous build.",
+      "configFiles": [
+        {
+          "label": "Settings (launcher, fullscreen, video)",
+          "path": "build\\Configs\\config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Secret of Evermore (USA)",
+          "sha1": [
+            "79e7738630fff5699217ef58ecc421bc8fcbcd89"
+          ],
+          "names": [
+            "secret of evermore"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "copyTo": "build\\evermore.smc",
+            "setup": {
+              "exe": "Evertopia.exe",
+              "args": [],
+              "unless": "build\\Evertopia.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "build\\saves",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Secret of Evermore (USA) SNES, SHA-1 79E77386... (3 MiB HiROM; other regions are refused). The launcher copies it to build\\evermore.smc (header stripped), where the built game finds it beside its exe.\nONE-TIME BUILD: Play runs Evertopia.exe (the setup pack's program) until build\\Evertopia.exe exists. In its window pick the ROM (build\\evermore.smc in this game's folder) and press Generate & rebuild: it recompiles the game to C with the bundled recompiler and builds it with the bundled toolchain (llvm-mingw clang, CMake, Ninja, Python; nothing is downloaded), about 2 GB of disk, then starts the game. Press Play here afterwards.\nThe Windows build is marked experimental by the author; one Windows player has confirmed it builds and plays since 0.9.3. New versions come almost daily, and each needs a rebuild.\nWidescreen 16:9/21:9 with an Original Mode (4:3) toggle, bug fixes on by default, CRT and bloom filters, glass dialog themes, save states and rewind. F1 opens the settings menu, F2 the debug tools (cheats, map warp, jukebox), F11 save states, F12 rewind, Alt+Enter full screen. Everything lives beside the built exe: build\\Configs\\config.ini (SkipLauncher, fullscreen), the video/CRT/bloom/dialog json files, battery save build\\saves\\save.srm.\nNetwork: each time its launcher screen opens, it asks api.github.com for the latest release of TechnicallyComputers/retcomm-toolchains (Windows' curl.exe). If a newer pack appears it offers \"Update now (recommended)\", which downloads that zip with no hash check into %LOCALAPPDATA%\\retcomm\\toolchains: choose to keep the current install. RETCOMM_TOOLCHAIN_DIR (set here) keeps the build on the verified embedded pack either way. Netplay is not built into this game; no telemetry, no update check of its own.\nAudited 2026-11-21: low-medium. Every Windows zip since 0.8.0 is built and uploaded by GitHub Actions (0.9.13's from its tagged commit); the pack's sources equal tag v0.9.13, and its 15,683-file toolchain is byte-identical to retcomm-toolchains v1.0.14 (itself CI-built). Evertopia.exe and the analyzer are unsigned; Evertopia.exe imports no networking beyond a local free-port probe, writes no registry, asks for no admin. Not low: a 3-day-old account with this one repo, and the unpinned toolchain-update offer above. Built on mstan's snesrecomp (the framework behind mmx and smrpg); PolyForm Noncommercial licence. docs/audits/group-23.md"
+    },
+    {
+      "slug": "smb3",
+      "title": "Super Mario Bros. 3 (Mushroom Recompiled)",
+      "console": "NES",
+      "artName": "Super Mario Bros. 3",
+      "exePath": "MushroomRecompiled.exe",
+      "args": [],
+      "repo": "gorigamia/mushroomrecompiled",
+      "asset": "^MushroomRecompiled-v?\\d[\\w.]*-Windows-x64\\.zip$",
+      "preserve": [
+        "config.ini"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (ROM, video, audio, keyboard and controller)",
+          "path": "config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Super Mario Bros. 3 (USA) (Rev 1): the game checks CRC32 2E6301ED of the data after the 16-byte header and refuses the original release, so pick the file yourself",
+          "names": [],
+          "ext": [
+            "nes"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Super Mario Bros. 3 (USA) (Rev 1, PRG1) NES, .nes with its iNES header. The game checks CRC32 2E6301ED of the data after the 16-byte header, so any header works; the original USA release (Rev 0) and other regions are refused with 'ROM incompativel'. The canonical file with its header has SHA-256 4377A7F5... (no SHA-1 is published, so the entry matches by name and the game does the check). The launcher passes the ROM as the first argument; the game then starts straight into play and remembers the ROM in config.ini.\nNESRecomp cycle-accurate static recompilation (a vendored copy of mstan's NESRecomp, PolyForm Noncommercial) with its own Win32 launcher: optional 16:9 widescreen that extends the scenery and enemy activation in horizontal stages (Video > Aspect Ratio > 16:9; it changes when enemies spawn compared with the NES), integer scale, scanlines, 44.1/48/96 kHz audio. Esc opens the PC menu, F11 fullscreen, 1-5 pick the save-state slot.\nSettings and the remembered ROM path: config.ini beside the exe. Save states: smb3-slot1.save to smb3-slot5.save beside the exe (no battery save on the cartridge). No log file. No network: the exe imports no socket or HTTP library; the Project tab's link opens underplay.com.br in your browser only when clicked. Built by hand on the author's PC (no Windows CI) and restored onto a new account after the original one was lost; unsigned. The exe contains SMB3's translated 6502 code but no ROM file. v1.6.0, first release on this repo. Audited 2026-11-21: low-medium (provenance). See docs/audits/group-23.md."
+    },
+    {
+      "slug": "spyro1",
+      "title": "Spyro the Dragon (OpenPete)",
+      "console": "PS1",
+      "artName": "Spyro the Dragon",
+      "exePath": "openpete-spyro1.exe",
+      "args": [],
+      "repo": "tyscorp/openpete",
+      "asset": "^openpete-spyro1-v\\d[\\d.]*-windows-x86_64\\.zip$",
+      "preserve": [
+        "openpete.toml",
+        "mods"
+      ],
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings and key bindings",
+          "path": "openpete.toml",
+          "format": "toml"
+        },
+        {
+          "label": "Controller mappings",
+          "path": "gamecontrollerdb.txt",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Spyro the Dragon (USA) (SCUS-94228), .cue + .bin",
+          "ids": [
+            "SCUS-94228"
+          ],
+          "names": [
+            "spyro the dragon"
+          ],
+          "ext": [
+            "cue",
+            "bin"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ],
+            "unless": "library"
+          }
+        }
+      ],
+      "savesDir": "cards",
+      "modsDir": "mods",
+      "logsDir": "logs",
+      "afterUpdate": "The first start after an update recompiles the game from the library's copy of your disc (about 15-50 s).",
+      "notes": "Disc: Spyro the Dragon (USA) PS1, SCUS-94228 (the original, Greatest Hits and Collector's Edition pressings share one image), the single-track MODE2/2352 image as .cue + .bin: 281,270 sectors, .bin SHA-256 FC866B2A... / SHA-1 CF3CE6BE... / MD5 387185F7.... A 2048-byte .iso, .chd or .pbp is not read. PAL and Japanese discs are refused; the game program on the disc is checked against the SHA-256 it was built from (PSX.EXE A533D75C...).\nFirst run: the launcher passes the image once; the game copies it into library\\ beside the exe (about 640 MB) and compiles the game's code from it with the bundled PSXRecomp and llvm-mingw (byte-identical to llvm-mingw 20260616) in about 30-90 s. After that it boots from the library and the original image is no longer needed (the launcher stops passing it once library\\ exists). Each new release recompiles once from that copy.\nNeeds a Vulkan 1.2 GPU and about 700 MB free. Settings menu: Escape (writes openpete.toml, which ships preset to fullscreen with 2x supersampling); Alt+Enter fullscreen, Tab fast forward, 1/2/3 save, load and cycle the savestate slot, F free camera, M dev overlay. Memory cards in cards\\, savestates in states\\, openpete.log in logs\\, all beside the exe. Source mods in mods\\ are compiled and run as native code with no sandbox: add only mods you trust.\nNo network: the exe imports no socket or HTTP library, so there is no updater, telemetry or bug-report upload. It starts the bundled compiler through hidden cmd.exe windows on first run and after updates. This release plays Spyro 1 only; Spyro 2 and 3 are in the source but have no released build yet. Hand-built and uploaded by the author (no CI), unsigned; the exe links the CC0 Spyro decompilation, so builds are kept out of git/LFS. v0.4.3. Audited 2026-11-21: low-medium (provenance). See docs/audits/group-23.md."
     }
   ]
 }
