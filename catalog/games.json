@@ -9682,6 +9682,54 @@
       "logsDir": "logs",
       "afterUpdate": "The first start after an update recompiles the game from the library's copy of your disc (about 15-50 s).",
       "notes": "Disc: Spyro the Dragon (USA) PS1, SCUS-94228 (the original, Greatest Hits and Collector's Edition pressings share one image), the single-track MODE2/2352 image as .cue + .bin: 281,270 sectors, .bin SHA-256 FC866B2A... / SHA-1 CF3CE6BE... / MD5 387185F7.... A 2048-byte .iso, .chd or .pbp is not read. PAL and Japanese discs are refused; the game program on the disc is checked against the SHA-256 it was built from (PSX.EXE A533D75C...).\nFirst run: the launcher passes the image once; the game copies it into library\\ beside the exe (about 640 MB) and compiles the game's code from it with the bundled PSXRecomp and llvm-mingw (byte-identical to llvm-mingw 20260616) in about 30-90 s. After that it boots from the library and the original image is no longer needed (the launcher stops passing it once library\\ exists). Each new release recompiles once from that copy.\nNeeds a Vulkan 1.2 GPU and about 700 MB free. Settings menu: Escape (writes openpete.toml, which ships preset to fullscreen with 2x supersampling); Alt+Enter fullscreen, Tab fast forward, 1/2/3 save, load and cycle the savestate slot, F free camera, M dev overlay. Memory cards in cards\\, savestates in states\\, openpete.log in logs\\, all beside the exe. Source mods in mods\\ are compiled and run as native code with no sandbox: add only mods you trust.\nNo network: the exe imports no socket or HTTP library, so there is no updater, telemetry or bug-report upload. It starts the bundled compiler through hidden cmd.exe windows on first run and after updates. This release plays Spyro 1 only; Spyro 2 and 3 are in the source but have no released build yet. Hand-built and uploaded by the author (no CI), unsigned; the exe links the CC0 Spyro decompilation, so builds are kept out of git/LFS. v0.4.3. Audited 2026-11-21: low-medium (provenance). See docs/audits/group-23.md."
+    },
+    {
+      "slug": "dkcr",
+      "title": "Donkey Kong Country Returns HD (DKCR Recomp)",
+      "console": "Switch",
+      "artName": "Donkey Kong Country Returns HD",
+      "exePath": "dkcrrecomp.exe",
+      "args": [],
+      "env": {
+        "LARECOMP_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "williamlavant7-dev/DKCR-Recomp",
+      "asset": "^DKCR[ .]Recomp-.+-windows(?:-x86_64|-x64)?\\.zip$",
+      "preserve": [
+        "extracted",
+        "exefs",
+        "romfs",
+        "save",
+        "cache",
+        "recordings",
+        "fonts",
+        "dkcrrecomp.ini",
+        "dkcrrecomp.log"
+      ],
+      "afterUpdate": "If the update changed the code generator, the first start rebuilds the game code from the files already in extracted\\ (a progress window; unchanged parts are reused). Saves, settings and recordings are kept.",
+      "configFiles": [
+        {
+          "label": "Settings (graphics, controls, recording)",
+          "path": "dkcrrecomp.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Donkey Kong Country Returns HD for Switch (title 01009D901BC56000): decrypted, extracted exefs + romfs folders, copied into this game's extracted\\ folder",
+          "names": [
+            "donkey kong country returns hd",
+            "donkey kong country returns"
+          ],
+          "ext": [
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "Dump: Donkey Kong Country Returns HD for Switch (title 01009D901BC56000, the 2025 remaster; not the Wii disc), as decrypted, extracted exefs\\ and romfs\\ folders. XCI/NSP/NCA files are not read and no keys are used, so extract them first (an emulator's Extract ExeFS / RomFS, or hactool with your prod.keys). Put both folders in this game's extracted\\ folder (extracted\\exefs\\main must exist); exefs\\ and romfs\\ beside dkcrrecomp.exe also work. Only one build is accepted: exefs\\main's build ID must be 991ECCF3339153E469F15936FAC59C52. The project doesn't say which game version that is. It is the right game but must be extracted first, and nothing has checked that its build ID matches.\nONE-TIME BUILD: the first Play finds the files and builds the game code from them in a progress window: the bundled dkcrgen generator, then the bundled Zig 0.17.0 compiler. It takes 30-60 minutes and writes about 1 GB into extracted\\ (dkcrgame.dll and .gamebuild\\). If you close it, it resumes next time. Then the game starts. Shaders are prepared as you play, so the first time a level starts some objects can pop in; they are kept in cache\\.\nNeeds Windows 10/11, an AVX2 CPU and a Vulkan 1.3 GPU. Early beta (v0.2.0 \"Beta 2\", first release 2026-11-22). It boots to the title screen, the world map and the levels at 60 fps; saves, the HUD, the menus and SDL3 controllers work. Only Windows is tested. F1 or Esc opens the settings; F8 starts and stops a video recording (MP4 with sound, into recordings\\). The start screen is skipped once the game files are found, because it still checks Link's Awakening's files. Everything stays in this folder: save\\, dkcrrecomp.ini, cache\\, recordings\\, dkcrrecomp.log.\nNetwork: the game has none. There is no socket or HTTP code, and FFmpeg is built with --disable-network. The only network code is a release check on the start screen: it runs C:\\Windows\\System32\\curl.exe to fetch this repo's release list from api.github.com and offers a link; it downloads nothing. The start screen is skipped once the game files are found, and the entry sets LARECOMP_NO_UPDATE_CHECK=1 anyway. No telemetry, no online play.\nAudited 2026-11-22: low-medium. It is LAS Recomp (peiikai/LASRecomp, already in the catalog) adapted to DKCR HD, with LAS's full history kept. The zip equals GitHub's digest and every shipped text and source file equals tag v0.2.0. 322 of its 389 files are byte-identical to the audited LAS Recomp install: zig.exe, SDL3, shaderc, the compiler runtime DLLs, and dkcrgen's PSF-signed Python 3.12, capstone, unicorn and lz4. FFmpeg is rebuilt with the tag's own LGPL configuration plus Media Foundation encoders for recording. Not low: the account (2026-05) has no history, 0 followers and this one repo, created hours before the release. The zip is built and uploaded by hand (the LAS CI was removed), and dkcrrecomp.exe and dkcrgen.exe are unsigned and couldn't be rebuilt here; their imports and strings fit the source. Made almost entirely with Claude Code (README). No admin (asInvoker), no registry writes (it only reads the CPU name), no services, no Defender exclusions. docs/audits/group-24.md"
     }
   ]
 }

@@ -13,7 +13,7 @@
 
 Fans have rebuilt a remarkable number of console games as native Windows programs: static recompilations like *Zelda 64: Recompiled*, decompilation ports like *Ship of Harkinian*, engine rewrites like *OpenGOAL*. Each lives in its own GitHub repo, with its own release page, its own idea of where your ROM goes and its own update story.
 
-Recompendium is a home for all of them. It's a catalog of 182 projects across 21 consoles, security-reviewed before they're added, with one window to browse it, a big Install button, and a controller-friendly launcher on top. **You bring your own games**: it never ships or downloads ROMs, disc images, BIOS files or keys.
+Recompendium is a home for all of them. It's a catalog of 183 projects across 21 consoles, security-reviewed before they're added, with one window to browse it, a big Install button, and a controller-friendly launcher on top. **You bring your own games**: it never ships or downloads ROMs, disc images, BIOS files or keys.
 
 <!-- Screenshot: save one as docs/screenshot.png (the library on the Recomps page works well). -->
 <p align="center"><img src="docs/screenshot.png" alt="The Recompendium library: a list of games on the left, the selected game's page on the right" width="900"></p>
@@ -30,7 +30,7 @@ Then star the games you care about, press **Install** on a game's page, and **Pl
 
 ```
  catalog  ──▶  ☆ star  ──▶  Install  ──▶  your dump  ──▶  ▶ Play
- 182 projects  what you     downloads the  found in your   hands the file
+ 183 projects  what you     downloads the  found in your   hands the file
  projects      care about   official build ROM folders     over, or builds
                             + checks it    by its content  the game first
 ```
@@ -69,7 +69,7 @@ Updates only ever touch what you installed: a check runs at start and every 6 ho
 
 ## Safety and trust
 
-- **Audited entries.** Before a project goes into the catalog it gets a static security review: its source at the release tag, who built and uploaded the release, signatures, the URLs and imports inside the binaries, shipped scripts, bundled third-party tools compared against their official builds, and any self-updater. Most entries (143 of 182) are covered by a written report in [docs/audits](docs/audits/README.md), and their Notes carry the verdict ("Audited 2026-11-18: low-medium …"); the rest haven't had a written audit yet.
+- **Audited entries.** Before a project goes into the catalog it gets a static security review: its source at the release tag, who built and uploaded the release, signatures, the URLs and imports inside the binaries, shipped scripts, bundled third-party tools compared against their official builds, and any self-updater. Most entries (144 of 183) are covered by a written report in [docs/audits](docs/audits/README.md), and their Notes carry the verdict ("Audited 2026-11-18: low-medium …"); the rest haven't had a written audit yet.
 - **Official builds, checked.** Installs come from each project's own release page: GitHub, or the project's own host for the few that left GitHub. The download is checked against the SHA-256 that GitHub or the project publishes and thrown away if it doesn't match. When a release publishes no checksum, Recompendium says so.
 - **No game files from anyone else.** Recompendium never includes or downloads ROMs, disc images, BIOS files, firmware or keys; your dumps stay where they are and are only ever read. (A few ports' own releases contain recompiled game code; their Notes flag it.)
 - **Nothing sneaky on your PC.** It never adds antivirus exclusions, never changes system settings and never needs admin rights. A handful of games' own installers ask for admin; their Notes say so. Games run as their own processes and keep running if you quit Recompendium.
