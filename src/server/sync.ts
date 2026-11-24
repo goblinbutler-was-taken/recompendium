@@ -166,7 +166,12 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
     if (game.discontinued) throw new Error(`discontinued: ${game.discontinued}`);
     release = await deps.gh.latestRelease(game.repo, opts.force, releaseQuery(game));
     const a = pickAsset(release.assets, game.asset);
-    if (!a) throw new Error(`no asset matching /${game.asset}/ in ${game.repo} ${release.tag}`);
+    if (!a) {
+      // Upstream is there, its newest release just has no file our pattern knows: the project renamed or repackaged
+      // its download. Say so instead of quietly reinstalling an archived build as "up to date".
+      const files = release.assets.map((x) => x.name).join(', ') || 'none';
+      return result('error', `${release.tag} has no file matching /${game.asset}/ (its files: ${files}). The project probably renamed or repackaged its download; the catalog entry needs updating.`);
+    }
     asset = a;
   } catch (e) {
     if (game.discontinued && exeExists) {

@@ -3759,7 +3759,7 @@
       "artName": "Metroid Dread",
       "exePath": "Metroid Dread.exe",
       "repo": "yozander2009-stack/Metroid-Dread-Recomp",
-      "asset": "^MetroidDread-PC-v[\\d.]+\\.zip$",
+      "asset": "^MetroidDread-PC-v[\\d.]+(-Windows-x64)?\\.zip$",
       "preserve": [
         "Metroid Dread_data",
         "Metroid Dread.ini",
