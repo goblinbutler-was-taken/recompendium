@@ -9730,6 +9730,230 @@
       "modsDir": "",
       "logsDir": "",
       "notes": "Dump: Donkey Kong Country Returns HD for Switch (title 01009D901BC56000, the 2025 remaster; not the Wii disc), as decrypted, extracted exefs\\ and romfs\\ folders. XCI/NSP/NCA files are not read and no keys are used, so extract them first (an emulator's Extract ExeFS / RomFS, or hactool with your prod.keys). Put both folders in this game's extracted\\ folder (extracted\\exefs\\main must exist); exefs\\ and romfs\\ beside dkcrrecomp.exe also work. Only one build is accepted: exefs\\main's build ID must be 991ECCF3339153E469F15936FAC59C52. The project doesn't say which game version that is. It is the right game but must be extracted first, and nothing has checked that its build ID matches.\nONE-TIME BUILD: the first Play finds the files and builds the game code from them in a progress window: the bundled dkcrgen generator, then the bundled Zig 0.17.0 compiler. It takes 30-60 minutes and writes about 1 GB into extracted\\ (dkcrgame.dll and .gamebuild\\). If you close it, it resumes next time. Then the game starts. Shaders are prepared as you play, so the first time a level starts some objects can pop in; they are kept in cache\\.\nNeeds Windows 10/11, an AVX2 CPU and a Vulkan 1.3 GPU. Early beta (v0.2.0 \"Beta 2\", first release 2026-11-22). It boots to the title screen, the world map and the levels at 60 fps; saves, the HUD, the menus and SDL3 controllers work. Only Windows is tested. F1 or Esc opens the settings; F8 starts and stops a video recording (MP4 with sound, into recordings\\). The start screen is skipped once the game files are found, because it still checks Link's Awakening's files. Everything stays in this folder: save\\, dkcrrecomp.ini, cache\\, recordings\\, dkcrrecomp.log.\nNetwork: the game has none. There is no socket or HTTP code, and FFmpeg is built with --disable-network. The only network code is a release check on the start screen: it runs C:\\Windows\\System32\\curl.exe to fetch this repo's release list from api.github.com and offers a link; it downloads nothing. The start screen is skipped once the game files are found, and the entry sets LARECOMP_NO_UPDATE_CHECK=1 anyway. No telemetry, no online play.\nAudited 2026-11-22: low-medium. It is LAS Recomp (peiikai/LASRecomp, already in the catalog) adapted to DKCR HD, with LAS's full history kept. The zip equals GitHub's digest and every shipped text and source file equals tag v0.2.0. 322 of its 389 files are byte-identical to the audited LAS Recomp install: zig.exe, SDL3, shaderc, the compiler runtime DLLs, and dkcrgen's PSF-signed Python 3.12, capstone, unicorn and lz4. FFmpeg is rebuilt with the tag's own LGPL configuration plus Media Foundation encoders for recording. Not low: the account (2026-05) has no history, 0 followers and this one repo, created hours before the release. The zip is built and uploaded by hand (the LAS CI was removed), and dkcrrecomp.exe and dkcrgen.exe are unsigned and couldn't be rebuilt here; their imports and strings fit the source. Made almost entirely with Claude Code (README). No admin (asInvoker), no registry writes (it only reads the CPU name), no services, no Defender exclusions. docs/audits/group-24.md"
+    },
+    {
+      "slug": "pokexy",
+      "title": "Pokémon X and Y (RE:DEX)",
+      "console": "3DS",
+      "artName": "Pokemon X",
+      "exePath": "redex.exe",
+      "args": [],
+      "repo": "Recoi1/RE-DEX",
+      "asset": "^RE-DEX-[\\d.]+-windows-x64\\.zip$",
+      "prerelease": true,
+      "preserve": [],
+      "configFiles": [
+        {
+          "label": "Settings (world address, controls, picture)",
+          "path": "%APPDATA%\\redex\\settings.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon X or Y (USA, decrypted .3ds/.cci, exact whole-file SHA-256; picked in RE:DEX's own start screen)",
+          "names": [
+            "pokemon x",
+            "pokemon y"
+          ],
+          "ext": [
+            "3ds",
+            "cci"
+          ]
+        }
+      ],
+      "savesDir": "%APPDATA%\\RE-DEX\\characters",
+      "logsDir": "%APPDATA%\\RE-DEX\\logs",
+      "notes": "FIRST TEST BUILD (prerelease 0.1.0): early, expect bugs. Static recompilation of Pokémon X and Y (3DS, ARM11 to C) in Rust, with the Zakuro 3DS GPU/CPU crates (MIT), a start screen, a 3D character creator and an optional shared X/Y online world. MIT. The zip holds no Nintendo code: on \"Add your game\" redex.exe unpacks your dump with the bundled ctrtool and compiles the game on this PC with the bundled llvm-mingw clang (a few minutes, low priority), into %APPDATA%\\RE-DEX\\build.\nDump: a decrypted Pokémon X (title 0004000000055D00) or Y (0004000000055E00) cartridge image, .3ds or .cci, USA only. It is checked by whole-file SHA-256: X 4c153a06a684ef0cfa52d57fb270bc64c8779ea1a686e8a4c1360f6491976837, Y 0e4278dbfbaf216867ee19922671e8b33a707f13602a5df9d6d5a7210848ba12. Any other file is refused (CIA, encrypted, trimmed, other regions, edited).\nThe launcher passes nothing: redex.exe with no arguments opens the start screen, where you pick the dump and the character. Play there starts the game as a separate, detached redex.exe and the start screen closes.\nData: %APPDATA%\\RE-DEX (characters.json, characters\\<id>\\user saves with backups before every launch, build\\, dumps\\verified.txt, logs\\start.log and logs\\latest.log). Settings: %APPDATA%\\redex\\settings.toml. It can import a save from Citra/Azahar or a Checkpoint backup (copied, never moved).\nNetwork: none unless you set a world. With World: none (the default) it never starts Steam and opens no connection. A world needs the Steam client running and signs in as Steamworks app 480 (Valve's Spacewar test app, so Steam shows you playing Spacewar). It sends an auth session ticket bound to that server's SteamID, and the connection goes only over Steam's relays (ICE off, so no IP is exchanged). The server gets your SteamID64, your name and outfit, your up to 8 characters (kept on the server), your map and position, and your whispers. Other players on the map see your SteamID64 (for Add friend). A report stores both IDs, positions and the target's last 20 whispers on that server. There is no official server: worlds are run by anyone with redex-world --p2p and are invite-only (an allow-list of SteamIDs). Browse servers asks Steam's server list. Rich presence shows \"In Kalos\". No updater, no telemetry, no HTTP at all.\nAudited 2026-11-24: low-medium. A single squashed commit, no CI, and redex.exe, redex-world.exe and xr-recomp.exe are hand-built and unsigned. Everything else is byte-identical to its upstream: llvm-mingw 20261104 (LLVM 23.1.5), ninja 1.13.2, ctrtool 1.3.0, and steam_api64.dll is Valve-signed. The account is from 2021 with one earlier project (LmCoop). No admin, no registry writes, no Defender exclusions. docs/audits/group-25.md"
+    },
+    {
+      "slug": "pokemon-alola",
+      "title": "Pokémon Sun / Moon / Ultra Sun / Ultra Moon (AlolaHawaiCpp)",
+      "console": "3DS",
+      "artName": "Pokemon Ultra Sun",
+      "exePath": "Pokemon Alola PC.exe",
+      "env": {
+        "INSTALADOR_SEM_ATALHO": "1"
+      },
+      "repo": "1iokjamfdjoiasd/AlolaHawaiCpp",
+      "asset": "^AlolaHawaiCpp-v[\\w.-]+-windows-x64\\.zip$",
+      "prerelease": true,
+      "preserve": [
+        "jogo"
+      ],
+      "afterUpdate": "Sync only replaced the setup kit (bin\\, compilador\\, Instalador.exe). To move a game onto the new build, delete its native DLL in the game folder (momiji_nativo.dll for Ultra Moon, nativo_ultrasun.dll, nativo_sun.dll, nativo_moon.dll) and Pokemon Alola PC.exe, then press Play: the installer runs again (about 8 minutes, no window). Saves in %APPDATA%\\Pokemon Ultra Moon stay.",
+      "configFiles": [
+        {
+          "label": "Settings (graphics, frame rate, controls, language)",
+          "path": "%APPDATA%\\Pokemon Ultra Moon\\config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon Sun, Moon, Ultra Sun or Ultra Moon (decrypted .3ds/.cci; the USA dump is the tested one)",
+          "names": [
+            "pokemon ultra moon",
+            "pokemon ultra sun",
+            "pokemon sun",
+            "pokemon moon"
+          ],
+          "ext": [
+            "3ds",
+            "cci"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "Instalador.exe",
+              "args": [
+                "--auto",
+                "%ROM%",
+                "%GameDir%"
+              ],
+              "unless": "Pokemon Alola PC.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\Pokemon Ultra Moon\\sdmc",
+      "logsDir": "%APPDATA%\\Pokemon Ultra Moon\\log",
+      "notes": "Dump: your own decrypted cartridge dump (.3ds or .cci) of Pokémon Sun (title 0004000000164800), Moon (0004000000175E00), Ultra Sun (00040000001B5000) or Ultra Moon (00040000001B5100). The installer reads the program ID from the NCCH header and refuses other titles and encrypted dumps; there is no hash check, and the USA dumps are the tested ones (these titles share one ID worldwide). The launcher matches the dump by name only.\nONE-TIME SETUP: Play runs the package's own Instalador.exe --auto <dump> <this folder> instead of the game until Pokemon Alola PC.exe exists. It has no window and prints nothing (about 8 minutes, about 6 GB free during the build, 3.6 GB after): it copies the game partition to jogo\\<game>.cxi, translates the ARM code to C and compiles a native DLL with the bundled GCC 16.2 (MSYS2 build), then copies the core and launcher next to it. Then press Play again. If nothing appears after that, the install failed silently: run Instalador.exe from this folder by hand to see the error. INSTALADOR_SEM_ATALHO=1 stops it adding a desktop shortcut.\nOne install holds all four games. The launcher sets up the first dump it matches; to add another, open Pokemon Alola PC.exe > Install game, pick the other dump and set Install to this same folder (its default is %USERPROFILE%\\Pokemon Alola PC). Play opens Pokemon Alola PC.exe, which lists the installed games and closes when one starts (PokemonUltraMoon-Recomp.exe, a modified Azahar core with ~98-99 % of the game code native).\nData: everything in %APPDATA%\\Pokemon Ultra Moon (shared by the four games): config.ini, sdmc\\ (3DS save data), backups\\, log\\, conquistas*.txt (achievements), capturas\\ (photo mode). Esc or the Guide button opens the menu; F5/F8 save states. Needs a Vulkan GPU and an SSE4.2 CPU.\nNetwork: none of its own. No update check or telemetry. Discord Rich Presence is on by default but has no application ID, so it never connects (a local named pipe only, if you add one). The core keeps Azahar's emulated 3DS network services (game sockets/HTTP, multiplayer rooms, Artic Base) with no hosts built in; nothing in the frontend turns them on, and Nintendo's 3DS online services are shut down. The installer (frozen) bundles capstone; only the unfrozen script would pip-install it.\nAudited 2026-11-24: low-medium. The zip equals GitHub's digest; all 209 compiler files are byte-identical to MSYS2's gcc 16.2.0-6 / binutils 2.47-4 packages, the bundled capstone equals PyPI's 5.0.9, and the extras lists equal the repo. Not low: a two-week-old one-repo account, the repo was published with the release, no CI, every commit is Claude-co-authored, and the three programs (the 42 MB core, the launcher and the PyInstaller installer) are unsigned and could not be rebuilt here. No admin, registry writes or services. docs/audits/group-25.md"
+    },
+    {
+      "slug": "smrpg-switch",
+      "title": "Super Mario RPG (SMRPG Recomp)",
+      "console": "Switch",
+      "artName": "Super Mario RPG",
+      "exePath": "smrpg-recomp.exe",
+      "args": [
+        "--play"
+      ],
+      "env": {
+        "LARECOMP_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "ElKiro1311/smrpg-recompiled",
+      "asset": "^SMRPG-Recomp-(?:Installer|Instalador)-[\\w.-]+\\.exe$",
+      "preserve": [
+        "extracted",
+        "save",
+        "larecomp.ini",
+        "cache"
+      ],
+      "afterUpdate": "Sync only added the new installer exe. Delete the older SMRPG-Recomp-*.exe and extracted\\lasgame.dll (only those), then press Play: the new installer runs again over this folder, keeps extracted\\, save\\ and larecomp.ini, and recompiles only what changed.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "larecomp.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Super Mario RPG (Switch, 2023) v1.0.0 base game, no updates (decrypted exefs + romfs folders, title 0100BC0018138000)",
+          "names": [
+            "super mario rpg"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "%SystemRoot%\\System32\\cmd.exe",
+              "args": [
+                "/d",
+                "/c",
+                "for",
+                "%f",
+                "in",
+                "(SMRPG-Recomp-*.exe)",
+                "do",
+                "%f",
+                "--game",
+                "%ROM%",
+                "--dest",
+                "%GameDir%",
+                "--no-shortcuts",
+                "--lang",
+                "en",
+                "--auto"
+              ],
+              "unless": "extracted\\lasgame.dll"
+            }
+          }
+        }
+      ],
+      "savesDir": "save",
+      "notes": "Dump: decrypted, extracted exefs\\ and romfs\\ folders of Super Mario RPG (Switch, 2023), title 0100BC0018138000 (one worldwide release), version 1.0.0 with no update. NSP/XCI files are not accepted and no keys are used. The installer checks exefs\\main's build ID (e968832cade2ad7c...), the title in main.npdm, that exefs\\sdk exists, and every RomFS file by path and size. Put the folder in the ROM folder under a name containing \"super mario rpg\" (the SNES .sfc of the smrpg entry never matches this, and this folder never matches that one).\nONE-TIME SETUP: Play runs the release's installer (SMRPG-Recomp-*-<version>.exe --game <dump> --dest <this folder> --no-shortcuts --lang en --auto) until extracted\\lasgame.dll exists. Its window shows progress: it puts your copy into extracted\\ (hard links when the dump is on the same drive, so no extra space; deleting this folder never touches the dump), unpacks the program, then translates exefs\\main and exefs\\sdk to C with the bundled Python 3.12 and compiles them with clang/lld as libraries inside its own process: 10-20 minutes. Then press Play again. The install folder path must stay under 110 characters. Logs: install.log, build.log.\nPlay starts smrpg-recomp.exe --play (straight into the game). Menu: Esc or F1, or - and + together. Saves in save\\, settings in larecomp.ini, shader cache in cache\\, log lasrecomp.log, all in this folder. Needs 64-bit Windows 10/11 and a Vulkan 1.3 GPU; AVX2 recommended (works more slowly without). Optional Lossless Scaling frame generation loads Lossless.dll from your own Lossless Scaling copy; nothing is downloaded.\nNetwork: none by default. LASRecomp's start-screen update check (curl to api.github.com for peiikai/LASRecomp's releases, read-only, nothing downloaded) is inherited; --play skips that screen and LARECOMP_NO_UPDATE_CHECK=1 turns it off. LiveSplit auto-splitting (off by default) talks to localhost:16834 when enabled. The installer has no network code.\nAudited 2026-11-24: low-medium. LAS Recomp (already in the library) carried to SMRPG. The installer equals GitHub's digest; its payload was unpacked statically: all 296 clang headers, 36 MinGW files and the LLVM/clang/libstdc++/libffi/zlib/zstd/libxml2 DLLs are byte-identical to MSYS2's packages, Python is the PSF-signed 3.12 embeddable (no _socket/_ssl), capstone 5.0.9 / unicorn 2.1.4 / lz4 4.4.5 equal PyPI's wheels, the AMD FidelityFX DLLs are AMD-signed, SDL3/shaderc/libstdc++ equal the LAS install, and the generator, gamelib sources and installer source equal tag 0.52.0-beta. Not low: hand-built and uploaded (no CI), commits under an anonymous example.invalid identity, and smrpg-recomp.exe, builder.dll, lsfg.dll, the new FFmpeg build and the installer stub are unsigned and could not be rebuilt. No admin, registry writes or services; it disables Control Flow Guard for its own process only. docs/audits/group-25.md"
+    },
+    {
+      "slug": "aos",
+      "title": "Castlevania: Aria of Sorrow (AriaOfSorrowRecomp)",
+      "console": "GBA",
+      "artName": "Castlevania: Aria of Sorrow",
+      "exePath": "AriaOfSorrow.exe",
+      "args": [],
+      "repo": "ZNRiver/AriaOfSorrowRecomp",
+      "asset": "^AriaOfSorrowRecomp-(?:v[\\w.-]+-)?windows-x64\\.zip$",
+      "afterUpdate": "An update replaces only the recompiler. Delete AriaOfSorrow.exe, then press Play to rebuild it from your ROM. AriaOfSorrow.sav and recomp_config.ini are kept.",
+      "configFiles": [
+        {
+          "label": "Settings (video, audio, key and pad bindings)",
+          "path": "recomp_config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Castlevania: Aria of Sorrow (USA) .gba (game code A2CE)",
+          "ids": [
+            "A2CE"
+          ],
+          "names": [
+            "aria of sorrow"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "recomp-ariaofsorrow.exe",
+              "args": [
+                "%ROM%",
+                "-o",
+                "%GameDir%\\AriaOfSorrow.exe"
+              ],
+              "unless": "AriaOfSorrow.exe"
+            }
+          }
+        }
+      ],
+      "notes": "AriaOfSorrowRecomp 0.0.1: a small GBA-to-x86-64 recompiler. It writes a playable AriaOfSorrow.exe from your ROM: a GBA runtime (Direct3D 11, waveOut audio, Dear ImGui menu) with your ROM and the translated code appended. The game code runs natively where the recompiler found it, and through the built-in ARM/Thumb interpreter elsewhere. No compiler or toolchain is downloaded, and nothing is built with one: the recompiler emits machine code itself, in under a second.\nFirst Play runs recomp-ariaofsorrow.exe <your ROM> -o AriaOfSorrow.exe (a console window for a second); press Play again once AriaOfSorrow.exe exists. The ROM is not checked: any .gba is accepted, so the A2CE match here is what picks the right one. The built exe contains your ROM, so don't share it.\nIn game: F10 (or R3) opens the settings menu; F11 fullscreen, F8 reset. Battery saves go to AriaOfSorrow.sav and settings to recomp_config.ini, both beside the exe. Both the recompiler and the game are console programs, so a console window opens next to the game.\nNeeds the Visual C++ 2015-2022 x64 runtime (despite the README's 'zero dependencies'). Very early (0.0.1, released the hour the repo was created) and unproven on this game.\nNetwork: none. Neither program has any network code; the only URL in either is Dear ImGui's FAQ link.\nAudit: docs/audits/group-25.md"
+    },
+    {
+      "slug": "thps2",
+      "title": "Tony Hawk's Pro Skater 2 (THPSource2)",
+      "console": "PC",
+      "artName": "Tony Hawk's Pro Skater 2",
+      "exePath": "THPSource2.exe",
+      "args": [
+        "--no-update-check"
+      ],
+      "repo": "afcurtis/THPSource2",
+      "asset": "^thpsource2-win64\\.zip$",
+      "configFiles": [
+        {
+          "label": "THPSource2 settings (launcher, game, key and pad bindings)",
+          "path": "Config\\THPSource2.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Quick Start trick sets",
+          "path": "Config\\TrickSets.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [],
+      "savesDir": "Saves",
+      "modsDir": "Mods",
+      "logsDir": "Logs",
+      "notes": "THPSource2 0.7: Tony Hawk's Pro Skater 2 (PC, 2000) decompiled and rebuilt as a native 64-bit game (SDL3, FFmpeg 8.1.3 for movies and music), with its own launcher: presets (Enhanced, Original PC, Original PlayStation), up to 120 fps, any resolution and aspect ratio, Quick Start, high scores and custom soundtracks.\nGame files: your own PC copy, which no store sells (it's not on Steam or GOG, so there's no store entry). THPSource2.exe asks for it on first start: an installed game folder, the disc, or a disc image (.iso/.bin/.img). It copies THawk2.exe, ALL.PKR, Music\\ and med\\Movies\\ into Data\\Game, then unpacks about 200 MB into Data\\Unpacked once. THawk2.exe must be the Activision Value re-release's (SHA-256 f2c7ca7c...) or the original 2000 release's unprotected one (SHA-256 00315219..., 1,460,224 bytes). The 2000 disc's own THawk2.exe is SafeDisc-protected and refused, so replace it in Data\\Game.\nEverything stays in this folder: Config\\, Data\\, Saves\\ (career, parks, highscores.tsv), Mods\\ (loose replacement files; Mods\\Music for your .bik songs), Screenshots\\ (F8) and Logs\\. None of them are in the release zip, so updates keep them.\nNetwork: the launcher's start-up update check (a HEAD request to GitHub's releases/latest through Windows' curl.exe) is turned off here by --no-update-check. Optional, only when you click them: 'Upscale textures...' downloads upscayl-bin 20251207 (about 36 MB from GitHub) and the chosen model from raw.githubusercontent.com, each checked against a pinned SHA-256, then runs the upscaler (needs Vulkan). 'Report on GitHub' zips logs locally and opens the issue form in your browser. The game itself has no network code.\nAudit: docs/audits/group-25.md"
     }
   ]
 }
