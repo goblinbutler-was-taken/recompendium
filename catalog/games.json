@@ -5884,7 +5884,7 @@
       "artName": "Luigi's Mansion 3",
       "exePath": "hotel-luigi-game.exe",
       "repo": "Zexyen/Hotel-Luigi",
-      "asset": "^Recomp-v[\\d.]+-windows-x86_64\\.zip$",
+      "asset": "^(Hotel-Luigi|Recomp)-v[\\d.]+-windows-x86_64\\.zip$",
       "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
       "preserve": [
         "config",
