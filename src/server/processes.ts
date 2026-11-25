@@ -45,11 +45,17 @@ export class ProcessManager {
     const opts = { cwd, detached: true, stdio: 'ignore' as const, env: { ...gameEnv(process.env), ...env } };
     // Node refuses to spawn .bat/.cmd directly; run those through cmd.exe. Setup steps that are plain cmd.exe
     // one-liners (copy a fix in, make a folder) run hidden too, so no console window flashes up.
+    // cmd.exe must NOT be detached: that starts it with no console at all, and then every console tool a script
+    // runs (findstr in `echo %CD% | findstr ";"`) opens its own visible console and reads the keyboard instead of
+    // the pipe, so the script hangs there forever (Severed Chains). Non-detached + windowsHide gives cmd a console
+    // with no window. Whatever the script starts (the game) still outlives the app: node's kill-on-close job only
+    // holds the direct child, not its children.
+    const cmdExe = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'cmd.exe');
     const isCmd = path.basename(exe).toLowerCase() === 'cmd.exe';
     const child =
       ext === '.bat' || ext === '.cmd'
-        ? spawn('cmd.exe', ['/d', '/c', exe, ...args], { ...opts, windowsHide: true })
-        : spawn(exe, args, isCmd ? { ...opts, windowsHide: true } : opts);
+        ? spawn(cmdExe, ['/d', '/c', exe, ...args], { ...opts, detached: false, windowsHide: true })
+        : spawn(exe, args, isCmd ? { ...opts, detached: false, windowsHide: true } : opts);
 
     await new Promise<void>((resolve, reject) => {
       child.once('spawn', resolve);

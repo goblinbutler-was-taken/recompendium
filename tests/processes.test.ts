@@ -28,11 +28,12 @@ describe('starting games', () => {
     await expect(procs.launch('g', 'x.exe', [], 'C:\\')).rejects.toThrow(/Already running/);
   });
 
-  it('runs .bat/.cmd through a hidden cmd.exe, also detached', async () => {
+  it("runs .bat/.cmd through Windows' cmd.exe, hidden but NOT detached (a console-less cmd hangs on `echo | findstr`)", async () => {
     await new ProcessManager(state).launch('b', 'C:\\Games\\b\\start.bat', ['x'], 'C:\\Games\\b');
     const s = spawned.at(-1)!;
-    expect([s.exe, s.args]).toEqual(['cmd.exe', ['/d', '/c', 'C:\\Games\\b\\start.bat', 'x']]);
-    expect(s.opts).toMatchObject({ detached: true, windowsHide: true });
+    expect(s.exe.toLowerCase()).toMatch(/\\system32\\cmd\.exe$/);
+    expect(s.args).toEqual(['/d', '/c', 'C:\\Games\\b\\start.bat', 'x']);
+    expect(s.opts).toMatchObject({ detached: false, windowsHide: true });
   });
 
   it("hands a game our environment minus Electron's and Node's own switches, plus its own variables", async () => {
