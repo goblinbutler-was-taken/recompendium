@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { GameView, UpdateStatus } from '../shared/api';
-import { LIB_VIEWS, type LibView } from './libraryView';
+import { INSTALL_FILTERS, LIB_VIEWS, type InstallFilter, type LibView } from './libraryView';
 import { artUrl, consoleHue, formatAgo, formatClock } from './ui';
 
 export type SortMode = 'recent' | 'az';
@@ -21,6 +21,8 @@ interface Props {
   onFilter: (c: string) => void;
   view: LibView;
   onView: (v: LibView) => void;
+  installFilter: InstallFilter;
+  onInstallFilter: (f: InstallFilter) => void;
   /** Shown when the view and filters leave nothing. */
   emptyText: string;
   /** Row got focus or a click: show its details. */
@@ -72,6 +74,15 @@ export function GameList(p: Props) {
           ))}
         </div>
         <div className="lib-tools-row">
+          <select value={p.installFilter} onChange={(e) => p.onInstallFilter(e.target.value as InstallFilter)} aria-label="Installed or not">
+            {INSTALL_FILTERS.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="lib-tools-row">
           <select value={p.filter} onChange={(e) => p.onFilter(e.target.value)} aria-label="Console">
             {p.consoles.map((c) => (
               <option key={c} value={c}>
@@ -90,7 +101,7 @@ export function GameList(p: Props) {
         </div>
       </div>
       <div className="lib-rows" ref={listRef}>
-        {p.groups.length === 0 && <p className="muted lib-empty">{p.query || p.filter !== 'All' ? 'No games match.' : p.emptyText}</p>}
+        {p.groups.length === 0 && <p className="muted lib-empty">{p.query || p.filter !== 'All' || p.installFilter !== 'any' ? 'No games match.' : p.emptyText}</p>}
         {p.groups.map((g) => (
           <section key={g.title} className="lib-group" aria-label={g.title}>
             <h2 className="lib-group-title">

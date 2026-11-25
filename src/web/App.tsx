@@ -4,7 +4,7 @@ import { api } from './api';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { hasSavedView, inView, saveView, savedView, type LibView } from './libraryView';
+import { hasSavedView, inView, matchesInstall, saveInstallFilter, saveView, savedInstallFilter, savedView, type InstallFilter, type LibView } from './libraryView';
 import { useNavigation } from './nav';
 import { FirstRun, SettingsDialog } from './Setup';
 import { SyncPanel, isProblem } from './SyncPanel';
@@ -86,6 +86,12 @@ export function App() {
   const setView = useCallback((v: LibView) => {
     setViewState(v);
     saveView(v);
+  }, []);
+  // Installed / Not installed, on top of the view; kept per browser too.
+  const [installFilter, setInstallFilterState] = useState<InstallFilter>(savedInstallFilter);
+  const setInstallFilter = useCallback((f: InstallFilter) => {
+    setInstallFilterState(f);
+    saveInstallFilter(f);
   }, []);
   const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem('sort') as SortMode) || 'recent');
   useEffect(() => {
@@ -234,13 +240,14 @@ export function App() {
   // Another port of a game (variantOf) has no tile of its own: the main entry's page switches between them.
   const onPage = useMemo(() => lib?.games.filter((g) => g.section === page && !g.variantOf) ?? [], [lib, page]);
   // The tiles of this page in the chosen view (My games / Favorites / All).
-  const inViewOnPage = useMemo(() => onPage.filter((g) => inView(g, view, lib?.games ?? [])), [onPage, view, lib]);
+  const shows = useCallback((g: GameView, all: GameView[]) => inView(g, view, all) && matchesInstall(g, installFilter, all), [view, installFilter]);
+  const inViewOnPage = useMemo(() => onPage.filter((g) => shows(g, lib?.games ?? [])), [onPage, shows, lib]);
   const counts = useMemo(
     () =>
       Object.fromEntries(
-        PAGES.map((p) => [p.id, lib?.games.filter((g) => g.section === p.id && !g.variantOf && inView(g, view, lib.games)).length ?? 0]),
+        PAGES.map((p) => [p.id, lib?.games.filter((g) => g.section === p.id && !g.variantOf && shows(g, lib.games)).length ?? 0]),
       ),
-    [lib, view],
+    [lib, shows],
   );
   // Nothing of yours yet (a fresh install): open on All, without making that your saved choice.
   const hasMine = !!lib?.games.some((g) => g.installed || g.favorite);
@@ -514,8 +521,12 @@ export function App() {
             onFilter={setFilter}
             view={view}
             onView={setView}
+            installFilter={installFilter}
+            onInstallFilter={setInstallFilter}
             emptyText={
-              view === 'all'
+              installFilter !== 'any'
+                ? 'No games match.'
+                : view === 'all'
                 ? 'No games match.'
                 : view === 'favorites'
                   ? 'No favorites here yet. Star a game on its page to add it.'
