@@ -42,6 +42,7 @@ function monogram(title: string): string {
 function status(view: GameView, update: UpdateStatus | undefined, now: number): { dot: string; text: string } {
   if (view.running) return { dot: 'running', text: `Running · ${formatClock(view.running.startedAt, now)}` };
   if (view.needsBuild) return { dot: 'setup', text: 'Installed · needs a build' };
+  if (view.canSync && !view.installed && !view.sharedWith && !view.game.store) return { dot: 'missing', text: 'Not installed' };
   if (!view.paths.exe.exists && !view.needsSetup) return { dot: 'missing', text: view.game.store ? `Install it on ${view.game.store.steam ? 'Steam' : 'GOG'}` : 'Not installed' };
   if (view.roms.some((r) => !r.match && !r.imported && !/optional/i.test(r.label))) return { dot: 'dump', text: 'Needs a dump' };
   if (update?.state === 'update-available') return { dot: 'update', text: `Update · ${update.latest?.tag ?? ''}` };

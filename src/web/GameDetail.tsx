@@ -82,6 +82,7 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
 
   const { name, port } = splitTitle(game.title);
   const playable = paths.exe.exists || view.needsSetup;
+  const needsInstall = view.canSync && !view.installed && !view.sharedWith && !game.store;
   return (
     <section className="gd" aria-label={game.title} style={{ '--hue': consoleHue(game.console) } as React.CSSProperties}>
       <header className="gd-hero">
@@ -105,6 +106,17 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
               {running ? (
                 <button className="primary big danger" data-autofocus disabled={busy} onClick={() => act(() => api.kill(game.slug), `Stopped ${game.title}`)}>
                   ■ Stop · {formatClock(running.startedAt, now)}
+                </button>
+              ) : needsInstall ? (
+                // Not downloaded yet: the big button installs it (only the project's files; your ROMs stay where they are).
+                <button
+                  className="primary big"
+                  data-autofocus
+                  disabled={sync.syncRunning}
+                  title="Download this project's newest release, verify it and install it. Your ROMs aren't touched; Play hands them over later."
+                  onClick={sync.onSync}
+                >
+                  ⬇ {sync.syncingThis ? 'Installing…' : 'Install'}
                 </button>
               ) : (
                 <button
@@ -294,7 +306,7 @@ type SyncProps =Pick<Props, 'archiveRepo' | 'autoUpdate' | 'syncRunning' | 'sync
 function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, syncingThis, onSync }: { view: GameView; update?: UpdateStatus } & SyncProps) {
   const { canSync } = view;
   const latest = update?.latest;
-  const missing = !view.paths.exe.exists && !view.needsBuild;
+  const missing = !view.installed && !view.needsBuild;
   const outdated = update?.state === 'update-available';
   const label = missing ? `Install ${latest?.tag ?? 'the latest build'}` : outdated ? `Update to ${latest?.tag}` : archiveRepo ? 'Re-check & archive' : 'Re-check for updates';
   return (

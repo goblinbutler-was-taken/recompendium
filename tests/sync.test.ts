@@ -9,7 +9,7 @@ import { parseBody, releaseBody, tagFor, type ArchiveMeta, type ArchiveMirror, t
 import type { GitHubClient } from '../src/server/github.js';
 import { ChecksumMismatchError, contentRoot, downloadVerified, extractArchive, installArchive, memberSha256, overlay, pickAsset } from '../src/server/installer.js';
 import { loadResolvedLibrary } from '../src/server/library.js';
-import { pruneLocalBuilds, syncGame, SyncRunner, type SyncDeps, type SyncOptions } from '../src/server/sync.js';
+import { installProbe, pruneLocalBuilds, syncGame, SyncRunner, type SyncDeps, type SyncOptions } from '../src/server/sync.js';
 import { Game } from '../src/shared/schema.js';
 
 let dir: string;
@@ -524,5 +524,16 @@ describe('SyncRunner queue', () => {
     r.stop();
     busy = false;
     expect(await done).toEqual([]);
+  });
+});
+describe('installProbe', () => {
+  const game = (extra: object = {}) => Game.parse({ slug: 'ever', title: 'E', console: 'SNES', exePath: 'build\\E.exe', repo: 'o/e', asset: 'x', ...extra });
+  it('counts a release the app installed whose exe is only built later (Evermore, Snap)', async () => {
+    const ctx = { root: dir };
+    expect((await installProbe(ctx, game({ installedVersion: 'v1.0.0' }))).installed).toBe(false); // no folder yet
+    await fs.mkdir(path.join(dir, 'ever'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'ever', 'Evertopia.exe'), 'x');
+    expect((await installProbe(ctx, game())).installed).toBe(false); // files but no install record
+    expect((await installProbe(ctx, game({ installedVersion: 'v1.0.0' }))).installed).toBe(true);
   });
 });

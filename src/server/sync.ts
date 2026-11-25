@@ -52,8 +52,14 @@ export async function installProbe(ctx: PathContext, game: Game): Promise<{ prob
     : inGameDir && !(await exists(paths.exe.path))
       ? setupInGame!
       : paths.exe;
-  return { probe, installed: await exists(probe.path) };
+  // A release the app installed (installs.json has its version) whose folder is still there counts too: games built
+  // from a ROM (Evermore, Snap, Ratchet) have neither their exe nor a game-level setup exe until the first build, and
+  // without this they were hidden from My games and skipped by every update.
+  const installed = (await exists(probe.path)) || (!!game.installedVersion && (await nonEmptyDir(paths.game.path)));
+  return { probe, installed };
 }
+
+const nonEmptyDir = (p: string) => fs.readdir(p).then((e) => e.length > 0, () => false);
 
 const exists = (p: string) => fs.stat(p).then(() => true, () => false);
 
