@@ -247,7 +247,8 @@ async function start(): Promise<void> {
 
   const port = devUrl ? Number(process.env.PORT ?? PREFERRED_PORT) : await freePort(PREFERRED_PORT);
   server = await buildApp({
-    catalogFile: path.join(root, 'catalog', 'games.json'),
+    catalogFile: where.catalogFile(root),
+    portable: !!where.portableDir(),
     dataDir,
     webDir: path.join(root, 'dist', 'web'),
     port,

@@ -74,7 +74,7 @@ function SettingsForm({ info, mode, onDone }: FormProps) {
         setToken('');
       }
       const pending = romInput.trim() ? [...romDirs, romInput.trim()] : romDirs;
-      onDone(await api.saveSettings({ gamesDir: gamesDir.trim(), romDirs: pending, autoUpdate }), notes);
+      onDone(await api.saveSettings({ gamesDir: info.gamesDirFixed ? undefined : gamesDir.trim(), romDirs: pending, autoUpdate }), notes);
     } catch (e) {
       setError({ message: (e as Error).message, issues: e instanceof ApiError ? e.issues : [] });
     } finally {
@@ -92,6 +92,17 @@ function SettingsForm({ info, mode, onDone }: FormProps) {
           </span>
           Where games go
         </h2>
+        {info.gamesDirFixed ? (
+          <>
+            <p className="muted">
+              This copy keeps its games next to itself, so the whole folder can be moved or copied as one. Some games build themselves from your copy the
+              first time and need tens of GB free on this drive.
+            </p>
+            <p className="mono">{gamesDir}</p>
+            <p className="small muted">{free ?? ''}</p>
+          </>
+        ) : (
+          <>
         <p className="muted">
           Each game you install gets its own folder in here. Pick a drive with room to spare: some games build themselves from your copy and need tens
           of GB.
@@ -119,6 +130,8 @@ function SettingsForm({ info, mode, onDone }: FormProps) {
           {free ?? 'Free space shows here once the path is complete.'}
           {disk && !disk.exists && ' The folder will be created.'}
         </p>
+          </>
+        )}
       </section>
 
       <section className="setup-step">

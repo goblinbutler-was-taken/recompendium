@@ -45,6 +45,8 @@ export interface AppOptions {
   port?: number;
   /** Wins over settings.json's gamesDir (RECOMPENDIUM_GAMES_DIR). */
   gamesDirOverride?: string;
+  /** A portable copy (portable.txt next to the exe): its games folder is fixed, and first run only asks for ROM folders. */
+  portable?: boolean;
   /** Suggested on first run and used until one is chosen. Default: \Recompendium\Games on this app's drive. */
   defaultGamesDir?: string;
   /** Update installed games on start and every 6h when auto-update is on. Off in tests. */
@@ -139,7 +141,11 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   };
 
   /** No games folder chosen yet (settings.json has no gamesDir): the UI shows its first-run setup. */
-  const needsSetup = async () => !opts.gamesDirOverride && !(await readSettings(opts.dataDir).catch(() => null))?.gamesDir;
+  // A portable copy has its games folder already, but still shows first run once (no settings.json yet) for ROM folders.
+  const needsSetup = async () => {
+    const s = await readSettings(opts.dataDir).catch(() => null);
+    return opts.portable ? !s : !opts.gamesDirOverride && !s?.gamesDir;
+  };
 
   const githubStatus = async (): Promise<GitHubStatus> => ({
     hasToken: await gh.hasToken(),
@@ -347,6 +353,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       defaultGamesDir,
       dataDir: opts.dataDir,
       settings: { gamesDir: opts.gamesDirOverride ?? s?.gamesDir, romDirs: s?.romDirs ?? [], autoUpdate: s?.autoUpdate ?? true },
+      gamesDirFixed: !!opts.gamesDirOverride,
       github: await githubStatus(),
       version,
     };
@@ -356,7 +363,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   app.put<{ Body: SettingsPatch | undefined }>('/api/settings', async (req) => {
     const body = req.body ?? {};
     const patch: Record<string, unknown> = {};
-    if (body.gamesDir !== undefined) {
+    // (A fixed games folder, portable or RECOMPENDIUM_GAMES_DIR, isn't stored: it would only mislead later.)
+    if (body.gamesDir !== undefined && !opts.gamesDirOverride) {
       const dir = absoluteDir(body.gamesDir, 'The games folder');
       // Made now, so a folder that can't be created (no such drive, no permission) is reported here and not at install time.
       await fs.mkdir(dir, { recursive: true }).catch((e: Error) => {

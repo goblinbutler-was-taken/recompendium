@@ -108,6 +108,8 @@ export interface SetupInfo {
   defaultGamesDir: string;
   dataDir: string;
   settings: { gamesDir?: string; romDirs: string[]; autoUpdate: boolean };
+  /** The games folder can't be changed here (a portable copy keeps its games in its own Games folder). */
+  gamesDirFixed?: boolean;
   github: GitHubStatus;
   version: string;
 }
