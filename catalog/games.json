@@ -4066,8 +4066,9 @@
       "console": "Switch 2",
       "artName": "Fire Emblem: Fortune's Weave",
       "exePath": "fefw-launcher.exe",
-      "repo": "Goldoire/fefw-recomp",
+      "repo": "metrist38/fefw-recomp",
       "asset": "^fefw-recomp-[\\d.]+-win64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
       "preserve": [
         "fefw.exe",
         "fefw.ini",
@@ -4075,16 +4076,23 @@
         "save",
         "mods",
         "build",
+        "exefs",
+        "work",
         "shader_cache",
         "nup_dump",
         "upscalers",
         "update",
+        "pipeline_cache.bin",
+        "pipeline_keys.bin",
+        "shader_order.txt",
+        "setup.log",
         "fefw.log",
         "fefw_crash.txt",
         "fefw_freeze.txt",
-        "fefw_fatal.txt"
+        "fefw_fatal.txt",
+        "fefw_last_report.json"
       ],
-      "afterUpdate": "If the launcher says the game has to be built again, press Set up: it rebuilds fefw.exe from your dump, keeping saves, settings and shaders.",
+      "afterUpdate": "A new runtime came with this update, so fefw.exe has to be built again: open the launcher and press Set up (it rebuilds from your dump, up to an hour or more; saves, settings and shaders are kept). Until then fefw.exe refuses to start (exit code 3).",
       "configFiles": [
         {
           "label": "Settings",
@@ -4116,9 +4124,7 @@
       ],
       "savesDir": "save",
       "modsDir": "mods",
-      "logsDir": "",
-      "notes": "Switch 2 game, alpha. Dump: Fire Emblem: Fortune's Weave (program 04007EF01F8AE000) at update 131072; every ExeFS file is SHA-256-checked. Give a .nup, a folder with exefs\\ + romfs\\, or base\\ + updates\\<version>\\. DLC goes in dlc\\<title id>\\romfs of the dump folder. No keys.\nIn fefw-launcher.exe pick the dump and press Set up: it compiles fefw.exe and translates the shaders (it can pause and resume; about 30 GB). Needs an FMA3+AVX CPU, Vulkan 1.3 and 16 GB RAM. F1 in game.\nSaves are in save\\, mods in mods\\<name>\\romfs, the log is fefw.log. DLSS/FSR 3 work only with files you add to upscalers\\. Launcher settings: %APPDATA%\\io.github.goldoire.fefw-launcher\\launcher.json.\nNetwork: the launcher asks GitHub for the latest release at each start (untick it on the About page). Its Update button checks GitHub's SHA-256 digest; update through this launcher instead. The game has no network code.\nAudited 2026-11-10: low-medium risk. Hand-built and unsigned (no CI), but its Zig equals ziglang.org's, Python is PSF-signed with PyPI-identical wheels, and the shipped scripts equal the tag. Built on Recompia. Partly AI-assisted. docs/audits/group-18.md.",
-      "discontinued": "2026-11-15: Goldoire removed the repository"
+      "notes": "Switch 2 game, alpha. Dump: Fire Emblem: Fortune's Weave (program 04007EF01F8AE000) at update 131072; every ExeFS file is SHA-256-checked. Give a .nup, a folder with exefs\\ + romfs\\, or base\\ + updates\\<version>\\. DLC goes in dlc\\<title id>\\romfs of the dump folder. No keys.\nIn fefw-launcher.exe pick the dump and press Set up: it compiles fefw.exe and translates the shaders (it can pause and resume; about 30 GB). Needs an SSE4.2 CPU (FMA3 gets the faster build), Vulkan 1.3 and 16 GB RAM. F1 in game.\nSaves are in save\\, mods in mods\\<name>\\romfs (RomFS, exefs patches and DLL mods; a DLL mod runs with the game's rights), the log is fefw.log. DLSS, FSR 3 and XeSS files can be downloaded in the launcher (Settings > Graphics), from the vendors' own GitHub repositories, SHA-256-pinned, after a licence prompt. Launcher settings: %APPDATA%\\io.github.goldoire.fefw-launcher\\launcher.json.\nNetwork: the launcher and the game each ask GitHub for the latest release at start (notify only); untick the check on the launcher's About page, which also sets [update] check=0 in fefw.ini. Its Update button checks GitHub's SHA-256 digest; update through this launcher instead. The launcher asks once whether to send anonymized crash/performance reports to the maintainer's Cloudflare Worker: off unless you say yes.\nContinuation of Goldoire's removed fefw-recomp: the Linux contributor's fork, now under metrist38, with Goldoire's history and credits. Audited 2026-11-27: low-medium risk. Built and published by GitHub Actions from the tag; the shipped scripts equal the tag, Zig is unchanged from the audited 0.17.0, Python is PSF-signed, RenHDrum equals its upstream release. Launcher and runtime unsigned. Heavily AI-assisted. docs/audits/group-29.md."
     },
     {
       "slug": "nx2navi-s2",
