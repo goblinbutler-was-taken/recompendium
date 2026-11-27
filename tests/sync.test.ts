@@ -291,6 +291,22 @@ describe('syncGame', () => {
     expect(await fs.readdir(path.join(dir, 'recomps', '_downloads', 'game'))).toHaveLength(1);
   });
 
+  it('with an archive list (archiveSlugs), archives only the games on it', async () => {
+    const s = await setup({});
+    const settings = path.join(dir, 'data', 'settings.json');
+    const base = JSON.parse(await fs.readFile(settings, 'utf8'));
+    await fs.writeFile(settings, JSON.stringify({ ...base, archiveSlugs: ['other'] }));
+    let lib = await loadResolvedLibrary(s.gamesFile);
+    expect((await syncGame(s.deps, lib, lib.games[0]!, { install: true })).outcome).toBe('installed');
+    expect(s.calls.mirrored).toHaveLength(0);
+    expect(await fs.readdir(path.join(dir, 'recomps', '_downloads', 'game'))).toHaveLength(1);
+    // On the list: archived as before.
+    await fs.writeFile(settings, JSON.stringify({ ...base, archiveSlugs: ['game'] }));
+    lib = await loadResolvedLibrary(s.gamesFile);
+    await syncGame(s.deps, lib, lib.games[0]!, { force: true, install: true });
+    expect(s.calls.mirrored).toHaveLength(1);
+  });
+
   it('notices a new build re-uploaded under the same tag and date', async () => {
     const s = await setup({});
     expect((await s.run()).outcome).toBe('installed');

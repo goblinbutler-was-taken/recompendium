@@ -239,6 +239,11 @@ export const UserSettings = z.object({
   backupsDir: z.string().min(1).optional(),
   /** Optional: your own repo whose Releases keep a copy of every build you install (needs a token that can write to it). */
   archiveRepo: z.preprocess((v) => (v === '' ? null : v), repoName.nullable().optional()),
+  /**
+   * Optional: archive only these games' builds to archiveRepo (by slug). Unset: every game's. Builds already archived
+   * stay there and still serve as the fallback when a project disappears.
+   */
+  archiveSlugs: z.array(z.string().min(1)).optional(),
   /** Downloaded release files kept per installed game (default 1, the installed one). */
   keepLocalBuilds: z.number().int().min(1).optional(),
 });
@@ -253,5 +258,7 @@ export interface Library extends Omit<Catalog, 'games'> {
   autoUpdate: boolean;
   backupsDir?: string;
   archiveRepo?: string;
+  /** Only these games are archived (settings.json archiveSlugs); undefined = all. */
+  archiveSlugs?: string[];
   keepLocalBuilds: number;
 }

@@ -119,6 +119,7 @@ export async function loadResolvedLibrary(catalogFile: string, dataDir = default
     autoUpdate: settings?.autoUpdate ?? true,
     backupsDir: settings?.backupsDir,
     archiveRepo: settings?.archiveRepo ?? undefined,
+    archiveSlugs: settings?.archiveSlugs,
     keepLocalBuilds: settings?.keepLocalBuilds ?? 1,
   };
 }

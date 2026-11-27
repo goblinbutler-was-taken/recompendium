@@ -206,7 +206,9 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
   }
 
   // 2. Make sure a verified local copy exists (this is also the preserved archive).
-  const dir = localArchiveDir(lib.root, slug, release, game.archive);
+  // Archived only when the entry allows it and, with an archive list (settings archiveSlugs), when the game is on it.
+  const onList = !lib.archiveSlugs || lib.archiveSlugs.includes(slug);
+  const dir = localArchiveDir(lib.root, slug, release, game.archive && onList);
   const file = path.join(dir, asset.name);
   const metaFile = path.join(dir, 'release.json');
   const expected = release.checksums[asset.name];
@@ -285,6 +287,8 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
   let archiveTag: string | undefined = archived?.tag;
   if (!archived && !game.archive) {
     log('info', 'Not archived ("archive": false): kept a local copy outside git only.');
+  } else if (!archived && lib.archiveRepo && !onList) {
+    log('info', 'Not on your archive list: kept a local copy only.');
   } else if (!archived && lib.archiveRepo) {
     if (!mirror) log('warn', `Can't reach ${lib.archiveRepo}: add a GitHub token that can write to it in Settings. Kept a local copy.`);
     else {
