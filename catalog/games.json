@@ -9970,6 +9970,392 @@
       "modsDir": "Mods",
       "logsDir": "Logs",
       "notes": "THPSource2 0.7: Tony Hawk's Pro Skater 2 (PC, 2000) decompiled and rebuilt as a native 64-bit game (SDL3, FFmpeg 8.1.3 for movies and music), with its own launcher: presets (Enhanced, Original PC, Original PlayStation), up to 120 fps, any resolution and aspect ratio, Quick Start, high scores and custom soundtracks.\nGame files: your own PC copy, which no store sells (it's not on Steam or GOG, so there's no store entry). THPSource2.exe asks for it on first start: an installed game folder, the disc, or a disc image (.iso/.bin/.img). It copies THawk2.exe, ALL.PKR, Music\\ and med\\Movies\\ into Data\\Game, then unpacks about 200 MB into Data\\Unpacked once. THawk2.exe must be the Activision Value re-release's (SHA-256 f2c7ca7c...) or the original 2000 release's unprotected one (SHA-256 00315219..., 1,460,224 bytes). The 2000 disc's own THawk2.exe is SafeDisc-protected and refused, so replace it in Data\\Game.\nEverything stays in this folder: Config\\, Data\\, Saves\\ (career, parks, highscores.tsv), Mods\\ (loose replacement files; Mods\\Music for your .bik songs), Screenshots\\ (F8) and Logs\\. None of them are in the release zip, so updates keep them.\nNetwork: the launcher's start-up update check (a HEAD request to GitHub's releases/latest through Windows' curl.exe) is turned off here by --no-update-check. Optional, only when you click them: 'Upscale textures...' downloads upscayl-bin 20251207 (about 36 MB from GitHub) and the chosen model from raw.githubusercontent.com, each checked against a pinned SHA-256, then runs the upscaler (needs Vulkan). 'Report on GitHub' zips logs locally and opens the issue form in your browser. The game itself has no network code.\nAudit: docs/audits/group-25.md"
+    },
+    {
+      "slug": "brawl",
+      "title": "Super Smash Bros. Brawl (Project Nexus)",
+      "console": "Wii",
+      "artName": "Super Smash Bros. Brawl",
+      "exePath": "runtime\\build\\launcher.exe",
+      "args": [
+        "--play",
+        "brawl"
+      ],
+      "env": {
+        "RECOMPLAUNCHER": "1"
+      },
+      "repo": "760hdz-creator/Project-Nexus",
+      "asset": "^ProjectNexus-[\\d.]+-Windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "nand",
+        "settings.ini",
+        "launcher.ini"
+      ],
+      "afterUpdate": "Recompendium replaced the tools and runtime, not your build: the game now refuses to start (exit 2) until it is rebuilt. Delete runtime\\prepared.txt in the game's folder and press Play: the setup runs again and recompiles only what changed (the extracted disc and the compiler stay). Saves (nand) and settings stay.",
+      "configFiles": [
+        {
+          "label": "Game settings (volume, graphics, online)",
+          "path": "settings.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Launcher (window mode)",
+          "path": "launcher.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Super Smash Bros. Brawl (Wii USA, RSBE01, Rev 2; .iso or .wbfs)",
+          "ids": [
+            "RSBE01"
+          ],
+          "revision": 2,
+          "names": [
+            "super smash bros brawl"
+          ],
+          "ext": [
+            "iso",
+            "wbfs"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "runtime\\build\\launcher.exe",
+              "args": [
+                "--prepare",
+                "--wbfs=%ROM%"
+              ],
+              "unless": "runtime\\prepared.txt"
+            }
+          }
+        }
+      ],
+      "savesDir": "nand",
+      "logsDir": "logs",
+      "notes": "8gram Labs' static recompilation of Super Smash Bros. Brawl (GPL-3.0). This tile plays vanilla Brawl; the release also builds Project+ v3.2.1 and Super Smash REX, which need the mod downloads the project links (modified copies on Google Drive, not audited) and its own launcher window (runtime\\build\\launcher.exe without arguments; that window checks git.8gramlabs.com for updates).\nDump: Super Smash Bros. Brawl for the Wii, USA Revision 2 (RSBE01, rev 2), as .iso or .wbfs. The build checks main.dol and every REL against the decompilation's SHA-1 list and refuses any other revision or region.\nONE-TIME BUILD: the first Play runs launcher.exe --prepare --wbfs=<your disc> (hidden, progress lines). It extracts the disc's DATA partition with the bundled wit into Disc\\DATA, downloads llvm-mingw 20261104 (about 190 MB, SHA-256-pinned to the official GitHub release) into toolchain\\ once, translates the game code to C++ with the bundled XenonRecomp fork and compiles game.dll. A few minutes on a fast CPU; about 10 GB free needed. Press Play again when it is done. The extracted disc, generated code and game.dll stay in this folder and are never shared.\nPlay runs launcher.exe --play brawl with RECOMPLAUNCHER=1 (set here): no launcher window and no update check. In game F10 (or L3+R3) opens settings, F1 controls, F2 the online readout. Renderer: Direct3D 12, Vulkan or Direct3D 11 (Aurora/Dawn). GameCube adapter (WinUSB) and any SDL3 gamepad work.\nSaves: nand\\ (shared by the three games); settings.ini and launcher.ini in the game folder; logs in logs\\ (setup logs too).\nNetwork: none while playing offline. Online (beta, from the launcher window) runs pm_net.exe, which uses Steam's relay as app 480 (Spacewar); the game itself only talks to pm_net on 127.0.0.1, and a host listens on port 28100. Add to Steam edits shortcuts.vdf and restarts Steam, only when clicked.\nAudited 2026-11-27: low-medium (provenance). Hand-uploaded and unsigned, no CI; a brand-new, pseudonymous publisher (all repos created 2026-11-25, every commit AI-co-authored). All 148 shipped scripts and sources equal tag v0.1.20, but the runtime, launcher, XenonRecomp, Dawn, DXC and SDL3 binaries are prebuilt and can't be tied to the source. The project's own installer (not used here) offers an optional Defender folder exclusion. docs/audits/group-28.md."
+    },
+    {
+      "slug": "thug",
+      "title": "Tony Hawk's Underground (Project Underground)",
+      "console": "Xbox",
+      "artName": "Tony Hawk's Underground",
+      "exePath": "ProjectUnderground.exe",
+      "args": [
+        "--play",
+        "--data=%GameDir%\\data"
+      ],
+      "repo": "760hdz-creator/Project-Underground",
+      "asset": "^ProjectUnderground-[\\d.]+-Windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "data"
+      ],
+      "afterUpdate": "Recompendium replaced ProjectUnderground.exe, not the built game: Play still starts the old build. To rebuild with the new version, delete data\\build\\version.txt and press Play: the setup unpacks the new code and recompiles from the game files it kept (no disc image needed, about a minute). Saves and settings stay.",
+      "configFiles": [
+        {
+          "label": "Settings (resolution, frame rate, widescreen, players, HD textures)",
+          "path": "data\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Tony Hawk's Underground (Xbox USA disc image, title 4156002D)",
+          "names": [
+            "tony hawks underground",
+            "thug"
+          ],
+          "ext": [
+            "iso",
+            "xiso"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "ProjectUnderground.exe",
+              "args": [
+                "--prepare",
+                "--game=%ROM%",
+                "--data=%GameDir%\\data"
+              ],
+              "unless": "data\\build\\version.txt"
+            }
+          }
+        }
+      ],
+      "savesDir": "data\\out\\hdd\\p1\\UDATA",
+      "logsDir": "data\\out",
+      "notes": "8gram Labs' static recompilation of Tony Hawk's Underground for the original Xbox: the game code is lifted to C and compiled on your PC, with its own Vulkan renderer, 60 fps, widescreen, supersampling and two-player split screen. The repository has no licence file.\nDump: Tony Hawk's Underground, original Xbox, USA (title 4156002D), as an XISO or full redump .iso. The build refuses any default.xbe other than SHA-256 979424bddf7aec098e429ea0a7255aef4b257411348e497a26558f13be9de29e (PAL, PS2/GameCube/PC versions and Underground 2 are not supported).\nONE-TIME BUILD: the first Play runs ProjectUnderground.exe --prepare --game=<your image> --data=<this folder>\\data (hidden, progress lines). It unpacks its bundled Python, sources and SDL3 into data\\, copies the disc's files into data\\game, downloads llvm-mingw 20261104 (about 190 MB, SHA-256-pinned to the official GitHub release) into data\\toolchain once, and compiles data\\underground.exe (about a minute). Press Play again when it is done. No registry entries or shortcuts in this mode.\nPlay runs ProjectUnderground.exe --play, which starts data\\underground.exe with UG_NOUPDATE=1, so the game's update check (git.8gramlabs.com) stays off. The game has no other network code. F11 or Alt+Enter toggles fullscreen; the in-game menu holds the graphics options. Needs a Vulkan 1.3 GPU.\nHD textures: optional PCSX2 packs for the PS2 version (UG_HDTEX=<folder> in data\\settings.ini); used in place, F10 toggles them.\nSaves: data\\out\\hdd\\p1\\UDATA (skaters and story); settings data\\settings.ini; log in data\\out.\nAudited 2026-11-27: low-medium (provenance). Hand-uploaded, unsigned, no CI, a brand-new pseudonymous publisher. But only the 23 MB setup/launcher exe is prebuilt: the game itself is compiled on your PC from sources that equal tag v0.1.5, with python.org's PSF-signed Python. docs/audits/group-28.md."
+    },
+    {
+      "slug": "xcde-s2",
+      "title": "Xenoblade Chronicles: Definitive Edition (xcde-ns2-recomp)",
+      "console": "Switch 2",
+      "artName": "Xenoblade Chronicles: Definitive Edition",
+      "alternativeTo": "xcde",
+      "exePath": "xcde-launcher.exe",
+      "repo": "Duck912/xcde-ns2-recomp",
+      "asset": "^xcde-ns2-recomp-\\d+\\.\\d+\\.\\d+-windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "save",
+        "save-backups",
+        "nxrt.ini",
+        "controls.ini",
+        "mods",
+        "build",
+        "nup_dump",
+        "shader_cache",
+        "upscalers",
+        "work",
+        "user"
+      ],
+      "afterUpdate": "Recompendium replaced the launcher, runtime\\xc2_rt.dll and the setup scripts. Open the launcher: if it says the game has to be set up again (a new runtime needs a fresh link of xcde.exe), press Set up; your dump, saves and settings stay.",
+      "configFiles": [
+        {
+          "label": "Game settings (F1 menu)",
+          "path": "nxrt.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Controls",
+          "path": "controls.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Launcher (dump, game folder, update check)",
+          "path": "%APPDATA%\\io.github.duck912.xcde-ns2-recomp\\launcher.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Xenoblade Chronicles: Definitive Edition - Nintendo Switch 2 Edition 2.0.0 with its add-on (upgrade pack) 0100FF500E34B001: a .nup, or ExeFS + RomFS + add-on folders",
+          "ids": [
+            "0100FF500E34A000"
+          ],
+          "names": [
+            "xenoblade chronicles definitive edition"
+          ],
+          "ext": [
+            "nup",
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "mods",
+      "notes": "ONE-TIME BUILD IN ITS OWN LAUNCHER: Play opens xcde-launcher.exe. Press Build, pick your dump (the .nup, or its ExeFS, RomFS and add-on folders), untick \"Download NVIDIA DLSS\" unless you have an RTX card, and press Build again; then Play. Recompendium hands nothing over: the launcher keeps the dump path in its own settings.\nDump: XC:DE Nintendo Switch 2 Edition, main build BB7B2F62... (version 2.0.0) with the add-on 0100FF500E34B001; other builds are refused. One worldwide title. The Switch 1 game alone (the Eden tile) is not enough. No keys are needed.\nThe first setup downloads Zig 0.17.0 (about 100 MB, ziglang.org) and, unless unticked, NVIDIA Streamline 2.14.16 (276 MB, NVIDIA's GitHub), plus the NVN-HLE library from this project's v0.1.0 release; all three are checked against pinned SHA-256s. It then recompiles the game's code on your PC in 5-10 minutes. A picked .nup is unpacked into nup_dump beside the game (tens of GB), so install it on a roomy drive. Needs Windows 10/11, a Vulkan 1.3 GPU and about 16 GB RAM.\nEverything lives in the game folder: save\\ (saves), save-backups\\, nxrt.ini (F1 menu settings), controls.ini, mods\\, shader_cache\\, build\\. The launcher's own settings are in %APPDATA%\\io.github.duck912.xcde-ns2-recomp\\launcher.json.\nNetwork: the launcher asks api.github.com for a newer release at every start (notify only; \"skip_update_check\": true in launcher.json turns it off). Its Update button downloads the new zip with curl.exe and installs it only when it matches the SHA-256 digest GitHub lists. FSR files come from AMD's GitHub at a pinned version and hash. The game (xcde.exe and xc2_rt.dll) has no network code. Steam shortcuts are only written when you ask.\nAudited 2026-11-27: low-medium (provenance). Hand-uploaded and unsigned, from a four-week-old account; the release zip was replaced in place once. All shipped setup scripts equal the v0.1.0 tag, and the bundled Python is the PSF-signed 3.13.17. The runtime DLL, the NVN-HLE library and the bundled recompiler (a newer nxrecomp than the repository holds) can't be tied to the source. Heavily AI-assisted. docs/audits/group-28.md."
+    },
+    {
+      "slug": "onimusha-dod",
+      "title": "Onimusha: Dawn of Dreams (onimusha-ps2recomp)",
+      "console": "PS2",
+      "artName": "Onimusha - Dawn of Dreams",
+      "exePath": "OnimushaLauncher.exe",
+      "repo": "FaresAl-jaar/onimusha-ps2recomp",
+      "asset": "^OnimushaPC-windows-x64\\.zip$",
+      "prerelease": true,
+      "archive": false,
+      "preserve": [
+        "saves",
+        "disc1",
+        "disc2",
+        "settings.json"
+      ],
+      "configFiles": [
+        {
+          "label": "Launcher and game settings",
+          "path": "settings.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Onimusha: Dawn of Dreams (PS2 USA) Disc 1, SLUS-21180, as an .iso",
+          "ids": [
+            "SLUS-21180"
+          ],
+          "names": [
+            "onimusha dawn of dreams"
+          ],
+          "ext": [
+            "iso"
+          ]
+        },
+        {
+          "label": "Onimusha: Dawn of Dreams (PS2 USA) Disc 2, SLUS-21362 (optional, for later in the game)",
+          "ids": [
+            "SLUS-21362"
+          ],
+          "names": [
+            "onimusha dawn of dreams disc 2"
+          ],
+          "ext": [
+            "iso"
+          ]
+        }
+      ],
+      "savesDir": "saves",
+      "notes": "EXPERIMENTAL TEST BUILD: it gets through the intro into Stage 1, but parts of the 3D scenes and textures are still missing. This is Onimusha: Dawn of Dreams (Onimusha 4), not Warlords.\nPlay opens OnimushaLauncher.exe. On its Game tab pick your Disc 1 ISO (it checks for SLUS_211.80 in the ISO's root, not a hash) and press PLAY. The first start unpacks the ISO once into disc1\\ beside the game (about 5 GB; keep 6 GB free); after that it starts Onimusha.exe directly. Recompendium hands nothing over.\nFiles: settings.json (launcher and game settings), saves\\, onimusha.log beside Onimusha.exe. Optional HD textures: the DoD2.5.zip of the Onimusha HD Remastered Project, picked in the launcher.\nNetwork: none found. Neither the launcher nor the game imports any network library, and there is no updater.\nReleases: one rolling prerelease tagged \"latest\", rebuilt by GitHub Actions from every push to main, so Recompendium tracks it by date.\nThe exe is the game's code recompiled to C++ and compiled (the repository itself holds the generated code and RAM dumps of the game), so it is never put in the archive, and the repository may be taken down. Audited 2026-11-27: low-medium. One developer, three days old, heavily AI-assisted. docs/audits/group-28.md."
+    },
+    {
+      "slug": "sm3dw",
+      "title": "Super Mario 3D World + Bowser's Fury (Super3D)",
+      "console": "Switch",
+      "artName": "Super Mario 3D World + Bowser's Fury",
+      "exePath": "Super3D.exe",
+      "args": [
+        "--play"
+      ],
+      "env": {
+        "NX_DATA_ROOT": "%GameDir%\\data",
+        "SUPERWONDERS_MANAGED": "Recompendium"
+      },
+      "repo": "vfjoo888/Super3D",
+      "asset": "^Super3D-v[\\d.]+-Windows-x64\\.zip$",
+      "setup": {
+        "exe": "Super3D.exe",
+        "args": [],
+        "unless": "data\\game\\super3d_game.dll"
+      },
+      "preserve": [
+        "data"
+      ],
+      "afterUpdate": "If the new release builds the game code differently, Play opens Super3D's launcher instead of the game: press Set up game files (the folders it remembers are reused) and it rebuilds the game code (about 15 minutes). If the game starts with the old code and misbehaves, delete data\\game\\super3d_game.dll (only that) and press Play. Saves and settings in data\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "data\\pc-settings.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Game folders (exefs / romfs picked in the launcher)",
+          "path": "data\\launcher.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Super Mario 3D World + Bowser's Fury (title 010028600EBDA000), version 1.0.0: decrypted, extracted exefs + romfs folders, picked once in Super3D's launcher",
+          "ids": [
+            "010028600EBDA000"
+          ],
+          "names": [
+            "super mario 3d world",
+            "3d world bowser's fury",
+            "3d world bowsers fury"
+          ],
+          "ext": [
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "data\\user\\save",
+      "modsDir": "data\\mods",
+      "logsDir": "data",
+      "notes": "Dump: Super Mario 3D World + Bowser's Fury for Switch (title 010028600EBDA000), as decrypted, extracted exefs\\ (main, sdk, main.npdm) and romfs\\ folders. NSP/XCI files are not read and no keys are used, so extract them first. Only the title ID is checked; the code patches are written for version 1.0.0, so use the base game without updates. It is one worldwide title, so a US dump fits.\nONE-TIME SETUP: the first Play opens Super3D's launcher instead of the game. Pick the exefs and romfs folders and press Set up game files: it copies the RomFS into data\\, translates the game's shaders with the bundled translator and recompiles the game code with the bundled Python and clang (about 15 minutes, several GB free). Later Plays start the game directly (--play).\nVery early: version 0.1.0 (first release 2026-11-27), tested by its author only in World 1 on one RTX 5060 Ti; later worlds and Bowser's Fury are untested. Windows 10/11, an AVX2 CPU and a Vulkan 1.3 GPU. Tab or the controller shortcut opens the settings. Everything is in data\\: saves in user\\save, pc-settings.ini, nx.log, the copied RomFS and the built game code.\nNetwork: the entry sets SUPERWONDERS_MANAGED, which turns its self-updater off (otherwise the launcher's configuration screen asks GitHub for releases and installs one on a click, checked only against GitHub's SHA-256 since no release key is set). Online play through the third-party Nextendo service is off unless you sign in and enable it in the settings; it then talks to nextendo.network and keeps its tokens in data\\nextendo.ini. Discord status (local only) is on by default. No telemetry.\nAudited 2026-11-27: low-medium (provenance). Full source (MIT) and every shipped script equals tag v0.1.0; built on the author's SuperWonders (Super Mario Bros. Wonder) and the TotK recomp framework, with Savage Wind's updater. The zip equals GitHub's digest, but it is hand-uploaded (no CI), the exe is unsigned, and the bundled Python 3.12.16, clang 23 toolchain and the .NET shader translator (spirv_harness, source in SuperWonders) are unsigned builds that couldn't be checked against upstream. No admin, no registry writes, nothing outside this folder. Not related to the unrelated SUPER3DX+ launcher the radar flagged. docs/audits/group-28.md"
+    },
+    {
+      "slug": "origami-king",
+      "title": "Paper Mario: The Origami King (OrigamiKingRecomp)",
+      "console": "Switch",
+      "artName": "Paper Mario: The Origami King",
+      "exePath": "OrigamiKingRecomp.exe",
+      "args": [],
+      "env": {},
+      "repo": "WenVil/OrigamiKingRecomp",
+      "asset": "^OrigamiKingRecomp-v[\\w.-]+-windows\\.zip$",
+      "prerelease": true,
+      "preserve": [
+        "save",
+        "cache",
+        "origamiking.ini"
+      ],
+      "afterUpdate": "If the update changed the code generator, delete lasgame_E74395F066FD8CCB.dll (only that) before the next Play: the start screen opens and rebuilds the game code from your dump, reusing unchanged parts. Saves and settings are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "origamiking.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Paper Mario: The Origami King (title 0100A3900C3E2000) v1.0.1: decrypted, extracted exefs + romfs folders (exefs\\main build ID E74395F066FD8CCB...)",
+          "ids": [
+            "0100A3900C3E2000"
+          ],
+          "names": [
+            "paper mario the origami king",
+            "origami king"
+          ],
+          "ext": [
+            "dir"
+          ],
+          "provide": {
+            "args": [
+              "--game-dir",
+              "%ROM%",
+              "--play"
+            ],
+            "setup": {
+              "exe": "OrigamiKingRecomp.exe",
+              "args": [
+                "--game-dir",
+                "%ROM%"
+              ],
+              "unless": "lasgame_E74395F066FD8CCB.dll"
+            }
+          }
+        }
+      ],
+      "savesDir": "save",
+      "notes": "Dump: Paper Mario: The Origami King for Switch (title 0100A3900C3E2000) at version 1.0.1, as decrypted, extracted exefs\\ (main, main.npdm, sdk, subsdk0) and romfs\\ folders with the 1.0.1 update applied. Only one build is accepted: exefs\\main's build ID must be E74395F066FD8CCB51EC17B39B3DA2C8CF520089; other versions are refused. NSP/XCI files are not read and no keys are used. It is one worldwide title, so a US dump fits.\nONE-TIME BUILD: the first Play opens the start screen with your dump folder (passed with --game-dir; it is only read, nothing is written into it). It generates C from exefs with the bundled lasgen and compiles it with the bundled Zig 0.17.0 into lasgame_E74395F066FD8CCB.dll in this folder (.gamebuild\\ keeps the pieces). Later Plays start the game directly (--play).\nPublic beta (v0.1.0-beta.2, first release 2026-11-27): the prologue, Toad Town, early dungeons and early battles are verified; one rare post-effect shader is missing. 30 fps by default, experimental 60 fps in F1 > Display. With a non-Switch controller, turn Motion Controls off in the game's own settings. Windows 10/11, an AVX2 CPU, a Vulkan 1.3 GPU. Everything stays in this folder: save\\, origamiking.ini, cache\\, origamikingrecomp.log.\nNetwork: none. No update check, no telemetry; FFmpeg is built with --disable-network. The only socket is the optional LiveSplit client (off by default) to localhost:16834.\nAudited 2026-11-27: low-medium (provenance). LAS Recomp (already in the library) by way of the same author's 13 Sentinels port; MIT. The zip equals GitHub's digest and every shipped text and source file equals tag v0.1.0-beta.2. zig.exe (official 0.17.0), shaderc, capstone, unicorn and lz4 are byte-identical to the LAS install, SDL3 and libiconv to the Legends: Arceus install, and lasgen's Python 3.12.7 is PSF-signed. Not low: a new account with no followers, a repo created the day of the release with 17 squashed commits, hand-uploaded (no CI), and OrigamiKingRecomp.exe, lasgen.exe and the MinGW runtime DLLs are unsigned and couldn't be rebuilt. No admin, no registry writes (it reads the CPU name). docs/audits/group-28.md"
+    },
+    {
+      "slug": "lm2hd",
+      "title": "Luigi's Mansion 2 HD (LM2 Recomp)",
+      "console": "Switch",
+      "artName": "Luigi's Mansion 2 HD",
+      "exePath": "files\\lm2recomp.exe",
+      "args": [],
+      "env": {
+        "LARECOMP_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "williamlavant7-dev/LM2-Recomp",
+      "asset": "^LM2[ .]Recomp-.+-windows(?:-x86_64|-x64)?\\.zip$",
+      "preserve": [
+        "files\\extracted",
+        "files\\save",
+        "files\\cache",
+        "files\\recordings",
+        "files\\fonts",
+        "files\\lm2recomp.ini",
+        "files\\lm2recomp.log"
+      ],
+      "afterUpdate": "If the update changed the code generator, the first start rebuilds the game code from the files already in files\\extracted\\ (a progress window; unchanged parts are reused). Saves, settings and recordings are kept.",
+      "configFiles": [
+        {
+          "label": "Settings (graphics, controls, recording)",
+          "path": "files\\lm2recomp.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Luigi's Mansion 2 HD for Switch: decrypted, extracted exefs + romfs folders (exefs\\main build ID A71EC0B9FF4F54CB...), picked once on the start screen",
+          "names": [
+            "luigi's mansion 2 hd",
+            "luigis mansion 2 hd"
+          ],
+          "ext": [
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "files\\save",
+      "notes": "Dump: Luigi's Mansion 2 HD for Switch (2024), as decrypted, extracted exefs\\ and romfs\\ folders. XCI/NSP/NCA files are not read and no keys are used, so extract them first. Only one build is accepted: exefs\\main's build ID must be A71EC0B9FF4F54CB41A5DE4CF7472D899EDCC561. The project names neither the title ID nor the game version. It is one worldwide title, so a US dump fits.\nONE-TIME SETUP: the first Play shows the start screen: pick the folder holding exefs and romfs. It copies them into files\\extracted\\ and builds the game code with the bundled lm2gen generator and Zig 0.17.0 in a progress window: 20-60 minutes, about 8 GB free. Closing it resumes next time. Then press PLAY.\nVery early beta (v0.1.2 \"Beta 1.2\", first release 2026-11-27; three releases in one day). Frame rate setting 30 to 360 fps. Windows 10/11, an AVX2 CPU, a Vulkan 1.3 GPU. F1 or Esc opens the settings; F8 records MP4 into files\\recordings\\. Everything is in files\\: save\\, lm2recomp.ini, cache\\, lm2recomp.log. The release's vacuum.exe only starts files\\lm2recomp.exe; the entry starts that directly.\nNetwork: the game has none (no socket or HTTP code; FFmpeg built with --disable-network). The start screen's release check (curl.exe to api.github.com, link only, downloads nothing) is turned off by LARECOMP_NO_UPDATE_CHECK=1. No telemetry.\nAudited 2026-11-27: low-medium. Same author and design as DKCR Recomp (in the library): LAS Recomp with its full history, carried to a 32-bit game with a new A32 lifter. The zip equals GitHub's digest and every shipped text and source file equals tag v0.1.2; zig.exe, SDL3, shaderc, the MinGW runtime DLLs and lm2gen's PSF-signed Python 3.12.10, capstone, unicorn and lz4 are byte-identical to the LAS install. Not low: an anonymous account, a repo created the day of the release, hand-uploaded zips (no CI), and lm2recomp.exe, lm2gen.exe and vacuum.exe are unsigned. Leftovers from DKCR: the README still describes DKCR and the runtime reports DKCR HD's program ID to the game. Made almost entirely with Claude Code (README). No admin, no registry writes. docs/audits/group-28.md"
     }
   ]
 }
