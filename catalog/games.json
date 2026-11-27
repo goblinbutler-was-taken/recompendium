@@ -1425,7 +1425,60 @@
       "modsDir": "mods",
       "logsDir": "",
       "notes": "Dump: decrypted exefs\\ (main, sdk, subsdk0, subsdk1) plus romfs\\ or romfs.bin, v1.0.0 with no updates. Pick it on first launch and press Set up game files.\nNeeds an AVX2/FMA/BMI2 CPU and a Vulkan 1.3 GPU.\nNOT ARCHIVED (\"archive\": false). The ~2 GB Windows zip bundles a precompiled skygame.dll (recompiled Nintendo game code), a third-party 4K texture pack and ReShade, despite its README saying no game code is included. The author also replaced the zip twice under the same tag. It installs and updates as normal, but its builds are never copied to an archive repo. Updates replace extracted\\skygame.dll and keep your exefs/romfs.\nAudited 2026-10-23: ReShade is genuine. skygame.dll shows no network or syscalls but cannot be reproduced; delete extracted\\\\skygame.dll before the first launch to have it built locally from your files.",
-      "discontinued": "2026-11-15: Apolinario-coder's GitHub account and repository are gone"
+      "discontinued": "2026-11-15: Apolinario-coder's GitHub account and repository are gone. Successor: Skyward Sword HD (SkywardRecomp)."
+    },
+    {
+      "slug": "skywardrecomp",
+      "title": "Skyward Sword HD (SkywardRecomp)",
+      "console": "Switch",
+      "artName": "The Legend of Zelda: Skyward Sword HD",
+      "exePath": "skywardrecomp.exe",
+      "args": [],
+      "env": {
+        "LARECOMP_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "Ramasanjaya22/SkywardRecomp",
+      "asset": "^SkywardRecomp-v[\\d.]+-windows\\.zip$",
+      "preserve": [
+        "extracted",
+        "generated",
+        "input",
+        "save",
+        "backups",
+        "rando",
+        "textures",
+        "cache",
+        "skywardrecomp.ini",
+        "skywardrecomp.log",
+        "data_root.txt"
+      ],
+      "afterUpdate": "When a version changes how the game is recompiled, the next start rebuilds the game code from your files once (a few minutes).",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "skywardrecomp.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Skyward Sword HD 1.0.0 base game, no update (NSP + your prod.keys, or decrypted exefs + romfs folders)",
+          "ids": [
+            "01002DA013484000"
+          ],
+          "names": [
+            "skyward sword"
+          ],
+          "ext": [
+            "nsp",
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "textures",
+      "logsDir": "",
+      "notes": "Dump: Skyward Sword HD 1.0.0 base game (01002DA013484000, v0, no update), either its .nsp with your prod.keys or a folder holding exefs\\ and romfs\\. Pick it on the start screen: it extracts the game and builds the game code locally with the bundled Zig (a few minutes). Nothing from the game ships in the zip.\nEverything is written beside the exe: saves in save\\save_0\\ (wiiking2.sav), backups in backups\\ (newest 20), settings in skywardrecomp.ini, the log in skywardrecomp.log. Save data > Import save reads saves from Ryujinx and the Eden family.\nNeeds an AVX2/FMA CPU and a Vulkan 1.3 GPU. Keyboard + mouse preset in the Controls tab; Esc opens the overlay menu. Experimental 60/90/120 fps and ultrawide. DDS/PNG texture packs go in textures\\.\nWork in progress (~80% by its author; no full playthrough yet). Derived from LAS Recomp, MIT. Replaces SkyRecomp (Apolinario-coder, deleted 2026-11-15).\nNetwork: only an update check against its GitHub releases, turned off by the launcher (LARECOMP_NO_UPDATE_CHECK=1). Audited 2026-11-27: low risk. CI-built by GitHub Actions with published SHA-256s; the bundled Zig, SDL3, shaderc and libiconv are byte-identical to the copies in SkyRecomp and PrimeRecomp. docs/audits/group-30.md."
     },
     {
       "slug": "ghostship",
@@ -2848,18 +2901,23 @@
     },
     {
       "slug": "minishcap",
-      "title": "The Minish Cap (tmc PC port)",
+      "title": "The Minish Cap (Project Picori)",
       "console": "GBA",
       "artName": "The Legend of Zelda: The Minish Cap",
       "exePath": "tmc_pc.exe",
       "args": [],
-      "repo": "MatheoVignaud/tmc",
-      "asset": "^tmc-(?:usa-)?(?:v?\\d[\\d.]*-)?windows-(?!arm)[\\w.-]*\\.zip$",
+      "repo": "999sian/tmc",
+      "asset": "^tmc-multi-windows-x86_64-v[\\d.]+\\.tar\\.gz$",
       "preserve": [
         "baserom.gba",
+        "baserom_eu.gba",
+        "baserom_jp.gba",
         "tmc.sav",
+        "tmc.sav.bak",
         "config.json",
-        "assets",
+        "assets/usa",
+        "assets/eu",
+        "assets/jp",
         "assets_src"
       ],
       "configFiles": [
@@ -2892,7 +2950,10 @@
       "savesDir": "",
       "modsDir": "",
       "logsDir": "",
-      "notes": "ROM: The Legend of Zelda: The Minish Cap (USA) GBA, SHA-1 B4BD50E4... The launcher copies it next to the exe as baserom.gba; the first start extracts assets\\ and assets_src\\ from it.\nThe Windows build is USA-only (EU is not shipped). Saves: tmc.sav in the game folder (no saves folder to back up). Settings and bindings: config.json; F1 opens the in-game settings, F5/F6 quicksave/load. Latest release is the 0.2.0 prerelease (new launcher, mods); WIP port, and it checks GitHub for updates at startup."
+      "notes": "ROM: The Legend of Zelda: The Minish Cap (USA) GBA, SHA-1 B4BD50E4... The launcher copies it next to the exe as baserom.gba; the first start builds the asset cache in assets\\usa\\ (a few seconds). The same exe also takes EU/JP ROMs (baserom_eu.gba / baserom_jp.gba).\nSaves: tmc.sav in the game folder, in mGBA/VBA-M byte order, so an emulator save can be dropped in as tmc.sav. F8 opens the settings and debug menu, F5/F6 quicksave/load, F12 cycles upscalers, F11 fullscreen.\nProject Picori (999sian/tmc) is the active fork of MatheoVignaud/tmc, which this entry followed until 2026-11-27 (last release May 2026). CI-built releases, multi-region, widescreen, shader presets, randomizer, Android build.\nNetwork: an update check on start (it still asks MatheoVignaud/tmc's releases; the launcher turns it off with TMC_NO_UPDATE_CHECK=1) and optional RetroAchievements, which needs you to sign in. Audited 2026-11-27, docs/audits/group-30.md.",
+      "env": {
+        "TMC_NO_UPDATE_CHECK": "1"
+      }
     },
     {
       "slug": "ffta",
