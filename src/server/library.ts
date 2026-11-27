@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { Catalog, type Game, type Library } from '../shared/schema.js';
 import { defaultGamesDir } from './locations.js';
+import { applyPacks } from './packs.js';
 import { INSTALL_FIELDS, UserDataError, defaultDataDir, myGamesFile, readInstalls, readMyGames, readSettings, type InstallRecords } from './userdata.js';
 
 export class LibraryError extends Error {
@@ -104,9 +105,12 @@ export interface LoadOptions {
  */
 export async function loadResolvedLibrary(catalogFile: string, dataDir = defaultDataDir(catalogFile), opts: LoadOptions = {}): Promise<Library> {
   const catalog = await loadCatalog(catalogFile);
-  const merged = mergeMyGames(catalog, await userData(() => readMyGames(dataDir)), myGamesFile(dataDir));
-  const [installs, settings] = await userData(() => Promise.all([readInstalls(dataDir), readSettings(dataDir)]));
+  const settings = await userData(() => readSettings(dataDir));
   const root = opts.gamesDir ?? settings?.gamesDir ?? opts.defaultGamesDir ?? defaultGamesDir();
+  // Game packs dropped into the games folder register themselves before anything reads my-games / installs.
+  await applyPacks(path.win32.resolve(root), dataDir, new Set(catalog.games.map((g) => g.slug)));
+  const merged = mergeMyGames(catalog, await userData(() => readMyGames(dataDir)), myGamesFile(dataDir));
+  const installs = await userData(() => readInstalls(dataDir));
   return {
     ...merged,
     games: withInstalls(merged.games, installs),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameView, LibraryResponse, Section, SyncStatus, UpdateStatus } from '../shared/api';
-import { api } from './api';
+import { ApiError, api } from './api';
+import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
@@ -297,7 +298,29 @@ export function App() {
   );
   useNavigation(navHandlers);
 
-  // Drag a downloaded zip anywhere to verify it.
+  // Game packs: a .zip with one game in it, picked with "Add game pack" or dropped onto the window.
+  const [addingPack, setAddingPack] = useState<string | null>(null);
+  const addPack = async (file?: string): Promise<'added' | 'not-a-pack' | 'failed' | 'cancelled'> => {
+    const p = file ?? (await bridge?.pickFile({ title: 'Choose a game pack (.zip)', zip: true }));
+    if (!p) return 'cancelled';
+    setAddingPack(p.split('\\').pop() ?? p);
+    try {
+      const r = await api.installPack(p);
+      toast(`Added ${r.title}${r.version ? ` (${r.version})` : ''}`);
+      await refresh();
+      return 'added';
+    } catch (e) {
+      if (file && e instanceof ApiError && e.status === 415) return 'not-a-pack';
+      toast((e as Error).message, 'error');
+      return 'failed';
+    } finally {
+      setAddingPack(null);
+    }
+  };
+  const addPackRef = useRef(addPack);
+  addPackRef.current = addPack;
+
+  // Drag a zip anywhere: a game pack is added, anything else is verified.
   useEffect(() => {
     let depth = 0;
     const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes('Files');
@@ -310,7 +333,11 @@ export function App() {
       depth = 0;
       setDragging(false);
       const file = e.dataTransfer?.files[0];
-      if (file) setLayers((s) => [...s.filter((l) => l.kind !== 'verify'), { kind: 'verify', file }]);
+      if (!file) return;
+      const verify = () => setLayers((s) => [...s.filter((l) => l.kind !== 'verify'), { kind: 'verify', file }]);
+      const full = bridge && /\.zip$/i.test(file.name) ? bridge.pathForFile(file) : '';
+      if (!full) return verify();
+      void addPackRef.current(full).then((r) => r === 'not-a-pack' && verify());
     };
     window.addEventListener('dragenter', enter);
     window.addEventListener('dragleave', leave);
@@ -454,6 +481,11 @@ export function App() {
             {syncRunning ? 'Updating…' : 'Update all'}
           </button>
           <button onClick={backupAll}>Back up all saves</button>
+          {bridge && (
+            <button onClick={() => void addPack()} disabled={!!addingPack} title="Add a game from a Recompendium game pack (.zip). You can also drop the zip onto this window.">
+              {addingPack ? `Adding ${addingPack}…` : 'Add game pack'}
+            </button>
+          )}
           <button onClick={() => push({ kind: 'verify' })}>Verify download</button>
           <button onClick={() => push({ kind: 'settings' })}>Settings</button>
           <button className="primary" onClick={() => push({ kind: 'wizard' })}>

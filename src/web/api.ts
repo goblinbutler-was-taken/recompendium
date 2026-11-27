@@ -17,6 +17,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly issues: string[] = [],
+    readonly status = 0,
   ) {
     super(message);
   }
@@ -32,7 +33,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const json = (await res.json().catch(() => ({}))) as { error?: string; issues?: string[] };
-  if (!res.ok) throw new ApiError(json.error ?? `${res.status} ${res.statusText}`, json.issues);
+  if (!res.ok) throw new ApiError(json.error ?? `${res.status} ${res.statusText}`, json.issues, res.status);
   return json as T;
 }
 
@@ -58,6 +59,8 @@ export const api = {
     call<{ restored: string; safetyBackup: string | null }>('POST', `/api/games/${enc(slug)}/configs/${i}/restore`, { name }),
   backupSaves: (slug: string) => call<{ zip: string; files: number; bytes: number }>('POST', `/api/games/${enc(slug)}/backup-saves`),
   saveBackups: (slug: string) => call<{ name: string; path: string; size: number }[]>('GET', `/api/games/${enc(slug)}/save-backups`),
+  /** Install a game pack (.zip) from a full path; 415 when the zip isn't a pack. */
+  installPack: (path: string) => call<{ slug: string; title: string; version?: string }>('POST', '/api/packs', { path }),
   backupAll: () =>
     call<{ backupsDir: string; results: { slug: string; zip?: string; files?: number; error?: string; skipped?: string }[] }>(
       'POST',

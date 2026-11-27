@@ -93,6 +93,10 @@ Uninstalling Recompendium leaves both your games and this data alone; delete the
 
 Put an empty `portable.txt` next to `Recompendium.exe` (the unpacked app, e.g. from the zip build) and that folder holds everything: `Data\` instead of `%APPDATA%\Recompendium`, `Games\` as the games folder (fixed; first run only asks for your dump folders), and nothing written elsewhere. Add a `catalog.json` there to replace the built-in catalog, e.g. a Switch 2-only edition. Such a folder can be zipped with its games already installed (run the sync with `RECOMPENDIUM_CATALOG`, `RECOMPENDIUM_DATA_DIR` and `RECOMPENDIUM_GAMES_DIR` pointing into it; leave out `Games\_archive`, `_downloads` and `Data\` caches), moved, or copied to another PC. It never contains dumps or keys.
 
+### Game packs
+
+A game pack is one game, ready to play: a `.zip` holding the game's folder (named after its slug) with a `recompendium-pack.json` inside: `{ "slug", "game": <catalog entry, only needed when the catalog lacks it>, "install": { "installedVersion", ... } }`. Press **Add game pack** (or drop the zip onto the window) and Recompendium unpacks it into the games folder (keeping the saves of a game that's already there), adds the game if it's new and records its version. Packs are how a build that's no longer downloadable (a removed repository, kept in your own archive) reaches another PC, and how one game is sent without the whole app.
+
 ## Building from source
 
 You need Windows and [Node.js 22](https://nodejs.org/) or newer.

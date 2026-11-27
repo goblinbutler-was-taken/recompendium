@@ -25,6 +25,7 @@ import { CACHE_TTL_MS, GitHubBudget, GitHubClient, USER_AGENT, parseChecksums, r
 import { RomLibrary, gameSetupPending, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
 import { SyncRunner, defaultMirror, installProbe, lastSyncAt, recordSyncFinished, type SyncDeps } from './sync.js';
 import { LibraryError, loadCatalog, loadResolvedLibrary, mergeMyGames } from './library.js';
+import { NotAPackError, installPack } from './packs.js';
 import { defaultGamesDir as suggestedGamesDir } from './locations.js';
 import { expandForGame, resolveAll, resolveGamePath, type ResolvedPath } from './paths.js';
 import { ProcessManager } from './processes.js';
@@ -439,6 +440,22 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const file = kind === 'cover' ? await coverFile(game, paths.cover?.path) : await existing(ArtFetcher.fileFor(artDir, game.slug, 'snap'));
     if (!file) throw new HttpError(404, `No ${kind} image`);
     return sendImage(reply, file);
+  });
+
+  // Game packs: a .zip with one game's folder (see packs.ts), installed from a file the user picked or dropped.
+  app.post<{ Body: { path?: unknown } | undefined }>('/api/packs', async (req) => {
+    const zip = req.body?.path;
+    if (typeof zip !== 'string' || !path.win32.isAbsolute(zip)) throw new HttpError(400, 'path must be the full path of a .zip');
+    if (!(await exists(zip))) throw new HttpError(404, `${zip} doesn't exist`);
+    const lib = await library();
+    try {
+      const r = await installPack(zip, lib.root, opts.dataDir, lib.games);
+      const title = (await library()).games.find((g) => g.slug === r.slug)?.title ?? r.slug;
+      return { ...r, title };
+    } catch (e) {
+      if (e instanceof NotAPackError) throw new HttpError(415, e.message);
+      throw e;
+    }
   });
 
   app.post<{ Body: { slugs?: string[]; force?: boolean } | undefined }>('/api/art', async (req) => {

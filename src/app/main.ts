@@ -228,6 +228,18 @@ function registerBridge(): void {
     const r = parent ? await dialog.showOpenDialog(parent, opts) : await dialog.showOpenDialog(opts);
     return r.canceled ? null : (r.filePaths[0] ?? null);
   });
+  // A native "choose a file" dialog (game packs are .zip files).
+  ipcMain.handle('recompendium:pick-file', async (e, o: { title?: unknown; zip?: unknown } = {}) => {
+    if (!fromOurPage(e)) return null;
+    const parent = BrowserWindow.fromWebContents(e.sender);
+    const opts: Electron.OpenDialogOptions = {
+      title: typeof o.title === 'string' ? o.title : 'Choose a file',
+      filters: o.zip ? [{ name: 'Game pack (.zip)', extensions: ['zip'] }] : undefined,
+      properties: ['openFile', 'dontAddToRecent'],
+    };
+    const r = parent ? await dialog.showOpenDialog(parent, opts) : await dialog.showOpenDialog(opts);
+    return r.canceled ? null : (r.filePaths[0] ?? null);
+  });
   // Folders open in Explorer; for a file, Explorer opens its folder with it selected (nothing is ever run).
   ipcMain.handle('recompendium:open-path', async (e, p: unknown) => {
     if (!fromOurPage(e) || typeof p !== 'string' || !path.isAbsolute(p)) return 'Not a full path';
