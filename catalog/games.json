@@ -10423,6 +10423,1268 @@
       ],
       "savesDir": "files\\save",
       "notes": "Dump: Luigi's Mansion 2 HD for Switch (2024), as decrypted, extracted exefs\\ and romfs\\ folders. XCI/NSP/NCA files are not read and no keys are used, so extract them first. Only one build is accepted: exefs\\main's build ID must be A71EC0B9FF4F54CB41A5DE4CF7472D899EDCC561. The project names neither the title ID nor the game version. It is one worldwide title, so a US dump fits.\nONE-TIME SETUP: the first Play shows the start screen: pick the folder holding exefs and romfs. It copies them into files\\extracted\\ and builds the game code with the bundled lm2gen generator and Zig 0.17.0 in a progress window: 20-60 minutes, about 8 GB free. Closing it resumes next time. Then press PLAY.\nVery early beta (v0.1.2 \"Beta 1.2\", first release 2026-11-27; three releases in one day). Frame rate setting 30 to 360 fps. Windows 10/11, an AVX2 CPU, a Vulkan 1.3 GPU. F1 or Esc opens the settings; F8 records MP4 into files\\recordings\\. Everything is in files\\: save\\, lm2recomp.ini, cache\\, lm2recomp.log. The release's vacuum.exe only starts files\\lm2recomp.exe; the entry starts that directly.\nNetwork: the game has none (no socket or HTTP code; FFmpeg built with --disable-network). The start screen's release check (curl.exe to api.github.com, link only, downloads nothing) is turned off by LARECOMP_NO_UPDATE_CHECK=1. No telemetry.\nAudited 2026-11-27: low-medium. Same author and design as DKCR Recomp (in the library): LAS Recomp with its full history, carried to a 32-bit game with a new A32 lifter. The zip equals GitHub's digest and every shipped text and source file equals tag v0.1.2; zig.exe, SDL3, shaderc, the MinGW runtime DLLs and lm2gen's PSF-signed Python 3.12.10, capstone, unicorn and lz4 are byte-identical to the LAS install. Not low: an anonymous account, a repo created the day of the release, hand-uploaded zips (no CI), and lm2recomp.exe, lm2gen.exe and vacuum.exe are unsigned. Leftovers from DKCR: the README still describes DKCR and the runtime reports DKCR HD's program ID to the game. Made almost entirely with Claude Code (README). No admin, no registry writes. docs/audits/group-28.md"
+    },
+    {
+      "slug": "brothership",
+      "title": "Mario & Luigi: Brothership (Brothership Recomp)",
+      "console": "Switch",
+      "artName": "Mario & Luigi: Brothership",
+      "exePath": "BrothershipRecomp.exe",
+      "args": [],
+      "env": {},
+      "repo": "Coaltergeist/Brothership-Recomp",
+      "asset": "^BrothershipRecomp-Windows\\.zip$",
+      "preserve": [],
+      "afterUpdate": "If the start screen shows Build instead of Play after an update, press Build once: it rebuilds the game code from the files and keys it remembers (about 10-15 minutes). Saves and settings in %LOCALAPPDATA%\\brothership-recomp are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "%LOCALAPPDATA%\\brothership-recomp\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mario & Luigi: Brothership base game + the 1.0.1 update (.nsp files in one folder) + your prod.keys, or an unpacked exefs + romfs folder; picked on the start screen",
+          "names": [
+            "brothership"
+          ],
+          "ext": [
+            "nsp",
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "%LOCALAPPDATA%\\brothership-recomp\\save",
+      "logsDir": "%LOCALAPPDATA%\\brothership-recomp",
+      "notes": "Dump: Mario & Luigi: Brothership for Switch, the base game and the 1.0.1 update as .nsp files in one folder, with your console's prod.keys; or an already unpacked exefs\\ + romfs\\ folder. The build checks exefs\\main's build ID against 1.0.1 (bf0607ac795b593a...) and warns on any other version. It is one worldwide title, so a US dump fits.\nONE-TIME BUILD: Play opens the start screen. Settings > Game files: the folder with the .nsp files; Settings > Keys: the folder with prod.keys. Press Build: it decrypts the dump with the bundled hactool, lifts the game's code with nxrecomp and compiles it with the bundled clang, then prepares the shaders in a second window (about 10-15 minutes, about 25 GB free while it runs, 15 GB after). Then press Play. Recompendium hands nothing over.\nComplete port (version 1.0): a tester finished the game at 60 fps. Frame rate 30, 60 (the built-in 60 fps patch) or uncapped; 360p to 4K; FXAA/SMAA; effects toggles; hold-to-speed-up; all 14 languages. Atmosphere cheats don't work.\nEverything is in %LOCALAPPDATA%\\brothership-recomp: settings.ini, save\\, build\\ (build.log, unpack.log; they never contain the keys), cache\\, nxrt.log. Nothing is written beside the exe.\nNetwork: none. No socket or HTTP imports, no update check, no telemetry.\nAudited 2026-11-27: low-medium (provenance). GPL-3.0, full source; the zip equals GitHub's digest and its recomplauncher.json equals the tag. A 2015 account; one author with two testers. Not low: zips built and uploaded by hand (no CI), and BrothershipRecomp.exe, hactool, nxrecomp and the bundled clang 23 are unsigned and couldn't be checked against the source or LLVM. No admin, no registry writes. docs/audits/group-31.md."
+    },
+    {
+      "slug": "cadence",
+      "title": "Cadence of Hyrule (Cadence of Hyrule Recomp)",
+      "console": "Switch",
+      "artName": "Cadence of Hyrule - Crypt of the NecroDancer Featuring The Legend of Zelda",
+      "exePath": "game\\cadence.exe",
+      "args": [],
+      "env": {},
+      "repo": "SilvioDiaz/cadence-pc-recomp",
+      "asset": "^Cadence-Setup-[\\d.]+-windows(?:-x64)?\\.zip$",
+      "preserve": [
+        "game"
+      ],
+      "afterUpdate": "If the game misbehaves after an update or says it needs a rebuild, rename game\\cadence.exe (only that) and press Play: the setup runs again from the same dump and rebuilds it. Saves (game\\profile) and cadence.ini are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "game\\cadence.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Cadence of Hyrule base game 1.0.0 (NSP/XCI/NSZ/XCZ, title 01000B900D8B0000), with the 1.5.0 update and your prod.keys in the same folder",
+          "ids": [
+            "01000B900D8B0000"
+          ],
+          "names": [
+            "cadence of hyrule"
+          ],
+          "ext": [
+            "nsp",
+            "xci",
+            "nsz",
+            "xcz"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "python\\python.exe",
+              "args": [
+                "-m",
+                "installer.recomplauncher",
+                "--prepare",
+                "--game",
+                "%ROM%",
+                "--dest",
+                "%GameDir%\\game"
+              ],
+              "unless": "game\\cadence.exe"
+            }
+          }
+        },
+        {
+          "label": "Cadence of Hyrule update 1.5.0 (NSP or NSZ, title 01000B900D8B0800): the only supported version; keep it beside the base game",
+          "ids": [
+            "01000B900D8B0800"
+          ],
+          "names": [
+            "cadence of hyrule update"
+          ],
+          "ext": [
+            "nsp",
+            "nsz"
+          ]
+        }
+      ],
+      "savesDir": "game\\profile\\save",
+      "logsDir": "game\\logs",
+      "notes": "EXPERIMENTAL: the game starts, plays its movies and reaches gameplay at 60 fps, but has had little testing (the author: expect visual bugs, crashes and menu options that do nothing; finishing the game isn't guaranteed). Made by AI (Claude Code) from TotK Recomp, which is in the library.\nDump: Cadence of Hyrule for Switch, the base game 1.0.0 (title 01000B900D8B0000) as NSP, XCI, NSZ or XCZ and the 1.5.0 update (01000B900D8B0800) as NSP or NSZ, the only version supported (checked by hash). Put both and your console's prod.keys in the same folder (prod.keys may instead be in %USERPROFILE%\\.switch\\). Optional DLC (Character Pack, Melody Pack, Symphony of the Mask) as NSP/NSZ in that folder too. It is one worldwide title, so a US dump fits.\nONE-TIME SETUP: the first Play runs the bundled Python's headless installer on the base game (it finds the update and keys beside it): it checks the files by hash, extracts them into game\\, lifts the code to C and compiles cadence.exe with the bundled llvm-mingw (a few minutes, about 12 GB free). Later Plays start game\\cadence.exe.\nWindows 10/11, an SSE4.2 CPU, a Vulkan 1.3 GPU. F1 opens the settings, F10 the performance overlay. Everything is in game\\: cadence.ini, profile\\save (with three earlier copies), logs\\.\nNetwork: none. No update check, no telemetry; the TotK DLSS download is disabled for this game, and Discord presence (local only) is off by default.\nAudited 2026-11-27: low-medium (provenance). MIT; every shipped installer, lifter, runtime and tool source equals tag v0.1.3, the bundled Python 3.14.9 is PSF-signed, and llvm-mingw, ninja and libopus are byte-identical to the TotK install. Not low: hand-uploaded (no CI), mostly AI-written, and Cadence-Setup.exe, totk_xlate.exe, hactool and the prebuilt runtime libraries are unsigned and couldn't be rebuilt. No admin, no registry writes. docs/audits/group-31.md."
+    },
+    {
+      "slug": "msr2ds",
+      "title": "Metroid: Samus Returns (msr2ds)",
+      "console": "3DS",
+      "artName": "Metroid - Samus Returns",
+      "exePath": "msr-native.exe",
+      "args": [],
+      "env": {
+        "MSR_UPDATE_URL": "off"
+      },
+      "repo": "gminustwo/msr2ds",
+      "asset": "^msr2ds-[\\d.]+-windows-x64\\.zip$",
+      "preserve": [
+        "user"
+      ],
+      "afterUpdate": "If the launcher says the native code is outdated, press Build the native code once (a few minutes); saves, settings, mods and the remembered game file in user\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "user\\msr\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Metroid: Samus Returns (USA, CTR-P-A9AE, title 00040000001BB200), decrypted .3ds/.cci/.cxi or Azahar .zcci/.zcxi; picked on the launcher's Game tab",
+          "names": [
+            "samus returns"
+          ],
+          "ext": [
+            "3ds",
+            "cci",
+            "cxi",
+            "zcci",
+            "zcxi"
+          ]
+        }
+      ],
+      "savesDir": "user\\native-save\\savedata",
+      "modsDir": "user\\mods",
+      "logsDir": "user\\logs",
+      "notes": "Dump: Metroid: Samus Returns for 3DS, USA only (CTR-P-A9AE, title 00040000001BB200), decrypted, as .3ds, .cci or .cxi, or compressed by Azahar (.zcci/.zcxi). The game's code.bin must match the one known build (SHA-256 669090e6...c102c6); encrypted dumps and other regions are refused.\nONE-TIME BUILD: Play opens the launcher. On the Game tab choose the dump (Browse...), press Build the native code (a few minutes; the first time it downloads Python 3.12.10, Zig 0.15.2 and capstone, about 105 MB, each checked by SHA-256), then Play. The launcher comes back when the game closes. msr-native-direct.exe beside it starts the game straight away once it is built. Recompendium hands nothing over.\nA native PC port (2.x; the older emulator-based 1.x is separate): one 16:9 screen in Metroid Dread style, up to 4K+ internal resolution, 30 to 144 fps, HDR, ultrawide, texture packs and Citra/Azahar-format mods, cheats, save states. F1 or Select opens the menu. Needs a Vulkan 1.3 GPU. Import saves... on the Game tab brings 1.x saves over.\nEverything is in user\\ beside the exe: saves native-save\\savedata\\profile0-2, settings msr\\settings.ini, the built code msr\\recomp\\, build tools msr\\recomp-kit\\, mods\\game and mods\\textures, logs\\.\nNetwork: the entry sets MSR_UPDATE_URL=off, which turns the launcher's update check off (otherwise it lists GitHub releases at start and Update now installs one, checked against GitHub's SHA-256). Discord Rich Presence (local only; area and Metroids left) is on by default, a switch on the Game tab. The REPORT tab sends a bug report only when you press Send: you sign in to GitHub with a device code, it uploads the log as a secret gist and opens an issue. No telemetry.\nAudited 2026-11-27: low-medium (provenance). The same group as PrimeRecomp (in the library). GPL-2.0; the zip equals GitHub's digest and every shipped recompiler script and header equals tag v2.3.0; the Zig pin equals ziglang.org's. Not low: a one-month-old org, hand-uploaded builds (no CI), msr-native.exe unsigned, and about half the commits AI-assisted. No admin, no registry writes. docs/audits/group-31.md."
+    },
+    {
+      "slug": "wwhd",
+      "title": "The Wind Waker HD (ZeldaWWHDRecomp)",
+      "console": "Wii U",
+      "artName": "The Legend of Zelda: The Wind Waker HD",
+      "exePath": "Wind Waker HD.exe",
+      "args": [],
+      "env": {},
+      "repo": "ZeldaWWHDRecomp/ZeldaWWHDRecomp",
+      "asset": "^WindWakerHD-v[\\d.]+-windows-x86_64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "data"
+      ],
+      "afterUpdate": "The first Play after an update opens the setup window (the prepared game is from the older release): press Update to this release. It recompiles only what changed, from the game files already in data\\. Saves and settings in data\\ are kept.",
+      "roms": [
+        {
+          "label": "The Wind Waker HD for Wii U, version 0 without the update: USA (00050000-10143500), Europe or Japan; .wux/.wud with its disc key + the Wii U common key, a Cemu .wua, or an extracted code + content + meta folder; picked in the setup window",
+          "names": [
+            "wind waker hd"
+          ],
+          "ext": [
+            "wux",
+            "wud",
+            "wua",
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "data\\save",
+      "logsDir": "data",
+      "notes": "Dump: The Legend of Zelda: The Wind Waker HD for Wii U, version 0 (the disc or eShop release, without the update): USA (title 00050000-10143500), Europe (00050000-10143600) or Japan (00050000-10143400). Setup checks code\\cking.rpx by SHA-256 and says what to use instead when it matches none. Formats: a .wux/.wud disc image with its disc key and the Wii U common key (a <image>.key and common.key beside the image are picked up automatically, or choose them in setup; keys are never stored), a Cemu .wua (no keys; an update inside it is ignored), or an extracted code\\ + content\\ + meta\\ folder (no keys, used in place).\nONE-TIME SETUP: the first Play opens the setup window: pick the dump (and keys for a disc image). It extracts the game into data\\ (about 1.7 GB), downloads the llvm-mingw compiler once (190 MB, SHA-256 pinned; it can be removed at the end), translates the game's PowerPC code to C and compiles it (about two minutes), and offers to import a Cemu/Wii U save or a GameCube .gci. Later Plays start the game directly. To repair or change the game, start Wind Waker HD.exe with Shift held or with --setup. Recompendium hands nothing over.\nStatic recompilation with native Cafe OS libraries and GX2 on Vulkan (no Cemu). 60 fps option, widescreen and many enhancements, built-in randomizer (TWWHD Randomizer 1.2.0), community mods from the Mods tab, an optional experimental decomp build. Windows 10 1903+/11 x86-64, a Vulkan 1.3 GPU (or 1.1/1.2 with VK_KHR_dynamic_rendering).\nEverything stays in data\\ beside the exe (portable.txt): the built game and game files, data\\save (saves), data\\user (settings, controls, save states, shader caches), data\\captures (crash logs), setup-window.log. Nothing in user folders unless you tick \"add a shortcut\".\nNetwork: no update check, no telemetry. The Mods tab fetches the mod catalogue (index.json from the project's ZeldaWWHDMods repository on GitHub; the automatic check is a setting) and downloads a mod only when you ask, refused unless its SHA-256 matches the catalogue. The editor's MCP server (optional) listens on 127.0.0.1 only.\nAudited 2026-11-27: low. MPL-2.0, about 30 contributors; every release asset is built and uploaded by GitHub Actions with a SHA256SUMS.txt and a VirusTotal report, and the zip equals both. The setup scripts equal tag v0.5.3, the bundled Python is PSF-signed and the compiler pin equals llvm-mingw's official digest. The exes are not code-signed. No admin, no registry writes. docs/audits/group-31.md."
+    },
+    {
+      "slug": "mfusion",
+      "title": "Metroid Fusion (MetroFuse)",
+      "console": "GBA",
+      "artName": "Metroid Fusion",
+      "exePath": "MetroFuse.exe",
+      "args": [],
+      "repo": "sweatyeggs69/MetroFuse",
+      "asset": "^MetroFuse(?:-[\\d.]+-Windows-x64)?\\.exe$",
+      "setup": {
+        "exe": "%SystemRoot%\\System32\\cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "for",
+          "%f",
+          "in",
+          "(%GameDir%\\MetroFuse-*-Windows-x64.exe)",
+          "do",
+          "(move",
+          "/y",
+          "%f",
+          "%GameDir%\\MetroFuse.exe)",
+          "&",
+          "type",
+          "nul",
+          ">",
+          "%GameDir%\\portable.txt",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata",
+          "mkdir",
+          "%GameDir%\\userdata",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata\\settings.ini",
+          "echo",
+          "updates.check",
+          "=",
+          "0",
+          ">",
+          "%GameDir%\\userdata\\settings.ini"
+        ],
+        "unless": "MetroFuse.exe"
+      },
+      "preserve": [
+        "userdata",
+        "portable.txt"
+      ],
+      "afterUpdate": "The next Play copies the new MetroFuse-<version>-Windows-x64.exe over MetroFuse.exe first (a hidden one-line setup). Saves and settings in userdata\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Settings (display, controls, Redux Mode, updates.check)",
+          "path": "userdata\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Metroid Fusion (USA) GBA, AMTE rev 0",
+          "sha1": [
+            "ca33f4348c2c05dd330d37b97e2c5a69531dfe87"
+          ],
+          "ids": [
+            "AMTE"
+          ],
+          "names": [
+            "metroid fusion"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "userdata\\saves",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Metroid Fusion (USA) GBA, game code AMTE, revision 0, SHA-1 CA33F434... Overdumped, trimmed or copier-headered files are fixed in memory and then checked against that hash; Europe, Japan, iQue and hacks are refused. No BIOS needed (a GBA BIOS dump is optional, for the boot logo, under Settings > Game > BIOS). The launcher passes the ROM as the first argument, which starts the game straight away; the ROM file is never copied or changed.\nA single-game GBA runtime (its own ARM7TDMI interpreter, PPU/APU and HLE BIOS) with Fusion-specific extras: 16:10 and 16:9 widescreen that shows more of each room, Redux Mode quality-of-life tweaks (skip the intro, fast text and doors, map counts), cheats, auto Morph Ball, ten save-state slots with thumbnails, 2x/4x fast forward, 10 s rewind, rumble, save import from RetroArch/mGBA/VBA-M. F1 or Esc opens the settings menu, F11 fullscreen, Page Up/Down save/load state, Tab fast forward, backtick rewind.\nThe release is a bare versioned exe: a hidden one-line setup makes portable.txt (so everything stays in userdata\\ beside the exe: settings.ini, saves\\<rom sha1>.sav, states\\), writes updates.check = 0 into userdata\\settings.ini the first time, and copies the exe to MetroFuse.exe; it runs again after each update.\nNetwork: an update check on start (GitHub releases; it asks before installing and checks the download against SHA256SUMS.txt and GitHub's digest), turned off by updates.check = 0 (Settings > Updates), and optional RetroAchievements after you sign in (the token goes to Windows Credential Manager). No telemetry. MIT, built and published by GitHub Actions from the tag, unsigned; one author, mostly AI-co-written commits. Audited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "mzm",
+      "title": "Metroid: Zero Mission (MetroZero)",
+      "console": "GBA",
+      "artName": "Metroid - Zero Mission",
+      "exePath": "MetroZero.exe",
+      "args": [],
+      "repo": "sweatyeggs69/MetroZero",
+      "asset": "^MetroZero(?:-[\\d.]+-Windows-x64)?\\.exe$",
+      "setup": {
+        "exe": "%SystemRoot%\\System32\\cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "for",
+          "%f",
+          "in",
+          "(%GameDir%\\MetroZero-*-Windows-x64.exe)",
+          "do",
+          "(move",
+          "/y",
+          "%f",
+          "%GameDir%\\MetroZero.exe)",
+          "&",
+          "type",
+          "nul",
+          ">",
+          "%GameDir%\\portable.txt",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata",
+          "mkdir",
+          "%GameDir%\\userdata",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata\\settings.ini",
+          "echo",
+          "updates.check",
+          "=",
+          "0",
+          ">",
+          "%GameDir%\\userdata\\settings.ini"
+        ],
+        "unless": "MetroZero.exe"
+      },
+      "preserve": [
+        "userdata",
+        "portable.txt"
+      ],
+      "afterUpdate": "The next Play copies the new MetroZero-<version>-Windows-x64.exe over MetroZero.exe first (a hidden one-line setup). Saves and settings in userdata\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Settings (display, controls, Redux Mode, updates.check)",
+          "path": "userdata\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Metroid: Zero Mission (USA) GBA, BMXE rev 0",
+          "sha1": [
+            "5de8536afe1f0078ee6fe1089f890e8c7aa0a6e8"
+          ],
+          "ids": [
+            "BMXE"
+          ],
+          "names": [
+            "metroid zero mission"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "userdata\\saves",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Metroid: Zero Mission (USA) GBA, game code BMXE, revision 0, SHA-1 5DE8536A... Overdumped, trimmed or copier-headered files are fixed in memory and then checked against that hash; the European and Japanese releases, the prototypes, iQue and hacks are refused. No BIOS needed (a GBA BIOS dump is optional, for the boot logo, under Settings > Game > BIOS). The launcher passes the ROM as the first argument, which starts the game straight away; the ROM file is never copied or changed.\nThe same single-game GBA runtime as MetroFuse (its own ARM7TDMI interpreter, PPU/APU and HLE BIOS), with Zero Mission extras: 16:10 and 16:9 widescreen, Redux Mode quality-of-life tweaks (after Metroid Zero Mission Redux, applied in memory), cheats, ten save-state slots with thumbnails, 2x/4x fast forward, 10 s rewind, rumble, save import from RetroArch/mGBA/VBA-M. F1 or Esc opens the settings menu, F11 fullscreen, Page Up/Down save/load state, Tab fast forward, backtick rewind.\nThe release is a bare versioned exe: a hidden one-line setup makes portable.txt (so everything stays in userdata\\\\ beside the exe: settings.ini, saves\\\\, states\\\\), writes updates.check = 0 into userdata\\\\settings.ini the first time, and copies the exe to MetroZero.exe; it runs again after each update.\nNetwork: an update check on start (GitHub releases; it asks before installing and checks the download against SHA256SUMS.txt and GitHub's digest), turned off by updates.check = 0 (Settings > Updates), and optional RetroAchievements after you sign in (the token goes to Windows Credential Manager). No telemetry. MIT, built and published by GitHub Actions from the tag, unsigned; same author as MetroFuse, mostly AI-co-written commits. Audited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "fe8",
+      "title": "Fire Emblem: The Sacred Stones (FE8 PC port)",
+      "console": "GBA",
+      "artName": "Fire Emblem - The Sacred Stones",
+      "exePath": "fe8pc-sdl.exe",
+      "args": [
+        "--set",
+        "updates=0"
+      ],
+      "repo": "ft775/fe8-pc-port",
+      "asset": "^fe8-pc-port-v[\\d.]+-windows\\.zip$",
+      "archive": false,
+      "preserve": [
+        "roms",
+        "FE8.sav",
+        "FE8.sav.reforged",
+        "FE8.sav.state"
+      ],
+      "configFiles": [
+        {
+          "label": "Reforged Options (gameplay options, controls, display; made once you change one)",
+          "path": "%APPDATA%\\fe8pc\\reforged-options.txt",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Fire Emblem: The Sacred Stones (USA) GBA, BE8E",
+          "sha1": [
+            "c25b145e37456171ada4b0d440bf88a19f4d509f"
+          ],
+          "ids": [
+            "BE8E"
+          ],
+          "names": [
+            "sacred stones"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "roms\\FE8.gba"
+          }
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Fire Emblem: The Sacred Stones (USA) GBA, 16 MiB, game code BE8E, SHA-1 C25B145E... Hacks, translations and other regions are refused. No BIOS needed. The launcher copies the ROM to roms\\FE8.gba; the game finds it there by its contents and keeps the save beside the exe (passing the ROM on the command line instead would put the save next to your ROM file). Optional: your own Fire Emblem (USA, FE7) and Binding Blade (FE6) ROMs in roms\\ add their classes to the randomizer and promotions.\nA native PC port built from the fireemblem8u decompilation (the game's C compiled for the PC, not an emulator): the exe holds the game's logic, tables and text, and reads graphics, maps and music from your ROM at start. Reforged Options (title screen > Extras; in a chapter, the map menu's Reforged entry): danger zone, HP bars, casual mode, unbreakable weapons, cheats, a seeded randomizer, save states (Ctrl+S), mouse controls, option sets; everything is off at first except hold-Space fast-forward and two fixes for freezes in the original game. Link Arena is hidden. Default keys: arrows, Z = A, X = B, Enter = Start, Backspace = Select, Q/E = L/R, F11 fullscreen; gamepads work. Both story routes play to the credits by the author's account, checked tick by tick against mGBA on recorded routes.\nSaves: FE8.sav beside the exe (mGBA format, so an mGBA save can be dropped in as FE8.sav), with FE8.sav.reforged (keep it with the .sav: randomizer and skill notes), FE8.sav.state and FE8.sav.lock. Settings: %APPDATA%\\fe8pc\\reforged-options.txt. Log: fe8pc-sdl.log beside the exe.\nNetwork: an update check through Windows' curl (once per run; Select on the title screen downloads the zip, checks GitHub's SHA-256 and swaps the exe and SDL3.dll). The launcher passes --set updates=0, which keeps it from contacting GitHub; nothing else goes online. Built and uploaded by hand from a one-month-old account, unsigned; the port's own files are MIT, the decompilation has no licence. Chosen over Lordingard/SacredStonesRecomp (a static recompilation: no licence, needs a GBA BIOS, quiet since October). Audited 2026-11-27: low-medium (provenance). docs/audits/group-31.md."
+    },
+    {
+      "slug": "zelda2",
+      "title": "Zelda II: The Adventure of Link (z2rs)",
+      "console": "NES",
+      "artName": "Zelda II - The Adventure of Link",
+      "exePath": "z2rs.exe",
+      "args": [
+        "--no-discord"
+      ],
+      "repo": "troyedwardsjr/z2rs",
+      "asset": "^z2rs-[\\d.]+-x86_64-pc-windows-msvc\\.zip$",
+      "preserve": [],
+      "configFiles": [
+        {
+          "label": "Settings (display, widescreen, HD pack, co-op, enhancements, remembered ROM)",
+          "path": "%APPDATA%\\z2rs\\z2-native.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Zelda II: The Adventure of Link (USA) NES, No-Intro dump (the game checks the body without the 16-byte header: SHA-1 11333ADB..., CRC32 BA322865)",
+          "names": [
+            "zelda ii",
+            "zelda 2",
+            "adventure of link"
+          ],
+          "ext": [
+            "nes"
+          ],
+          "provide": {
+            "args": [
+              "--rom",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\z2rs",
+      "modsDir": "",
+      "logsDir": "%APPDATA%\\z2rs",
+      "notes": "ROM: Zelda II: The Adventure of Link (USA) NES, the No-Intro dump. The game checks the ROM body after the 16-byte iNES header (SHA-1 11333ADB..., CRC32 BA322865), so any header works; other dumps and regions are refused. The launcher matches it by name and passes it with --rom, which boots straight into the game; the file is read in place, never copied.\nA reconstruction in Rust (MIT): your ROM runs in its own 6502 interpreter, and every routine that has been rewritten in Rust (listed in the repo's ports.toml) runs natively instead, checked frame by frame against the original in a reference emulator. No ROM bytes are in the program; graphics, maps, text and music are read from your ROM. Extras: 16:10/16:9/21:9 widescreen with real scenery in the margins, HD graphics packs, local or online two-player co-op, ten save-state slots, fast-forward, a randomizer, optional enhancements and new areas. O opens the in-game options menu; F5/F7 save/load state, F6 next slot, Tab fast-forward, P pause, F11 or Alt+Enter fullscreen, Esc quits when windowed. z2rs-launcher.exe in the game folder sets widescreen, HD packs, co-op, enhancements and the randomizer; it writes the same settings file, and the game remembers the last ROM.\nSettings, battery saves, save states (savestate<n>.z2snap) and the log z2-native.log live in %APPDATA%\\z2rs.\nNetwork: none unless you choose online co-op, which uses WebRTC through a signalling server (the launcher fills in the public wss://signal.z2rs.com; z2-signal.exe in the archive hosts your own) and Google's public STUN servers. No update check, no telemetry. Discord status (your area, levels and lives, through the local Discord app) is turned off here with --no-discord; drop that argument to show it. Built and published by GitHub Actions from the tag, unsigned. Audited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "mariotennis",
+      "title": "Mario Tennis (Mario Tennis: Recompiled)",
+      "console": "N64",
+      "artName": "Mario Tennis",
+      "exePath": "MarioTennisRecompiled.exe",
+      "args": [],
+      "repo": "Ieatzcrayonz/MarioTennisRecomp",
+      "asset": "^MarioTennisRecompiled-Windows\\.zip$",
+      "preserve": [],
+      "configFiles": [
+        {
+          "label": "Graphics",
+          "path": "%LocalAppData%\\MarioTennisRecompiled\\graphics.json",
+          "format": "json"
+        },
+        {
+          "label": "General (multiplayer, cheats)",
+          "path": "%LocalAppData%\\MarioTennisRecompiled\\general.json",
+          "format": "json"
+        },
+        {
+          "label": "Controls",
+          "path": "%LocalAppData%\\MarioTennisRecompiled\\controls.json",
+          "format": "json"
+        },
+        {
+          "label": "Sound",
+          "path": "%LocalAppData%\\MarioTennisRecompiled\\sound.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mario Tennis (USA)",
+          "sha1": [
+            "999047f07cec931ffbdcc7b33b8502ef602807ee"
+          ],
+          "ids": [
+            "NM8E"
+          ],
+          "names": [
+            "mario tennis"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\MarioTennisRecompiled\\mt.n64.us.z64"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\MarioTennisRecompiled\\saves",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Mario Tennis (USA) N64, game code NM8E, .z64 (SHA-1 999047F0...; the game checks its own XXH3 hash). Europe and Japan don't work. The launcher copies it to %LocalAppData%\\MarioTennisRecompiled\\mt.n64.us.z64 (in .z64 order); otherwise pick it with Select ROM on first launch.\nN64Recomp + RT64, on the Zelda64Recomp frontend. The release holds no game code: the exe translates the game's code (and runs its audio microcode) from your ROM at every start, in about half a second. Any resolution, widescreen (Aspect Ratio > Expand; the intro flyover stays 4:3), interpolated frame rates (Display/Manual), DirectX 12 or Vulkan, optional CRT shaders (librashader), up to four local players, rumble, Donkey Kong Jr. and Shy Guy unlocked, the Game Boy Color Transfer Pak characters on Character Select, optional cheats (all off). No mod support.\nNeeds a D3D12 or Vulkan GPU and the Visual C++ 2015-2022 x64 runtime (msvcp140.dll isn't in the zip). Settings, controls and saves: %LocalAppData%\\MarioTennisRecompiled.\nNetwork: none (no socket or HTTP imports, no update check). Built and uploaded by hand (no CI), unsigned, from a one-month-old account; every commit co-written with AI. GPL-3.0. Audited 2026-11-27: low-medium (provenance). docs/audits/group-31.md."
+    },
+    {
+      "slug": "rogueleader",
+      "title": "Rogue Squadron II: Rogue Leader (Red Two)",
+      "console": "GCN",
+      "artName": "Star Wars: Rogue Squadron II - Rogue Leader",
+      "exePath": "red_two.exe",
+      "args": [],
+      "env": {
+        "R2_SET": "check_updates=0"
+      },
+      "repo": "gminustwo/red_two",
+      "asset": "^RedTwo-v[\\d.]+-windows-x64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "user"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "user\\settings.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Cheat codes and patches",
+          "path": "user\\codes.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Rogue Leader (GameCube USA, rev 0)",
+          "ids": [
+            "GSWE64"
+          ],
+          "revision": 0,
+          "names": [
+            "rogue leader"
+          ],
+          "ext": [
+            "iso",
+            "gcm",
+            "rvz",
+            "wia"
+          ],
+          "provide": {
+            "args": [
+              "--disc",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "user\\saves",
+      "modsDir": "user\\textures",
+      "logsDir": "user\\logs",
+      "notes": "Disc: Star Wars: Rogue Squadron II: Rogue Leader, GameCube USA (GSWE64, revision 0), as .iso, .gcm, .rvz or .wia. Other regions and revisions are refused. The disc is read live, not extracted: keep it where it is. The launcher passes it with --disc.\nRed Two opens on its own settings page first: Start game (or START) launches it; turn off \"Show launcher at start\" to go straight in. F1 or Back opens the menu in game.\nEverything of yours lives in user\\ next to the exe: settings.ini, input.json (controls), saves\\GSWE64_A.raw (the memory card; a Dolphin or Nintendont .raw card can be copied in), states\\, logs\\, textures\\GSWE64\\ (Dolphin-format texture packs), codes.ini. MODS > Import from Dolphin brings over saves, packs and codes.\nNeeds an AVX2 CPU and Direct3D 12 or Vulkan. The download contains the game's code in recompiled form (no game data), so it is never copied to the archive repo.\nNetwork: an update check on start (offers, installs only when clicked); the launcher turns it off with R2_SET=check_updates=0. Optional RetroAchievements (after you sign in) and Discord Rich Presence (local, GAME menu turns it off). Hand-built, unsigned. Audited 2026-11-27: low-medium (provenance; ships recompiled game code). docs/audits/group-31.md."
+    },
+    {
+      "slug": "khcom",
+      "title": "Kingdom Hearts: Chain of Memories (ReKHCoM)",
+      "console": "GBA",
+      "artName": "Kingdom Hearts - Chain of Memories",
+      "exePath": "ReKHCoM.exe",
+      "args": [],
+      "repo": "MatyMeatBoy/ReKHCoM",
+      "asset": "^ReKHCoM-v[\\d.]+-windows-x86(-x64)?\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+(\\.\\d+)?$",
+      "archive": false,
+      "preserve": [
+        "roms",
+        "hd",
+        "backups",
+        "kh_com.ini",
+        "decompui.ini",
+        "netlink.cfg",
+        "kh_com.sav",
+        "kh_com_us.sav",
+        "kh_com_jp.sav"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (shared by launcher and game)",
+          "path": "kh_com.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Chain of Memories (USA)",
+          "sha1": [
+            "10729bd884f8fdca7a310b6d606c52e46657aa48"
+          ],
+          "ids": [
+            "B8CE"
+          ],
+          "names": [
+            "chain of memories"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "roms\\B8CE.gba"
+          }
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "hd",
+      "logsDir": "",
+      "notes": "ROM: Kingdom Hearts: Chain of Memories (USA) GBA, B8CE, SHA-1 10729BD8... The launcher copies it to roms\\B8CE.gba, where ReKHCoM's own launcher finds it installed; press Play there (it starts bin\\khcom_us.exe and waits). The Europe (B8CP) and Japan (B8CJ) cartridges also work, installed from the launcher.\nSaves: kh_com_us.sav in the game folder (kh_com.sav for Europe, kh_com_jp.sav for Japan); the launcher can import GBA saves and back them up to backups\\. Settings: kh_com.ini. F1 or Start+Select opens the options in game.\nNew Game asks for Original or Re:Chain of Memories (difficulty levels, HD text, one-button dodge). Optional HD mod: music, movies and scenes imported from your own Kingdom Hearts HD 1.5+2.5 ReMIX, kept in hd\\.\nNetwork: no update check. Optional RetroAchievements (EU set, also tracked offline; sent only after you sign in), local Discord status, and an alpha network link cable used only when you pick it in the lobby. Hand-built, unsigned. The download carries Square Enix artwork and images of the game's scenes, so it is never copied to the archive repo. Built on the Pheenoh/khcom decompilation (CC0). Audited 2026-11-27: low-medium (provenance; bundles game artwork). docs/audits/group-31.md."
+    },
+    {
+      "slug": "supersaga",
+      "title": "Mario & Luigi: Superstar Saga",
+      "console": "GBA",
+      "artName": "Mario & Luigi - Superstar Saga",
+      "exePath": "SuperSaga.exe",
+      "args": [],
+      "env": {},
+      "repo": "sweatyeggs69/SuperSaga",
+      "asset": "^SuperSaga(?:-[\\d.]+-Windows-x64)?\\.exe$",
+      "setup": {
+        "exe": "%SystemRoot%\\System32\\cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "for",
+          "%f",
+          "in",
+          "(%GameDir%\\SuperSaga-*-Windows-x64.exe)",
+          "do",
+          "(move",
+          "/y",
+          "%f",
+          "%GameDir%\\SuperSaga.exe)",
+          "&",
+          "type",
+          "nul",
+          ">",
+          "%GameDir%\\portable.txt",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata",
+          "mkdir",
+          "%GameDir%\\userdata",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata\\settings.ini",
+          "echo",
+          "updates.check",
+          "=",
+          "0",
+          ">",
+          "%GameDir%\\userdata\\settings.ini"
+        ],
+        "unless": "SuperSaga.exe"
+      },
+      "preserve": [
+        "userdata",
+        "portable.txt"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (display, controls, updates)",
+          "path": "userdata\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mario & Luigi: Superstar Saga (USA)",
+          "sha1": [
+            "7c303cdde5061ee329296948060b875cb50ba410"
+          ],
+          "ids": [
+            "A88E"
+          ],
+          "names": [
+            "superstar saga"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "args": [
+              "--game",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "userdata\\saves",
+      "notes": "ROM: Mario & Luigi: Superstar Saga (USA) GBA, game code A88E, revision 0, SHA-1 7C303CDD... Headered, trimmed or overdumped copies of that dump are cleaned in memory; other regions and hacks are refused. The launcher passes it with --game, which boots straight into the game; it is read where it is, never copied. No BIOS needed.\nSuperSaga is a single-game GBA emulator (interpreter + HLE BIOS) with widescreen, save states (F9, Page Up/Down), rewind, fast forward, cheats and optional RetroAchievements. F1 or Esc opens the settings, F11 fullscreen.\nInstall: the release is a bare versioned exe; a one-time setup copies it to SuperSaga.exe, turns on portable mode (portable.txt) and writes userdata\\settings.ini with updates.check = 0. It runs again after each update to refresh SuperSaga.exe and keeps your settings. Saves in userdata\\saves (<sha1>.sav, 8 KiB; saves from mGBA, VBA-M and RetroArch can be imported), states in userdata\\states.\nNetwork: an update check on start (off through updates.check = 0) and RetroAchievements only after you sign in. Written with AI help, CI-built releases. Audited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "mtf-s2",
+      "title": "Mario Tennis Fever",
+      "console": "Switch 2",
+      "exePath": "mtf-recomp.exe",
+      "args": [],
+      "env": {
+        "MTF_UPDATE_CHECK": "0"
+      },
+      "repo": "rafael-fj/mtf-recompiled",
+      "asset": "^MTF-Recomp-v[\\d.]+-Windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "game",
+        "profile",
+        "mtf.ini",
+        "shaders",
+        "mtf-install.json",
+        "nvngx_dlss.dll",
+        "logs",
+        "temp",
+        "mtf-game.dll",
+        "mtf-recomp.exe",
+        "mtf-updater.exe"
+      ],
+      "afterUpdate": "Recompendium replaced the tools, not the game: the mtf-recomp.exe you play is still the old build. To rebuild it, run MTF-Recomp-Setup.exe --prepare from the game's folder (no dump needed: it reuses the files kept in game\\), or delete mtf-recomp.exe there and press Play. Saves (profile\\) and mtf.ini stay.",
+      "configFiles": [
+        {
+          "label": "Settings (in-game menu: F1, Esc or Minus+Plus)",
+          "path": "mtf.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mario Tennis Fever (Switch 2) with Update 1.1.1 (v327680): a .nup with the base game and the update, or the update's exefs + romfs folders",
+          "names": [
+            "mario tennis fever"
+          ],
+          "ext": [
+            "nup",
+            "dir"
+          ],
+          "ids": [
+            "0400D4201C6EA000"
+          ],
+          "revision": 327680,
+          "provide": {
+            "setup": {
+              "exe": "MTF-Recomp-Setup.exe",
+              "args": [
+                "--prepare",
+                "--game",
+                "%ROM%"
+              ],
+              "unless": "mtf-recomp.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "profile",
+      "logsDir": "logs",
+      "notes": "Dump: Mario Tennis Fever for Switch 2, title 0400D4201C6EA000, with Update 1.1.1 (v327680, build 104bce6874603701); other versions are refused. A .nup (base game + update) or the update's decrypted exefs\\ + romfs\\ folders. No keys needed (prod.keys and firmware are only an optional source of the system fonts, which this entry doesn't use).\nONE-TIME BUILD: the first Play runs MTF-Recomp-Setup.exe --prepare --game <your dump>, which extracts the game into game\\ (kept, so later rebuilds need no dump), lifts its ARM64 code to C, translates the shaders and compiles mtf-game.dll with the bundled llvm-mingw. It needs about 9 GB free (7 GB install, 2 GB temp in temp\\). Press Play again when it is done. Saves in profile\\, settings in mtf.ini, log in logs\\mtf.log.\nNeeds Windows 10/11, Vulkan 1.3 (NVIDIA tested; AMD plays with a missing ball-trail effect), 16 GB RAM. F1/Esc opens the menu, F11 full screen, Alt+F4 quits. Cheats in F1 unlock characters, rackets and courts without touching the save.\nNetwork: an update check on start (MTF_UPDATE_CHECK=0, set here, turns it off; its self-updater only runs from that notice). Browser Remote Play (F1 > Multiplayer) is off until you press a start button: Local Host listens on TCP 11455 on all interfaces behind a 6-character code; Cloudflare/WebRTC bind to 127.0.0.1 and open a trycloudflare.com tunnel (the URL is the only key) with Google STUN; Install Cloudflare downloads cloudflared.exe from GitHub unverified. Local wireless play uses UDP broadcast on the LAN only when the game opens a session (MTF_NET=offline turns it off). NVIDIA DLSS is not downloaded by this setup.\nWritten with AI help. Audited 2026-11-27: low-medium. docs/audits/group-31.md."
+    },
+    {
+      "slug": "eow",
+      "title": "Echoes of Wisdom (ReTri)",
+      "console": "Switch",
+      "artName": "The Legend of Zelda: Echoes of Wisdom",
+      "exePath": "eowrecomp.exe",
+      "args": [],
+      "env": {
+        "LARECOMP_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "peiikai/ReTri",
+      "asset": "^ReTri-v[0-9][^-]*-windows-x64\\.zip$",
+      "releaseTag": "^v\\d",
+      "preserve": [
+        "extracted",
+        "save",
+        "cache",
+        "fonts",
+        "larecomp.ini",
+        "data_root.txt",
+        "eowrecomp.log"
+      ],
+      "afterUpdate": "On the next start ReTri rebuilds the game code for the new version from the files it already copied (a few minutes); saves are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "larecomp.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Echoes of Wisdom v1.0.0, 1.0.1, 1.0.2 or 1.1.0 (decrypted exefs + romfs folders, title 01008CF01BAAC000)",
+          "ids": [
+            "01008CF01BAAC000"
+          ],
+          "names": [
+            "echoes of wisdom",
+            "zelda echoes of wisdom",
+            "eow"
+          ],
+          "provide": {
+            "args": [
+              "--game-files",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "Dump: decrypted, extracted exefs\\ and romfs\\ folders of The Legend of Zelda: Echoes of Wisdom (title 01008CF01BAAC000), version 1.0.0, 1.0.1, 1.0.2 or 1.1.0 (an update merged into the folder), any region. NSP/XCI files are not accepted and no keys are used. Put the folder in the ROM folder (any name containing \"echoes of wisdom\"); Recompendium passes it with --game-files, and on the first start ReTri copies it into extracted\\, compiles the game code locally with its bundled Zig compiler and prepares the shaders (a few minutes plus a minute or more for shaders, about 12 GB free).\nNeeds an AVX2/FMA CPU, a Vulkan 1.3 GPU and 8 GB RAM (16 recommended). In-game menu: F1, or Home / Minus + Plus on a controller.\nFirst public beta by the LAS Recomp author, written almost entirely with AI; releases are built and uploaded by GitHub Actions. The GitHub update check is turned off here (LARECOMP_NO_UPDATE_CHECK). Recompendium follows the v* beta releases, not nightly or test builds. Alternative: Azrapha3l/trirod (TriRod), not added.\nAudited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "cruisn-blast",
+      "title": "Cruis'n Blast (cruisn-blast-recomp)",
+      "console": "Switch",
+      "artName": "Cruis'n Blast",
+      "exePath": "cruisn-blast.exe",
+      "args": [],
+      "repo": "darkuni/cruisn-blast-recomp",
+      "asset": "^CruisnBlast-windows\\.zip$",
+      "preserve": [
+        "game",
+        "cruisn-blast.shaders",
+        "cruisn-blast.ini",
+        "cruisn-blast.log"
+      ],
+      "afterUpdate": "The update does not rebuild the game by itself: delete cruisn-blast.exe in the game folder and press Play (setup runs again from your NSPs, about 5 minutes), or run setup.exe --recompile there. Until then the previous build keeps working.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "cruisn-blast.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Cruis'n Blast base game NSP (title 0100B41013C82000), in its own folder with the v2.0.0 update NSP (0100B41013C82800); prod.keys in the switch folder above it",
+          "ids": [
+            "0100B41013C82000"
+          ],
+          "names": [
+            "cruisn blast",
+            "cruis'n blast"
+          ],
+          "ext": [
+            "nsp"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "setup.exe",
+              "args": [
+                "%ROM%\\..",
+                "%ROM%\\..\\..\\prod.keys"
+              ],
+              "unless": "cruisn-blast.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\kirikae\\saves\\0100b41013c82000",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "Dump: the base game NSP (0100B41013C82000) and the v2.0.0 update NSP (0100B41013C82800, version 131072), plus prod.keys from your Switch. One worldwide title. Keep the two NSPs in their own folder (setup reads every NSP in the folder it is given and one level below), with prod.keys in the switch folder above it or in %USERPROFILE%\\.switch\\. The first Play runs setup.exe: it writes game\\ (3.6 GB, update applied) and cruisn-blast.shaders, then recompiles the game into cruisn-blast.exe on this PC with the bundled Kirikae recompiler and Zig (about 5 minutes on all cores, about 6 GB free). Press Play again when it says Done.\nNeeds a Vulkan 1.3 GPU. Settings menu: F1 / Esc (controller Start + Back); F11 or Alt+Enter toggles fullscreen. Saves go to %APPDATA%\\kirikae\\saves\\0100b41013c82000.\nBuilt on Kirikae (Cor3Duo/kirikae) with the repo's own patches, largely AI-written; releases are built and uploaded by GitHub Actions. No update check or other network use found.\nAudited 2026-11-27: low-medium. docs/audits/group-31.md."
+    },
+    {
+      "slug": "tera",
+      "title": "Pokémon Scarlet / Violet (Tera Recomp)",
+      "console": "Switch",
+      "artName": "Pokemon Scarlet",
+      "exePath": "game\\totk.exe",
+      "repo": "tukidev-lgtm/Tera-recomp",
+      "asset": "^Tera-Setup-Windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "setup": {
+        "exe": "Tera-Setup.exe",
+        "args": [],
+        "unless": "game\\totk.exe"
+      },
+      "preserve": [
+        "game"
+      ],
+      "afterUpdate": "The next Play reopens Tera-Setup automatically: pick the same files and the same game\\ folder and it rebuilds totk.exe, keeping saves, mods, totk.ini and the shader cache.",
+      "alternativeTo": "pokesv",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "game\\totk.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon Scarlet or Violet base game (NSP, XCI, NSZ or XCZ) + your prod.keys and firmware folder",
+          "ids": [
+            "0100A3D008C5C000",
+            "01008F6008C5E000"
+          ],
+          "names": [
+            "pokemon scarlet",
+            "pokemon violet"
+          ],
+          "ext": [
+            "nsp",
+            "xci",
+            "nsz",
+            "xcz"
+          ]
+        },
+        {
+          "label": "Pokémon Scarlet or Violet update 4.0.0 (NSP or NSZ; the only supported update)",
+          "ids": [
+            "0100A3D008C5C800",
+            "01008F6008C5E800"
+          ],
+          "names": [
+            "pokemon scarlet update",
+            "pokemon violet update"
+          ],
+          "ext": [
+            "nsp",
+            "nsz"
+          ],
+          "revision": 720896
+        }
+      ],
+      "savesDir": "game\\profile",
+      "modsDir": "game\\mods",
+      "logsDir": "game\\logs",
+      "notes": "Dump: Pokémon Scarlet (title 0100A3D008C5C000) or Violet (01008F6008C5E000) base game as NSP, XCI, NSZ or XCZ, plus update 4.0.0 (0100A3D008C5C800 / 01008F6008C5E800) as NSP or NSZ, the only supported one. Also needs your prod.keys and your console's firmware folder (Contents\\registered, full of .nca files; an emulator's firmware install works): the game draws its text with the system fonts. The DLC (The Teal Mask / The Indigo Disk) as NSP is optional; its content is in 4.0.0 and the DLC file holds the licence. One worldwide title, so a US dump fits.\nONE-TIME BUILD: the first Play runs Tera-Setup.exe instead of the game. Pick the base, the update, prod.keys, the firmware folder, optionally the DLC and the language, and set the install folder to the game\\ folder inside this game's folder (it must be new or empty). It decrypts, translates and compiles the game and prepares about 36,000 shaders: about 30 minutes on an SSD, 30 GB free while it runs, 12 GB after. Press Play again when it says it's done. It remembers the file paths (never the keys) in %LOCALAPPDATA%\\Tera Recomp\\setup.json and makes a desktop shortcut once.\nNeeds Windows 10/11 and a Vulkan 1.3 GPU. F1 opens the settings menu (resolution, frame rate, shadows, controls, more wild Pokémon, longer detail distance, no version exclusives, no trade evolutions; all off by default). The exe keeps TotK Recomp's name, totk.exe. Saves are in game\\profile, settings game\\totk.ini, the log game\\logs\\totk.log; mods (romfs, 4.0.0 .ips/.pchtxt, cheats) go in game\\mods, but subsdk/exlaunch code mods don't work.\nNetwork: none in the game, so no online play, trades or Union Circle (a self-hosted server is planned, not built). No update check, no telemetry; Discord presence is off by default. The setup's DLSS download (NVIDIA's GitHub, SHA-256 checked) is off by default.\nA fork of TotK Recomp (the totk entry) re-targeted at Scarlet/Violet, with KarPur's settings ported in. Written mostly by Claude Code under one maintainer; hand-uploaded and unsigned. Every shipped script equals the release tag; the setup launcher, shader translator, hactool and prebuilt runtime libraries can't be tied to the source. It decrypts your dump with your keys on this PC, which is the kind of project that gets taken down.\nAudited 2026-11-27: low-medium. docs/audits/group-31.md."
+    },
+    {
+      "slug": "emerald",
+      "title": "Pokémon Emerald (EmeraldRecomp)",
+      "console": "GBA",
+      "artName": "Pokemon - Emerald Version",
+      "exePath": "EmeraldRecomp.exe",
+      "args": [],
+      "repo": "mstan/EmeraldRecomp",
+      "asset": "^EmeraldRecomp-windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "releaseTag": "^v(?!0\\.1\\.8$)\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "rom.cfg",
+        "bios.cfg",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "mods\\state.toml",
+        "recomp_cache",
+        "emerald_usa.sav"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (launcher, display, audio, hotkeys)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Player button bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon Emerald (USA)",
+          "sha1": [
+            "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+          ],
+          "ids": [
+            "BPEE"
+          ],
+          "names": [
+            "pokemon emerald"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "emerald_usa.gba"
+          }
+        },
+        {
+          "label": "GBA BIOS (gba_bios.bin)",
+          "sha1": [
+            "300c20df6731a33952ded8c436f7f186d25d3492"
+          ],
+          "names": [
+            "gba bios"
+          ],
+          "ext": [
+            "bin"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Pokémon Emerald (USA) GBA, BPEE, SHA-1 F3AE0881...; the game refuses any other dump. Also needs a retail GBA BIOS (gba_bios.bin, SHA-1 300C20DF...), which is recompiled and run too. The launcher copies your ROM into this folder as emerald_usa.gba; on first run pick that copy in the game's launcher and the BIOS under Settings > System (both are remembered in rom.cfg and bios.cfg). The game writes the cartridge save beside the ROM it was given, so picking the copy keeps emerald_usa.sav in this folder instead of your ROM folder.\nDesktop builds: v0.1.7 is the newest Windows release (v0.1.8 updated only the Android app), so the entry skips v0.1.8 by tag.\nUntested code paths run through an interpreter the first time, are JIT-compiled and remembered in recomp_cache\\ (GBARECOMP_SELFHEAL_RECOMPILE=0 turns that off). Mods page: adaptive widescreen (on for fresh installs), absolute RTC. Shift+F1-F9 saves a state, F1-F9 loads; states are build-specific. Settings in config.ini and keybinds.ini beside the exe.\nNetwork: nothing at start (no update check, no telemetry). Two-player Link Cable / Wireless Adapter netplay over LAN, Direct IP, or the author's lobby server (ws://netplay.retcomm.net:8765, unencrypted, closed source); online lobbies need a Discord sign-in. A local debug port (127.0.0.1:19892) is for development.\nStatic recompilation (gbarecomp) made as part of the R.A.I.D. (Retro AI Development) project, i.e. written with AI; hand-built (no CI), PolyForm Noncommercial. Its exe holds the recompiled game code, so it isn't archived. Experimental preview.\nAudited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "illusionofgaia",
+      "title": "Illusion of Gaia (Babel Recomp)",
+      "console": "SNES",
+      "artName": "Illusion of Gaia",
+      "exePath": "babel-recomp.exe",
+      "args": [],
+      "repo": "mrOt4/babel-recomp",
+      "asset": "^babel-recomp-[\\d.]+-windows-x86_64\\.zip$",
+      "preserve": [
+        "rom.sfc",
+        "rom.cfg",
+        "config.ini",
+        "config.local.ini",
+        "keybinds.ini",
+        "input.ini",
+        "settings.ini",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "language.txt",
+        "retroachievements.token",
+        "saves",
+        "logs",
+        "languages",
+        "msu1",
+        "shaders",
+        "mods"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (video, audio, input)",
+          "path": "config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Illusion of Gaia (USA)",
+          "sha1": [
+            "38de0c84dd2bc3bdfc0a3d7ab0220c79b70887c3"
+          ],
+          "names": [
+            "illusion of gaia"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "copyTo": "rom.sfc"
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "logs",
+      "notes": "ROM: Illusion of Gaia (USA) SNES, unmodified, SHA-1 38DE0C84... (a copier header is ignored). The launcher copies it beside the exe as rom.sfc; the game's own launcher verifies it, then Play.\nOptional, beside the exe: European ROMs (Illusion of Time ES/FR/DE) in languages\\ for Spanish/French/German text, an MSU-1 pack in msu1\\, RetroArch GLSL shaders in shaders\\.\nSaves: saves\\save.srm (compatible with an emulator .srm), plus 10 save-state slots, rewind (F12) and fast-forward (Tab). Esc opens the settings, I the companion screen. New Game+, HD scaling and HD Mode 7, randomizer seeds and cheats are in the Mods page.\nThe Windows build is CI-made but the author has not tested it on Windows yet. Network: RetroAchievements only after you log in (Settings); the framework's Generate & rebuild wizard can download a compiler pack, but normal play does not use it. Audited 2026-11-27: low-medium. docs/audits/group-31.md."
+    },
+    {
+      "slug": "circlemoon",
+      "title": "Castlevania: Circle of the Moon (CircleMoon)",
+      "console": "GBA",
+      "artName": "Castlevania - Circle of the Moon",
+      "exePath": "CircleMoon.exe",
+      "args": [],
+      "repo": "sweatyeggs69/CircleMoon",
+      "asset": "^CircleMoon(?:-[\\d.]+-Windows-x64)?\\.exe$",
+      "setup": {
+        "exe": "%SystemRoot%\\System32\\cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "for",
+          "%f",
+          "in",
+          "(%GameDir%\\CircleMoon-*-Windows-x64.exe)",
+          "do",
+          "(move",
+          "/y",
+          "%f",
+          "%GameDir%\\CircleMoon.exe)",
+          "&",
+          "type",
+          "nul",
+          ">",
+          "%GameDir%\\portable.txt",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata",
+          "mkdir",
+          "%GameDir%\\userdata",
+          "&",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\userdata\\settings.ini",
+          "echo",
+          "updates.check",
+          "=",
+          "0",
+          ">",
+          "%GameDir%\\userdata\\settings.ini"
+        ],
+        "unless": "CircleMoon.exe"
+      },
+      "preserve": [
+        "portable.txt",
+        "userdata"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (display, controls, updates)",
+          "path": "userdata\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Castlevania: Circle of the Moon (USA) .gba (game code AAME, rev 0)",
+          "sha1": [
+            "d661b01eb94186435723ac03344792c11c20c522"
+          ],
+          "ids": [
+            "AAME"
+          ],
+          "names": [
+            "circle of the moon"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "userdata\\saves",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Castlevania: Circle of the Moon (USA) GBA, game code AAME rev 0, SHA-1 D661B01E... (trimmed or headered dumps are fixed in memory; other regions and hacks are refused). The launcher passes it on the command line, which starts the game directly; the file is never copied. A GBA BIOS is optional (boot animation only, Settings > Game > BIOS).\nNot a recompilation: a GBA emulator built for this one game, with 16:9 widescreen, screen effects, 10 save-state slots, rewind, fast forward and cheats. F1 or Esc opens the settings.\nThe release is a versioned bare exe: a one-time setup moves it to CircleMoon.exe and turns on portable mode, so saves (userdata\\saves), states and settings stay in the game folder; after an update the setup runs again by itself. Import an emulator .sav in the settings.\nNetwork: the built-in updater is switched off in userdata\\settings.ini (updates.check = 0) so only the launcher updates it; RetroAchievements is optional and keeps its login in Windows Credential Manager. Audited 2026-11-27: low-medium. docs/audits/group-31.md."
+    },
+    {
+      "slug": "waverace64",
+      "title": "Wave Race 64 (Wave Race 64: Recompiled)",
+      "console": "N64",
+      "artName": "Wave Race 64",
+      "exePath": "WaveRace64Recomp.exe",
+      "args": [],
+      "repo": "danielgomesvieira2000/wave-race-64-recomp",
+      "asset": "windows-x64\\.zip$",
+      "configFiles": [
+        {
+          "label": "Graphics",
+          "path": "%LocalAppData%\\WaveRace64Recomp\\graphics.json",
+          "format": "json"
+        },
+        {
+          "label": "Water",
+          "path": "%LocalAppData%\\WaveRace64Recomp\\water.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Wave Race 64 (USA) (Rev A)",
+          "sha1": [
+            "508dfc2d4caa42b6f6de5263d0aed5e44ac7966a"
+          ],
+          "ids": [
+            "NWRE"
+          ],
+          "names": [
+            "wave race 64",
+            "wave race"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\WaveRace64Recomp\\wr64.us.rev1.z64"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\WaveRace64Recomp\\saves",
+      "modsDir": "%LocalAppData%\\WaveRace64Recomp\\mods",
+      "logsDir": "",
+      "notes": "ROM: Wave Race 64 (USA) (Rev A, v1.1) N64, .z64 (SHA1 508dfc2d...). No other version works. It's copied to %LocalAppData%\\WaveRace64Recomp\\wr64.us.rev1.z64; you can also pick it in the game's launcher.\nFeatures: widescreen, high frame rate, FOV and draw-distance settings, optional modern water renderer, rumble, texture-pack mods (Mods tab), F1 debug menu.\nSettings, controller profiles, saves and mods: %LocalAppData%\\WaveRace64Recomp. Portable mode: portable.txt next to the exe.\nNo network use. AI-written (Claude Code) port; builds are uploaded by hand.\nAlternative not in the catalog: RaceWave46 (domazinus/racewave46), more graphics and two-player options but a single-commit code drop with no updates since 2026-09-20.\nAudited 2026-11-27: low-medium. docs/audits/group-31.md."
+    },
+    {
+      "slug": "birdman64",
+      "title": "Pilotwings 64 (Birdman64)",
+      "console": "N64",
+      "artName": "Pilotwings 64",
+      "exePath": "Birdman64.exe",
+      "args": [],
+      "repo": "noahvl/birdman64",
+      "asset": "^Birdman64-windows-x64\\.zip$",
+      "preserve": [
+        "portable.txt",
+        "pw64.eep",
+        "pw64.toml",
+        "cache"
+      ],
+      "afterUpdate": "The first start after an update rebuilds the game once (about a minute).",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "%AppData%\\Birdman64\\pw64.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pilotwings 64 (USA)",
+          "sha1": [
+            "ec771aedf54ee1b214c25404fb4ec51cfd43191a"
+          ],
+          "ids": [
+            "NPWE"
+          ],
+          "names": [
+            "pilotwings 64",
+            "pilotwings"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "%AppData%\\Birdman64",
+      "logsDir": "%AppData%\\Birdman64",
+      "notes": "ROM: Pilotwings 64 (USA) N64, .z64 (SHA1 ec771aed...); .n64/.v64 also work. Other regions don't. Passed on the command line and remembered.\nFirst start: needs internet once. It downloads the open-source Pilotwings 64 decompilation (about 1 MB, pinned commit, every file hash-checked) and builds the game on your PC with the bundled compiler in toolchain\\ (keep that folder). Takes about a minute; after that it runs offline. Windows SmartScreen may warn (unsigned exe).\nSettings: F10 or Esc in game (saved to pw64.toml). Save pw64.eep is a raw 4K EEPROM, so emulator .eep saves work. Saves, settings, crash.log: %AppData%\\Birdman64; build cache %LocalAppData%\\Birdman64\\cache. portable.txt next to the exe keeps everything in the game folder.\nFeatures: 2-player split screen, widescreen up to 21:9, high refresh rate, MSAA, texture packs. Native Rust port, not N64Recomp; built by AI coding agents under the author's direction, CI-built releases with provenance attestation.\nAlternative not in the catalog: Pilotwings 64: Recompiled (danielgomesvieira2000/pilotwings-64-recomp), an N64Recomp port with no updates since 2026-09-17.\nAudited 2026-11-27: low. docs/audits/group-31.md."
     }
   ]
 }
