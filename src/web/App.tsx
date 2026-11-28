@@ -40,6 +40,8 @@ function rememberVariant(main: string, slug: string) {
     // (private window, storage blocked: the tile just opens the main entry)
   }
 }
+// With no saved pick, a tile opens the port you installed (when the recommended one isn't installed), so a game you
+// installed never hides behind another port's name.
 function chosenVariant(g: GameView): string {
   if (!g.variants) return g.game.slug;
   try {
@@ -48,6 +50,7 @@ function chosenVariant(g: GameView): string {
   } catch {
     // (see rememberVariant)
   }
+  if (!g.variants[0]?.installed) return g.variants.find((v) => v.installed)?.slug ?? g.game.slug;
   return g.game.slug;
 }
 
@@ -104,7 +107,7 @@ export function App() {
   }, [sort]);
   // The selected game per page (its main entry; a variant pick is remembered separately).
   const [selected, setSelected] = useState<Partial<Record<Section, string>>>({});
-  const [, setVariantTick] = useState(0);
+  const [variantTick, setVariantTick] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [dragging, setDragging] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -258,7 +261,10 @@ export function App() {
     viewChecked.current = true;
     if (!hasSavedView() && !lib.games.some((g) => g.installed || g.favorite)) setViewState('all');
   }, [lib]);
-  const consoles = useMemo(() => ['All', ...[...new Set(inViewOnPage.map((g) => g.game.console))].sort()], [inViewOnPage]);
+  const consoles = useMemo(
+    () => ['All', ...[...new Set(inViewOnPage.flatMap((g) => [g.game.console, ...(g.variants ?? []).map((v) => lib?.games.find((x) => x.game.slug === v.slug)?.game.console ?? g.game.console)]))].sort()],
+    [inViewOnPage, lib],
+  );
   // A console filter from another view that has no games in this one falls back to all consoles.
   useEffect(() => {
     if (!consoles.includes(filter)) setFilter('All');
@@ -365,15 +371,21 @@ export function App() {
 
   // The list: filtered by console and search, grouped by console (emulators first on Emulation), each group sorted
   // by last played or by title. Groups with more games come first.
+  // A tile shows the port it opens (its "face"): your pick, else the one you installed, else the recommended one.
+  const face = useCallback((g: GameView) => (g.variants && lib?.games.find((x) => x.game.slug === chosenVariant(g))) || g,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lib, variantTick]);
   const q = query.trim().toLowerCase();
-  const shown = inViewOnPage.filter(
-    (g) => (filter === 'All' || g.game.console === filter) && (!q || `${g.game.title} ${g.game.console} ${g.game.repo ?? ''}`.toLowerCase().includes(q)),
-  );
-  const order = sort === 'recent' ? byRecent : (a: GameView, b: GameView) => a.game.title.localeCompare(b.game.title);
+  const shown = inViewOnPage.filter((g) => {
+    const f = face(g);
+    return (filter === 'All' || f.game.console === filter) && (!q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`.toLowerCase().includes(q));
+  });
+  const order = sort === 'recent' ? byRecent : (a: GameView, b: GameView) => face(a).game.title.localeCompare(face(b).game.title);
   const groups = useMemo(() => {
     const by = new Map<string, GameView[]>();
     for (const g of shown) {
-      const key = g.game.kind === 'emulator' ? 'Emulators' : g.game.console;
+      const f = face(g);
+      const key = f.game.kind === 'emulator' ? 'Emulators' : f.game.console;
       by.set(key, [...(by.get(key) ?? []), g]);
     }
     return [...by.entries()]
@@ -541,6 +553,7 @@ export function App() {
           <GameList
             games={inViewOnPage}
             groups={groups}
+            face={face}
             selected={mainSlug}
             updates={updates}
             now={now}

@@ -9,6 +9,8 @@ interface Props {
   games: GameView[];
   /** Console groups in display order (already filtered). */
   groups: { title: string; games: GameView[] }[];
+  /** The port a tile shows and opens (games with several ports); the tile itself stays the main entry. */
+  face?: (v: GameView) => GameView;
   selected?: string;
   updates: Record<string, UpdateStatus>;
   now: number;
@@ -109,14 +111,15 @@ export function GameList(p: Props) {
               <span className="muted">{g.games.length}</span>
             </h2>
             {g.games.map((v) => {
-              const s = status(v, p.updates[v.game.slug], p.now);
+              const f = p.face?.(v) ?? v;
+              const s = status(f, p.updates[f.game.slug], p.now);
               const sel = v.game.slug === p.selected;
               return (
                 <button
                   key={v.game.slug}
                   className={`game-row${sel ? ' selected' : ''}${s.dot === 'missing' ? ' dim' : ''}`}
                   aria-current={sel ? 'true' : undefined}
-                  style={{ '--hue': consoleHue(v.game.console) } as React.CSSProperties}
+                  style={{ '--hue': consoleHue(f.game.console) } as React.CSSProperties}
                   // Keyboard / D-pad focus selects as you move; a mouse press decides on click instead, so the focus
                   // that comes with it doesn't count as "already selected" and jump into the game page.
                   onPointerDown={() => (pointer.current = { slug: v.game.slug, wasSelected: sel })}
@@ -128,9 +131,9 @@ export function GameList(p: Props) {
                     else p.onSelect(v.game.slug);
                   }}
                 >
-                  <span className="game-thumb">{v.hasCover ? <img src={artUrl(v, 'cover')} alt="" loading="lazy" /> : <span>{monogram(v.game.title)}</span>}</span>
+                  <span className="game-thumb">{f.hasCover ? <img src={artUrl(f, 'cover')} alt="" loading="lazy" /> : <span>{monogram(f.game.title)}</span>}</span>
                   <span className="game-row-text">
-                    <span className="game-row-title">{v.game.title}</span>
+                    <span className="game-row-title">{f.game.title}</span>
                     <span className="game-row-sub">
                       <span className={`sdot sdot-${s.dot}`} aria-hidden />
                       {s.text}
