@@ -20,6 +20,28 @@ export interface PlayStats {
   sessions: number;
 }
 
+/** One port of a game that has several (`alternativeTo`), as its page compares them. */
+export interface Variant {
+  slug: string;
+  /** The port's name, from "Game (Port)" */
+  label: string;
+  /** The catalog's one-line comparison (`pitch`) */
+  pitch?: string;
+  /** The main entry: the catalog's pick when you don't know which to choose */
+  recommended: boolean;
+  installed: boolean;
+  /** GitHub "owner/name", when the port lives there (stars and releases come from it) */
+  repo?: string;
+}
+
+/** Live numbers for one port (GET /api/games/:slug/variants), cached for hours so they cost almost no requests. */
+export interface VariantStats {
+  slug: string;
+  stars?: number;
+  /** Newest release the launcher would install */
+  release?: { tag: string; date: string; prerelease: boolean };
+}
+
 export interface GameView {
   game: Game;
   paths: {
@@ -39,7 +61,7 @@ export interface GameView {
   /** repo + asset are set, so the sync can install and update it */
   canSync: boolean;
   /** Every port of this game, the main entry first, when there is more than one (`alternativeTo`). */
-  variants?: { slug: string; label: string }[];
+  variants?: Variant[];
   /** Slug of the main entry when this is an alternative port: it has no tile of its own. */
   variantOf?: string;
   /** Title of the game whose install this one shares (it installs and updates through that tile). */

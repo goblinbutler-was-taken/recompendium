@@ -7,6 +7,7 @@ import type {
   ConfigResponse,
   DiskInfo,
   GameView,
+  VariantStats,
   GitHubStatus,
   LibraryResponse,
   PathStatus,
@@ -239,14 +240,30 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return 'recomps';
   }
 
-  /** The ports of one game (`alternativeTo`): the main entry first, labelled by the port's name from "Game (Port)". */
-  function variantsOf(lib: Library, game: Game): Pick<GameView, 'variants' | 'variantOf'> {
+  /** The ports of one game (`alternativeTo`), the main entry first. */
+  function portsOf(lib: Library, game: Game): { main: Game; all: Game[] } | undefined {
     const main = lib.games.find((g) => g.slug === (game.alternativeTo ?? game.slug) && !g.alternativeTo);
-    if (!main) return {};
+    if (!main) return undefined;
     const all = [main, ...lib.games.filter((g) => g.alternativeTo === main.slug)];
-    if (all.length < 2) return {};
+    return all.length < 2 ? undefined : { main, all };
+  }
+
+  /** The ports of one game, labelled by the port's name from "Game (Port)", for its page to compare. */
+  async function variantsOf(lib: Library, game: Game): Promise<Pick<GameView, 'variants' | 'variantOf'>> {
+    const ports = portsOf(lib, game);
+    if (!ports) return {};
     const label = (g: Game) => /\(([^()]+)\)\s*$/.exec(g.title)?.[1] ?? g.title;
-    return { variants: all.map((g) => ({ slug: g.slug, label: label(g) })), variantOf: game.slug === main.slug ? undefined : main.slug };
+    const variants = await Promise.all(
+      ports.all.map(async (g) => ({
+        slug: g.slug,
+        label: label(g),
+        pitch: g.pitch,
+        recommended: g.slug === ports.main.slug,
+        installed: await isInstalled(lib, g).catch(() => false),
+        repo: g.repo && !g.source ? g.repo : undefined,
+      })),
+    );
+    return { variants, variantOf: game.slug === ports.main.slug ? undefined : ports.main.slug };
   }
 
   async function findGame(slug: string) {
@@ -312,7 +329,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       ...(await artInfo(game, r.cover?.path)),
       canSync: !!(game.repo && game.asset),
       sharedWith: game.sharesInstall && lib.games.find((g) => g.slug === game.sharesInstall)?.title,
-      ...variantsOf(lib, game),
+      ...(await variantsOf(lib, game)),
       roms: romStatus,
       needsSetup,
       needsBuild,
@@ -516,6 +533,28 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const { game } = await findGame(req.params.slug);
     await state.setFavorite(game.slug, favorite);
     return { ok: true, favorite };
+  });
+
+  // Stars and the newest release of each port of a game, for its page's comparison. Cached (6 h), and skipped when
+  // the request budget runs low, so a field can come back empty.
+  app.get<{ Params: { slug: string } }>('/api/games/:slug/variants', async (req): Promise<VariantStats[]> => {
+    const { lib, game } = await findGame(req.params.slug);
+    const ports = portsOf(lib, game);
+    if (!ports) return [];
+    return Promise.all(
+      ports.all.map(async (g): Promise<VariantStats> => {
+        if (!g.repo || !g.asset) return { slug: g.slug };
+        const [stats, rel] = await Promise.all([
+          g.source ? undefined : gh.repoStats(g.repo),
+          gh.latestRelease(g.repo, false, releaseQuery(g)).catch(() => gh.peek(g.repo!, releaseQuery(g))),
+        ]);
+        return {
+          slug: g.slug,
+          stars: stats?.stars,
+          release: rel ? { tag: rel.tag, date: rel.publishedAt, prerelease: rel.prerelease } : undefined,
+        };
+      }),
+    );
   });
 
   app.post<{ Params: { slug: string } }>('/api/games/:slug/kill', async (req) => {

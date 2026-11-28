@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { GameView, UpdateStatus } from '../shared/api';
+import type { GameView, UpdateStatus, Variant, VariantStats } from '../shared/api';
 import { api } from './api';
 import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration } from './ui';
 
@@ -42,6 +42,65 @@ function romDetail(r: GameView['roms'][number]): string {
 function splitTitle(title: string): { name: string; port?: string } {
   const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(title);
   return m ? { name: m[1]!, port: m[2] } : { name: title };
+}
+
+const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
+
+/**
+ * A game with several ports: one card each, to switch between them and see at a glance which is which (the catalog's
+ * pick, its one-line pitch, GitHub stars, how fresh the newest release is, and whether it's installed).
+ */
+function Versions({ variants, selected, disabled, onSwitch }: { variants: Variant[]; selected: string; disabled: boolean; onSwitch: (slug: string) => void }) {
+  const main = variants[0]!.slug;
+  const [stats, setStats] = useState<Record<string, VariantStats>>({});
+  useEffect(() => {
+    let live = true;
+    api.variantStats(main).then(
+      (list) => live && setStats(Object.fromEntries(list.map((s) => [s.slug, s]))),
+      () => undefined, // (offline or rate-limited: the cards just leave the numbers out)
+    );
+    return () => {
+      live = false;
+    };
+  }, [main]);
+  const starsMax = Math.max(0, ...Object.values(stats).map((s) => s.stars ?? 0));
+  return (
+    <section className="versions" aria-label="Versions of this game">
+      <div className="versions-head">
+        <h3>Versions</h3>
+        <span className="muted small">{variants.length} ports of this game. The recommended one is the catalog's pick.</span>
+      </div>
+      <div className="versions-grid">
+        {variants.map((v) => {
+          const s = stats[v.slug];
+          const on = v.slug === selected;
+          return (
+            <button key={v.slug} className={`version${on ? ' selected' : ''}`} aria-pressed={on} disabled={disabled && !on} onClick={() => !on && onSwitch(v.slug)}>
+              <span className="version-top">
+                <span className="version-name">{v.label}</span>
+                {v.recommended && <span className="version-badge">Recommended</span>}
+                {v.installed && <span className="version-installed">Installed</span>}
+              </span>
+              {v.pitch && <span className="version-pitch">{v.pitch}</span>}
+              <span className="version-facts">
+                {s?.stars !== undefined && (
+                  <span title="GitHub stars" className={s.stars === starsMax && starsMax > 0 ? 'most' : undefined}>
+                    ★ {compact(s.stars)}
+                  </span>
+                )}
+                {s?.release && (
+                  <span title={`Newest release: ${s.release.tag}`}>
+                    {s.release.prerelease ? 'Preview' : 'Release'} {formatAgo(s.release.date).replace(/^Played /, '')}
+                  </span>
+                )}
+                {v.repo && <span className="muted">{v.repo}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 /** The selected game's page, shown beside the library list. */
@@ -157,22 +216,7 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
         </div>
       </header>
       <div className="detail gd-body">
-        {view.variants && (
-          <nav className="variants" aria-label="Version of this game">
-            <span className="muted small">Version</span>
-            {view.variants.map((v) => (
-              <button
-                key={v.slug}
-                className={`chip${v.slug === game.slug ? ' selected' : ''}`}
-                aria-pressed={v.slug === game.slug}
-                disabled={!!running}
-                onClick={() => v.slug !== game.slug && onSwitch(v.slug)}
-              >
-                {v.label}
-              </button>
-            ))}
-          </nav>
-        )}
+        {view.variants && <Versions variants={view.variants} selected={game.slug} disabled={!!running} onSwitch={onSwitch} />}
         {view.problems.length > 0 && (
           <ul className="problems">
             {view.problems.map((p) => (

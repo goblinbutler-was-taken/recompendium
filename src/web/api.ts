@@ -8,6 +8,7 @@ import type {
   RunningInfo,
   SyncStatus,
   UpdateStatus,
+  VariantStats,
   VerifyResult,
   WizardSuggestion,
 } from '../shared/api';
@@ -50,6 +51,7 @@ export const api = {
   openRoms: () => call<{ ok: true; path: string }>('POST', '/api/open-roms'),
   favorite: (slug: string, favorite: boolean) => call<{ ok: true; favorite: boolean }>('POST', `/api/games/${enc(slug)}/favorite`, { favorite }),
   kill: (slug: string) => call<{ ok: true }>('POST', `/api/games/${enc(slug)}/kill`),
+  variantStats: (slug: string) => call<VariantStats[]>('GET', `/api/games/${enc(slug)}/variants`),
   open: (slug: string, kind: 'saves' | 'mods' | 'logs' | 'game' | 'exe') =>
     call<{ ok: true; path: string }>('POST', `/api/games/${enc(slug)}/open`, { kind }),
   config: (slug: string, i: number) => call<ConfigResponse>('GET', `/api/games/${enc(slug)}/configs/${i}`),

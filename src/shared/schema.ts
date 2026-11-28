@@ -121,6 +121,11 @@ export const CatalogGame = z.strictObject({
    * shows one tile, and its page switches between the versions.
    */
   alternativeTo: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[a-z0-9][a-z0-9-]*$/).optional()),
+  /**
+   * One line on what sets this port apart from the game's other ports, shown where its versions are compared
+   * ("Stable, mods; DS version with the extra dungeons"). The main entry is the recommended one.
+   */
+  pitch: z.string().max(160).optional(),
   /** false: install and update it, but never copy its builds to an archive repo (e.g. builds that bundle game code). */
   archive: z.boolean().default(true),
   /** File (game-relative) to fingerprint instead of exePath, for games that modify their own exe (Skate 3 patches its icon). */

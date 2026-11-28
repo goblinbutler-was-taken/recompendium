@@ -9,6 +9,8 @@ const ERROR_TTL_MS = 30 * 60 * 1000;
 interface CacheEntry {
   fetchedAt: number;
   release?: ReleaseInfo;
+  /** Repo facts for comparing a game's ports (`repoStats`) */
+  repoInfo?: { stars: number };
   error?: string;
 }
 
@@ -125,7 +127,6 @@ export class GitHubBudget {
 
 export class GitHubClient {
   private cache: Record<string, CacheEntry> = {};
-  private loaded = false;
 
   constructor(
     private readonly cacheFile: string,
@@ -149,14 +150,18 @@ export class GitHubClient {
     return h;
   }
 
-  private async loadCache(): Promise<void> {
-    if (this.loaded) return;
-    this.loaded = true;
-    try {
-      this.cache = JSON.parse(await fs.readFile(this.cacheFile, 'utf8')) as Record<string, CacheEntry>;
-    } catch {
-      this.cache = {};
-    }
+  // One read, shared: lookups that start together all wait for it, so none of them writes an entry into a cache that
+  // the read then replaces.
+  private loading?: Promise<void>;
+  private loadCache(): Promise<void> {
+    this.loading ??= (async () => {
+      try {
+        this.cache = { ...(JSON.parse(await fs.readFile(this.cacheFile, 'utf8')) as Record<string, CacheEntry>), ...this.cache };
+      } catch {
+        // no cache yet (or unreadable): start empty
+      }
+    })();
+    return this.loading;
   }
 
   private async saveCache(): Promise<void> {
@@ -198,6 +203,34 @@ export class GitHubClient {
         await this.saveCache();
       }
       throw e;
+    }
+  }
+
+  /**
+   * A repo's star count, cached like releases (6 h; a failure for an hour). Only for showing a game's ports side by
+   * side, so it never spends the last of the request budget and quietly gives up instead of throwing.
+   */
+  async repoStats(repo: string): Promise<{ stars: number } | undefined> {
+    await this.loadCache();
+    const key = `${repo.toLowerCase()}#repo`;
+    const hit = this.cache[key];
+    const age = hit ? this.now() - hit.fetchedAt : Infinity;
+    if (hit?.repoInfo && age < CACHE_TTL_MS) return hit.repoInfo;
+    if (hit?.error && age < ERROR_TTL_MS) return hit.repoInfo;
+    if (this.budget.low(20)) return hit?.repoInfo;
+    try {
+      const { status, body } = await this.getJson(`https://api.github.com/repos/${repo}`);
+      if (status !== 200) throw new Error(`GitHub answered ${status} for ${repo}`);
+      const repoInfo = { stars: (body as GhRepo).stargazers_count };
+      this.cache[key] = { fetchedAt: this.now(), repoInfo };
+      await this.saveCache();
+      return repoInfo;
+    } catch (e) {
+      if (!(e instanceof RateLimitError)) {
+        this.cache[key] = { fetchedAt: this.now(), repoInfo: hit?.repoInfo, error: (e as Error).message };
+        await this.saveCache();
+      }
+      return hit?.repoInfo;
     }
   }
 

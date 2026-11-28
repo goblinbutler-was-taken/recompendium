@@ -1,4 +1,4 @@
-import fs from 'node:fs/promises';
+﻿import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -47,11 +47,11 @@ describe('API', () => {
 
   it('groups the ports of one game: the main entry lists them, the alternative points back at it', async () => {
     const g = (slug: string, title: string, alternativeTo?: string) => ({ slug, title, console: 'Switch 2', exePath: 'a.exe', alternativeTo });
-    const { app } = await setup({ games: [g('oot', 'Ocarina of Time (Hookshot)'), g('navi', 'Ocarina of Time (NX2navi)', 'oot'), g('solo', 'Solo')] });
+    const { app } = await setup({ games: [{ ...g('oot', 'Ocarina of Time (Hookshot)'), pitch: 'The supported one.' }, g('navi', 'Ocarina of Time (NX2navi)', 'oot'), g('solo', 'Solo')] });
     const body = (await app.inject({ url: '/api/library', headers: host })).json();
     const variants = [
-      { slug: 'oot', label: 'Hookshot' },
-      { slug: 'navi', label: 'NX2navi' },
+      { slug: 'oot', label: 'Hookshot', pitch: 'The supported one.', recommended: true, installed: false },
+      { slug: 'navi', label: 'NX2navi', recommended: false, installed: false },
     ];
     expect(body.games[0].variants).toEqual(variants);
     expect(body.games[0].variantOf).toBeUndefined();
@@ -138,6 +138,31 @@ describe('API', () => {
     expect(list.map((u) => [u.slug, u.state])).toEqual([['a', 'not-installed'], ['b', 'unknown-installed']]);
     expect(calls).toEqual(['https://api.github.com/repos/o/b/releases/latest']);
   });
+
+  it("compares a game's ports: stars and newest release per port, cached", async () => {
+    const calls: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      calls.push(url);
+      if (url.endsWith('/releases/latest')) {
+        return Response.json({ tag_name: url.includes('o/a') ? 'v1' : 'v2', name: '', html_url: '', published_at: '2026-10-01T00:00:00Z', prerelease: false, assets: [] });
+      }
+      return Response.json({ full_name: url.split('/repos/')[1], description: '', stargazers_count: url.includes('o/a') ? 12 : 340 });
+    }) as typeof fetch;
+    const { app } = await setup(
+      { games: [game('a', { title: 'X (A)', repo: 'o/a', asset: 'zip' }), game('b', { title: 'X (B)', repo: 'o/b', asset: 'zip', alternativeTo: 'a' }), game('c')] },
+      { fetchImpl },
+    );
+    const get = async (slug: string) => (await app.inject({ url: `/api/games/${slug}/variants`, headers: host })).json();
+    const want = [
+      { slug: 'a', stars: 12, release: { tag: 'v1', date: '2026-10-01T00:00:00Z', prerelease: false } },
+      { slug: 'b', stars: 340, release: { tag: 'v2', date: '2026-10-01T00:00:00Z', prerelease: false } },
+    ];
+    expect(await get('b')).toEqual(want);
+    const n = calls.length;
+    expect(await get('a')).toEqual(want);
+    expect(calls.slice(n)).toEqual([]); // served from the cache
+    expect(await get('c')).toEqual([]);
+  });
 });
 
 describe('first run and settings', () => {
@@ -162,7 +187,7 @@ describe('first run and settings', () => {
     expect(after).toMatchObject({ needsSetup: false, root: chosen });
   });
 
-  it('refuses relative folders and keeps settings it wasn’t given', async () => {
+  it('refuses relative folders and keeps settings it wasnâ€™t given', async () => {
     const { app, dataDir, gamesDir } = await setup({ games: [] }, { settings: { romDirs: ['D:\\ROMs'] } });
     expect((await app.inject({ method: 'PUT', url: '/api/settings', headers: write, payload: { gamesDir: 'games' } })).statusCode).toBe(400);
     expect((await app.inject({ method: 'PUT', url: '/api/settings', headers: write, payload: { romDirs: ['roms'] } })).statusCode).toBe(400);
