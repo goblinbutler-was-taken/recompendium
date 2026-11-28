@@ -12473,6 +12473,155 @@
       "modsDir": "",
       "logsDir": "",
       "notes": "ROM: Lufia II - Rise of the Sinistrals (USA) SNES, headerless, 2,621,440 bytes, SHA-1 A89931C1... (other regions are not supported). The launcher copies it beside the exe as lufia2.sfc (header stripped). On first start pick that file once in the game's own launcher; it is remembered in rom.cfg. A ROM on the command line would skip that launcher.\nBuilt on mstan's snesrecomp; playable start to finish per the author, with fixes for several original bugs (spell price, Ancient Cave dragon eggs and stairs, 99-hour clock and more). Renderers: SDL, SDL software, OpenGL 3.3 (GLSL presets) and Vulkan; widescreen on most maps (battles stay 4:3), rewind, optional MSU-1 pack. Battery save in saves\\save.srm; settings in config.ini, platform.ini, keybinds.ini.\nNetwork: none found; no update check or telemetry. Only prerelease builds exist (v0.9.2, 2026-09-17); development continues on the default branch.\nReleases are built by GitHub Actions (with the ROM from the author's private repo), so the exe contains recompiled game code and is not archived. Unsigned. PolyForm Noncommercial licence. Audited 2026-11-27: low. docs/audits/group-33.md."
+    },
+    {
+      "slug": "weltall",
+      "title": "Xenogears (Weltall)",
+      "console": "PS1",
+      "artName": "Xenogears",
+      "exePath": "Weltall.exe",
+      "repo": "Roman215/Weltall",
+      "asset": "^Weltall-[\\d.]+-Windows\\.zip$",
+      "preserve": [
+        "Games",
+        "Mods",
+        "Assets",
+        "Portable"
+      ],
+      "roms": [
+        {
+          "label": "Xenogears (USA) Disc 1 (SLUS-00664)",
+          "ids": [
+            "SLUS-00664"
+          ],
+          "names": [
+            "xenogears disc 1"
+          ],
+          "ext": [
+            "bin",
+            "chd",
+            "img",
+            "iso"
+          ],
+          "provide": {
+            "copyTo": "Games\\Xenogears (USA) (Disc 1).bin"
+          }
+        },
+        {
+          "label": "Xenogears (USA) Disc 2 (SLUS-00669)",
+          "ids": [
+            "SLUS-00669"
+          ],
+          "names": [
+            "xenogears disc 2"
+          ],
+          "ext": [
+            "bin",
+            "chd",
+            "img",
+            "iso"
+          ],
+          "provide": {
+            "copyTo": "Games\\Xenogears (USA) (Disc 2).bin"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\Weltall",
+      "modsDir": "Mods",
+      "logsDir": "%LocalAppData%\\Weltall\\Saved",
+      "pitch": "A full Unreal Engine 5 rebuild that reads your discs: widescreen, free camera, fast battles, New Game+, mods. Both discs play start to finish.",
+      "notes": "DISCS: Xenogears (USA) PS1, both discs, SLUS-00664 (Disc 1) and SLUS-00669 (Disc 2); an English undub (Japanese voices) also works, Japanese retail discs do not. Raw images: .bin/.cue, raw .img or .chd made from them keep the movie audio; 2048-byte .iso images play with silent movies; convert PBP/ECM first. Weltall scans its Games folder (subfolders too) and recognises each disc by its contents, so file names do not matter; the launcher copies the discs into Games\\\\. You can start with Disc 1 only and add Disc 2 when asked. Fan translations patched onto the USA discs (Spanish, French 1.1, Italian 1.2.1) also play.\nNot an emulator and not a recompilation: a reimplementation of the game in C++ on Unreal Engine 5 that reads everything (maps, models, art, music, text, movies) from your discs at run time. Widescreen to 32:9, high frame rates, free camera, per-pixel depth sorting, 2x/4x battle speed, instant text, balance options, New Game+, save states (F5/F9), memory-card and emulator save import, original-bug fixes, texture packs (incl. Beetle PSX HW packs), parts of Perfect Works from your own copy, and Disc 2 expansions as mods. Needs Windows 10/11 x64 with a DirectX 12 card. Options in-game.\nSaves and settings: %LocalAppData%\\\\Weltall (a Portable folder beside Games moves them beside the exe). Crash dumps: %LocalAppData%\\\\Weltall\\\\Saved\\\\Crashes. Mods in Mods\\\\, replacement assets in Assets\\\\.\nNetwork: none found. The packaged build has no Unreal CrashReportClient (crashes are only written to disk), the project turns off all engine plugins by default (no analytics or online subsystems), and the source and the exe have no update check or GitHub URL; the engine's HTTP library is linked but nothing in the game calls it.\nAudited 2026-11-27: low-medium. Releases are uploaded by hand by the author (no CI; Scripts/release.py packages them from his own UE 5.8 machine), so the binary cannot be tied to the source. The Windows zip (89 MB) holds the bootstrap Weltall.exe, the shipping exe, engine DLLs and a 38 MB pak of engine content and shaders; the cooked manifest has no game assets, only the author's text story additions. Exe unsigned, Defender clean. MIT, 225 stars, a 12-year-old account, 15 squashed commits since October 2026, about 1,300 lines of unit and oracle tests. Not low: hand-built unsigned release. docs/audits/group-34.md."
+    },
+    {
+      "slug": "ssx",
+      "title": "SSX (Project Avalanche)",
+      "console": "X360",
+      "artName": "SSX",
+      "exePath": "Project Avalanche.exe",
+      "args": [],
+      "env": {
+        "SSX_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "MnkyArts/ProjectAvalanche",
+      "asset": "^ProjectAvalanche-windows-x64\\.zip$",
+      "preserve": [],
+      "afterUpdate": "If the launcher says the game data needs it, use Settings, Game Data, Repair game data (it reads your ISO again and writes only what is missing).",
+      "configFiles": [
+        {
+          "label": "Launcher and game settings",
+          "path": "%LocalAppData%\\Project Avalanche\\settings.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "SSX (2012) (Xbox 360 retail disc ISO)",
+          "names": [
+            "ssx"
+          ],
+          "ext": [
+            "iso"
+          ]
+        }
+      ],
+      "savesDir": "%LocalAppData%\\Project Avalanche\\Saves",
+      "modsDir": "",
+      "logsDir": "%LocalAppData%\\Project Avalanche",
+      "notes": "A new Rust (Bevy) reimplementation of SSX (2012), not an emulator or recomp: it contains no EA code and reads the game data from your own disc. Playable start to finish (World Tour, Explore on every track).\nFirst run: in the Project Avalanche launcher click SET UP GAME DATA, select your own SSX (2012) Xbox 360 disc image (.iso, only read) and Extract game data; about 4.7 GB goes to %LocalAppData%\\Project Avalanche\\GameData. Then PLAY SSX (2012). Optional, from your own console: DLC packages, title update 1.02 or 3.02 and the level-15 tuner pack (Settings, Game Data).\nSaves in %LocalAppData%\\Project Avalanche\\Saves\\ssxvprofile; settings.json and game.log in the same folder. Gamepad or keyboard.\nNetwork: the launcher checks GitHub for its own updates and can replace its files; this launcher sets SSX_NO_UPDATE_CHECK=1 to turn that off. Online play uses the project's master server list (also LAN and join by address); HOST runs a local dedicated server that is publicly listed unless you switch that off. Discord Rich Presence through the Discord app (Settings, Discord turns it off). The avalanche:// link handler is opt-in.\nReleases are built by GitHub Actions with SHA-256 digests; unsigned. Written with AI help (declared). MIT licence. Audited 2026-11-27: low. docs/audits/group-34.md."
+    },
+    {
+      "slug": "shantae",
+      "title": "Shantae (Shantae Recompiled)",
+      "console": "GBC",
+      "artName": "Shantae",
+      "exePath": "shantae.exe",
+      "args": [],
+      "repo": "vibecodekun/shantaerecomp",
+      "asset": "^shantae-recomp-[\\d.]+-windows-x64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "shantae.ini",
+        "runtime_prefs.ini",
+        "keybinds.ini",
+        "imgui.ini",
+        "rom.cfg",
+        "shantae.gbc"
+      ],
+      "configFiles": [
+        {
+          "label": "Shantae settings (expanded view, GBA mode, movement options)",
+          "path": "shantae.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Runtime settings (shader preset, latency)",
+          "path": "runtime_prefs.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Controller and keyboard bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Shantae (USA) (GBC)",
+          "names": [
+            "shantae"
+          ],
+          "ext": [
+            "gbc"
+          ],
+          "provide": {
+            "copyTo": "shantae.gbc"
+          }
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "The original Game Boy Color Shantae (2002), not Risky's Revenge. Recompiled with gbrecompiled; boots in GBA mode so the GBA Enhanced extras are on, with the original GBC colors.\nROM: Shantae (USA) GBC, No-Intro dump only: SHA-256 1B92E22D5510C51BAB97D23074E4AAD7464D93EB15F7596EF7DA0A5EFA27A19D, CRC32 E994B59B. The game's launcher starts nothing else (World, Switch and Limited Run releases are not supported). This launcher copies it beside the exe as shantae.gbc; pick that file once in the game's own launcher (remembered in rom.cfg). Optional IPS/BPS translations (French, Italian, Polish, Brazilian Portuguese) and the dance floor fix go on its Mods page.\nExtras: expanded widescreen view, no slowdown, smoother movement, a button for each transformation, a map screen, a day and night clock, rewind and RetroArch shader presets (librashader). Esc or the Guide button opens the in-game menu. Saves (.sav), save states, shantae.ini, runtime_prefs.ini and keybinds.ini are kept next to the exe. Needs Direct3D 11 (ANGLE).\nNetwork: none found; no update check or telemetry (netplay is disabled in this build).\nBuilds are uploaded by hand by a new single-author account and the code is written with Claude; unsigned. The exe contains recompiled game code, so it is not archived. PolyForm Noncommercial licence. Audited 2026-11-27: low-medium. docs/audits/group-34.md."
     }
   ]
 }
