@@ -12622,6 +12622,212 @@
       "modsDir": "",
       "logsDir": "",
       "notes": "The original Game Boy Color Shantae (2002), not Risky's Revenge. Recompiled with gbrecompiled; boots in GBA mode so the GBA Enhanced extras are on, with the original GBC colors.\nROM: Shantae (USA) GBC, No-Intro dump only: SHA-256 1B92E22D5510C51BAB97D23074E4AAD7464D93EB15F7596EF7DA0A5EFA27A19D, CRC32 E994B59B. The game's launcher starts nothing else (World, Switch and Limited Run releases are not supported). This launcher copies it beside the exe as shantae.gbc; pick that file once in the game's own launcher (remembered in rom.cfg). Optional IPS/BPS translations (French, Italian, Polish, Brazilian Portuguese) and the dance floor fix go on its Mods page.\nExtras: expanded widescreen view, no slowdown, smoother movement, a button for each transformation, a map screen, a day and night clock, rewind and RetroArch shader presets (librashader). Esc or the Guide button opens the in-game menu. Saves (.sav), save states, shantae.ini, runtime_prefs.ini and keybinds.ini are kept next to the exe. Needs Direct3D 11 (ANGLE).\nNetwork: none found; no update check or telemetry (netplay is disabled in this build).\nBuilds are uploaded by hand by a new single-author account and the code is written with Claude; unsigned. The exe contains recompiled game code, so it is not archived. PolyForm Noncommercial licence. Audited 2026-11-27: low-medium. docs/audits/group-34.md."
+    },
+    {
+      "slug": "jsrf",
+      "title": "Jet Set Radio Future (JSRF Recomp)",
+      "console": "Xbox",
+      "artName": "Jet Set Radio Future",
+      "exePath": "jsrf\\jsrf_recomp.exe",
+      "args": [],
+      "workingDir": "jsrf",
+      "repo": "Miggas/JSRF-Recomp",
+      "asset": "^jsrf_launcher-windows\\.zip$",
+      "releaseTag": "^launcher-v",
+      "setup": {
+        "exe": "jsrf_launcher.exe",
+        "args": [],
+        "unless": "jsrf\\jsrf_recomp.exe"
+      },
+      "preserve": [
+        "jsrf",
+        "source",
+        "tools",
+        "build",
+        "launcher.ini",
+        "launcher_log.txt"
+      ],
+      "afterUpdate": "This updates only jsrf_launcher.exe, not the game. To get the newest game, start jsrf_launcher.exe in the game folder, then Update, Update and Play, Build (your game files, jsrf.ini and saves are kept).",
+      "configFiles": [
+        {
+          "label": "Game settings (resolution, widescreen, renderer, camera, language)",
+          "path": "jsrf\\jsrf.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Launcher settings (game folder, branch, close on play)",
+          "path": "launcher.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Jet Set Radio Future (Xbox), any retail release, extracted game folder",
+          "names": [
+            "jet set radio future"
+          ],
+          "ext": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "savesDir": "jsrf\\UDATA",
+      "modsDir": "",
+      "logsDir": "jsrf",
+      "pitch": "Every release (US, PAL, JP, Sega GT 2002 combo); played start to finish; Vulkan, mission select, 4 players. Built on your PC (10-20 min).",
+      "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), built on your own PC from your own copy: the download is only the project's launcher, with no game code.\nFirst run: the launcher (jsrf_launcher.exe) opens until the game is built. Copy your game's extracted folder (the one with default.xbe and Media) into the install folder as jsrf, then Play, Build: it downloads Python (python-build-standalone), Zig, CMake, Ninja and capstone (about 400 MB, into tools\\) and the project's source from GitHub, translates your default.xbe and compiles it, 10 to 20 minutes. After that this launcher starts jsrf\\jsrf_recomp.exe directly. The launcher has no .iso support: unpack an image first with the project's xiso tool (README, 'I only have a disc image'). Every retail release works (US, Europe, Japan and the JSRF on the Sega GT 2002 combo discs); US preferred.\nExtras: up to 8x resolution, any widescreen shape, FXAA/SMAA/MSAA, Vulkan or OpenGL, no pop-in, right-stick camera, photo mode, mission select (LB+RB on the title), skip cutscenes (hold START), up to 4 players, saves from a real Xbox or emulators load. Settings in jsrf\\jsrf.ini (or the launcher's Settings tab); saves in jsrf\\UDATA, game settings in jsrf\\TDATA.\nNetwork: only the launcher goes online: on every start it asks the GitHub API for a newer project commit and launcher release (no off switch; it only shows them), and Build/Update download the tools and source over HTTPS with pinned versions but no hash check of their own. The built game makes no connections.\nLauncher releases are built by GitHub Actions; unsigned. Written mostly by Claude (declared; every commit co-authored), played through on Windows and Steam Deck by the author. MIT licence (xemu audio parts LGPL-2.1). Audited 2026-11-28: low-medium. docs/audits/group-35.md."
+    },
+    {
+      "slug": "crash1",
+      "title": "Crash Bandicoot (Recompiled)",
+      "console": "PS1",
+      "artName": "Crash Bandicoot",
+      "pitch": "PS1 Crash 1 statically recompiled to C# on your PC: true 16:9, 60-240 FPS, up to 4K, quick saves, Crash 2-style box counter, cheats, mods.",
+      "exePath": "CrashBandicoot.exe",
+      "args": [],
+      "repo": "Matteo842/CrashBandicoot-Launcher",
+      "asset": "^CrashBandicoot-\\d[\\d.]*-Windows-x64\\.zip$",
+      "preserve": [
+        "settings.json",
+        "save",
+        "mods",
+        "game"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings, key bindings and the last disc",
+          "path": "settings.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Crash Bandicoot (USA) (SCUS-94900), .cue + .bin or .chd",
+          "ids": [
+            "SCUS-94900"
+          ],
+          "names": [
+            "crash bandicoot"
+          ],
+          "ext": [
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "provide": {
+            "args": [
+              "--run",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "mods",
+      "logsDir": "logs",
+      "afterUpdate": "An update rebuilds the game from your disc only when its build pipeline changed (game\\ready-p<N> missing, about a minute); otherwise it starts straight away.",
+      "notes": "Disc: Crash Bandicoot (USA) PS1, SCUS-94900 (boot SCUS_949.00), the single-track MODE2/2352 image as .cue + .bin or a standalone .chd. PAL, Japanese, multi-track and parent-CHD images are refused. The disc must stay where it is: the game streams levels and audio from it on every launch.\nHow it works: the RecompOne static recompiler (BlackLabelHQ, MIT) translates the disc's MIPS code into C# and compiles it in-process with Roslyn into game\\ beside the exe on the first Play; no SDK or compiler download. An HLE PS1 runtime with a modern Vulkan (default) / OpenGL renderer runs it; game logic knowledge comes from wurlyfox's c1 decompilation and ManDude's GOOL dumps. The release zip holds only CrashBandicoot.exe (.NET 10 single-file, self-extracts its bundled libraries to %TEMP%\\.net) and recomplauncher.json: no game code or data.\nNeeds Windows 10/11, the Visual C++ 2015-2022 x64 redistributable, and a Vulkan 1.0 or OpenGL 4.3/3.3 GPU. F5/F8 quick save/load, F6/F7 slot; Dev Menu for level warp (incl. the cut Stormy Ascent), cheats and mods; every extra (widescreen, high FPS, dedither, CRT filter, box counter, gem hints...) is a switch in Settings. Everything stays beside the exe: settings.json, memory cards in save\\, built game in game\\, mods\\ (C# mods run as native code with no sandbox: add only mods you trust), logs\\.\nNetwork: the launcher passes --run with the disc, which goes straight to the game and makes no network call. Only the project's own launcher window (exe started without arguments) runs an obfuscated anti-repackaging check (RecompOne.Runtime\\Host\\Window\\TextShaper.cs, strings XOR-encoded): one GET to api.github.com/repos/Matteo842/CrashBandicoot-Launcher/releases/tags/<version>, comparing the exe's SHA-256 with the hashes listed in that release's notes and showing an 'UNOFFICIAL COPY' warning on a mismatch. No updater, telemetry or downloads; no switch turns the check off. Work in progress: some widescreen levels still show scenery edges.\nCI-built (github-actions), MIT, account from 2018, about 500 commits, heavily AI-assisted ('vibe coder'). v2.8. Audited 2026-11-28: low-medium (obfuscated self-check, AI-written). docs/audits/group-35.md."
+    },
+    {
+      "slug": "yugiohfm",
+      "title": "Yu-Gi-Oh! Forbidden Memories (YFM Re-Decomp)",
+      "console": "PS1",
+      "artName": "Yu-Gi-Oh! Forbidden Memories",
+      "pitch": "Native port built from a byte-matching decompilation: up to 4x resolution, widescreen, 3D monsters, FM Editor mods, the PAL languages.",
+      "exePath": "memories-pc.exe",
+      "args": [],
+      "env": {
+        "MEMORIES_CHECK_FOR_UPDATES": "0"
+      },
+      "repo": "krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled",
+      "asset": "^yfm-redecomp-v\\d[\\d.]*(-[0-9A-Za-z.]+)?-windows\\.zip$",
+      "prerelease": true,
+      "preserve": [
+        "game",
+        "user",
+        "portable.txt"
+      ],
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "%USERPROFILE%\\Documents\\My Games\\YFM Re-Decomp\\settings.txt",
+          "format": "txt"
+        },
+        {
+          "label": "Controls",
+          "path": "%USERPROFILE%\\Documents\\My Games\\YFM Re-Decomp\\controls.txt",
+          "format": "txt"
+        },
+        {
+          "label": "Remembered disc path",
+          "path": "%USERPROFILE%\\Documents\\My Games\\YFM Re-Decomp\\disc-path.txt",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Yu-Gi-Oh! Forbidden Memories (USA) (SLUS-01411), the .bin of a .bin/.cue pair",
+          "ids": [
+            "SLUS-01411"
+          ],
+          "names": [
+            "yu-gi-oh! forbidden memories",
+            "yugioh forbidden memories",
+            "forbidden memories"
+          ],
+          "ext": [
+            "bin"
+          ],
+          "provide": {
+            "env": {
+              "MEMORIES_DISC": "%ROM%"
+            }
+          }
+        }
+      ],
+      "savesDir": "%USERPROFILE%\\Documents\\My Games\\YFM Re-Decomp\\saves",
+      "modsDir": "%USERPROFILE%\\Documents\\My Games\\YFM Re-Decomp\\mods",
+      "logsDir": "%USERPROFILE%\\Documents\\My Games\\YFM Re-Decomp\\reports",
+      "notes": "Disc: Yu-Gi-Oh! Forbidden Memories (USA) PS1, SLUS-01411, a raw MODE2/2352 image: pick the .bin, not the .cue. ISO, CHD and other regions are not supported. The port checks the image by finding SLUS_014.11 on it (no hash check). The launcher passes it in MEMORIES_DISC, which takes priority over the disc remembered in the welcome screen.\nNo BIOS needed. Settings, controls, memory cards (saves\\memcard1.mcd), save states, your own mods and crash reports go to Documents\\My Games\\YFM Re-Decomp, not beside the exe (a portable.txt beside the exe moves them to user\\ there). An emulator memory card (.mcr, .mcd, .srm, ...) copied into saves\\ is imported from LOAD on the title screen. F10 opens the menu bar; F5/F7 save/load a state. Save states can break between builds, so save in game before updating.\nThe optional Forbidden Memories HD pack (redrawn cards and portraits, about 113 MB) is a separate asset of the same release, uploaded by hand; the launcher doesn't install it: extract yfm-redecomp-hd-mod-<version>.zip into the game folder yourself. Code mods (.o) run as part of the game, so install only ones you trust.\nNetwork: one GET of the GitHub release list at start (notify only, never downloads), off here with MEMORIES_CHECK_FOR_UPDATES=0; Help > Check for updates now still works on demand. No telemetry, no netplay; the debug control socket is loopback-only and opt-in (MEMORIES_CONTROL). Release zips are built by GitHub Actions; the exe is unsigned and contains the decompiled game code (and the PAL text in languages\\), so its builds are never copied to an archive repo. Successor of unchiga/yugiohforbiddenmemoriesrecomp (a PSXRecomp static recomp, frozen at v0.6.2); this repo was moved from Unchiga to krystalgamer, so the update check still names Unchiga/..., which GitHub redirects. Work in progress, much of it written with AI (Copilot is the second-largest committer). Audited 2026-11-28: low-medium (prerelease, AI-heavy, unsigned). docs/audits/group-35.md."
+    },
+    {
+      "slug": "jsrf-unleashed",
+      "title": "Jet Set Radio Future (JSRF Unleashed)",
+      "console": "Xbox",
+      "artName": "Jet Set Radio Future",
+      "alternativeTo": "jsrf",
+      "exePath": "JSRF Unleashed.exe",
+      "args": [],
+      "repo": "JuMatt/JetSetRadioFuture-Unleashed",
+      "asset": "^JSRF-Unleashed-windows-x86_64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "portable.txt"
+      ],
+      "roms": [
+        {
+          "label": "Jet Set Radio Future (USA) (Xbox standalone disc image, not the Sega GT 2002 combo disc)",
+          "names": [
+            "jet set radio future"
+          ],
+          "ext": [
+            "iso",
+            "xiso"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\JSRF Unleashed",
+      "modsDir": "",
+      "logsDir": "%LocalAppData%\\JSRF Unleashed",
+      "pitch": "Ready-made build that plays straight from your US .iso, no local build; early, Windows build tested only under Wine; US standalone disc only.",
+      "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), prebuilt: the release contains the game's own code machine-translated to native code (no game data), so it is not archived.\nDump: the standalone USA (NTSC-U) disc only (title ID 5345000A); European, Japanese and the Sega GT 2002 + JSRF combo disc are refused (it checks the image and says what it is). This launcher passes your .iso; the first start asks where to keep settings: answer No (your user profile), so the image is unpacked once (about 3 GB, a minute or two) into %LocalAppData%\\JSRF Unleashed\\<image name> and not into the install folder. Yes makes it portable (portable.txt) and puts everything, saves included, beside the exe.\nSaves: UDATA inside the unpacked game folder; settings, shader cache and last-run.log in %LocalAppData%\\JSRF Unleashed. Saves from an Xbox, xemu or Cxbx-Reloaded need re-signing with the project's tools\\jsrf_save_resign.py. Up to 6x resolution, 16:9 and 21:9, SMAA/MSAA, right-stick camera (F7), map selector (F6), photo mode (hold Back). Needs OpenGL 3.3.\nStatus: playable early; the start of the story is the most tested, later areas little; the Windows build is tested only under Wine. Known issue: an occasional disc error screen during a load.\nNetwork: none found (no update check, telemetry or network code in the exes). Releases are uploaded by hand by a small 2023 account; unsigned. MIT licence (xemu audio parts LGPL-2.1). Audited 2026-11-28: low. docs/audits/group-35.md."
     }
   ]
 }
