@@ -11685,6 +11685,729 @@
       "savesDir": "%AppData%\\Birdman64",
       "logsDir": "%AppData%\\Birdman64",
       "notes": "ROM: Pilotwings 64 (USA) N64, .z64 (SHA1 ec771aed...); .n64/.v64 also work. Other regions don't. Passed on the command line and remembered.\nFirst start: needs internet once. It downloads the open-source Pilotwings 64 decompilation (about 1 MB, pinned commit, every file hash-checked) and builds the game on your PC with the bundled compiler in toolchain\\ (keep that folder). Takes about a minute; after that it runs offline. Windows SmartScreen may warn (unsigned exe).\nSettings: F10 or Esc in game (saved to pw64.toml). Save pw64.eep is a raw 4K EEPROM, so emulator .eep saves work. Saves, settings, crash.log: %AppData%\\Birdman64; build cache %LocalAppData%\\Birdman64\\cache. portable.txt next to the exe keeps everything in the game folder.\nFeatures: 2-player split screen, widescreen up to 21:9, high refresh rate, MSAA, texture packs. Native Rust port, not N64Recomp; built by AI coding agents under the author's direction, CI-built releases with provenance attestation.\nAlternative not in the catalog: Pilotwings 64: Recompiled (danielgomesvieira2000/pilotwings-64-recomp), an N64Recomp port with no updates since 2026-09-17.\nAudited 2026-11-27: low. docs/audits/group-31.md."
+    },
+    {
+      "slug": "firered",
+      "title": "Pokémon FireRed (FireRedLeafGreenRecomp)",
+      "console": "GBA",
+      "artName": "Pokemon - FireRed Version",
+      "exePath": "FireRedRecomp.exe",
+      "args": [],
+      "repo": "mstan/FireRedLeafGreenRecomp",
+      "asset": "^FireRedRecomp-windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "rom.cfg",
+        "bios.cfg",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "mods\\state.toml",
+        "recomp_cache",
+        "firered_usa.sav"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (launcher, display, audio, hotkeys)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Player button bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon FireRed (USA, v1.0)",
+          "sha1": [
+            "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc"
+          ],
+          "ids": [
+            "BPRE"
+          ],
+          "names": [
+            "pokemon firered",
+            "pokemon fire red"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "firered_usa.gba"
+          }
+        },
+        {
+          "label": "GBA BIOS (gba_bios.bin)",
+          "sha1": [
+            "300c20df6731a33952ded8c436f7f186d25d3492"
+          ],
+          "names": [
+            "gba bios"
+          ],
+          "ext": [
+            "bin"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Pokémon FireRed (USA) GBA v1.0 (rev 0), BPRE, SHA-1 41CB23D8...; the game refuses any other dump (not the v1.1 / Rev 1 dump, not a cleaned, trimmed or patched one). Also needs a retail GBA BIOS (gba_bios.bin, SHA-1 300C20DF...), which is recompiled and run too. The launcher copies your ROM into this folder as firered_usa.gba; on first run pick that copy in the game's launcher and the BIOS (both are remembered in rom.cfg and bios.cfg). The game writes the cartridge save beside the ROM it was given, so picking the copy keeps firered_usa.sav in this folder instead of your ROM folder.\nOne repository and one release for FireRed and LeafGreen, with a separate zip and exe per game, so each has its own entry. Untested code paths run through an interpreter the first time, are JIT-compiled and remembered in recomp_cache\\ (GBARECOMP_SELFHEAL_RECOMPILE=0 turns that off). Mods page: Adaptive Overworld (widescreen; off in a fresh extraction, turn it on and choose Fit to screen). Shift+F1-F9 saves a state, F1-F9 loads; states are build-specific. Settings in config.ini and keybinds.ini beside the exe. A local replay recorder for bug reports writes to diagnostics\\ beside the exe (Diagnostics setting; GBARECOMP_DIAGNOSTICS=0 turns it off).\nNetwork: nothing at start (no update check, no telemetry). Two-player Link Cable netplay over LAN or Direct IP; an online lobby (optional Discord sign-in) only on a lobby server you set, since this build names none. A local debug port (127.0.0.1:19852) is for development.\nStatic recompilation (gbarecomp) by the EmeraldRecomp author, made as part of the R.A.I.D. (Retro AI Development) project, i.e. written with AI; hand-built (no CI), PolyForm Noncommercial. Its exe holds the recompiled game code, so it isn't archived. Experimental preview.\nAudited 2026-11-27: low. docs/audits/group-32.md."
+    },
+    {
+      "slug": "leafgreen",
+      "title": "Pokémon LeafGreen (FireRedLeafGreenRecomp)",
+      "console": "GBA",
+      "artName": "Pokemon - LeafGreen Version",
+      "exePath": "LeafGreenRecomp.exe",
+      "args": [],
+      "repo": "mstan/FireRedLeafGreenRecomp",
+      "asset": "^LeafGreenRecomp-windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "rom.cfg",
+        "bios.cfg",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "mods\\state.toml",
+        "recomp_cache",
+        "leafgreen_usa.sav"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (launcher, display, audio, hotkeys)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Player button bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon LeafGreen (USA, v1.0)",
+          "sha1": [
+            "574fa542ffebb14be69902d1d36f1ec0a4afd71e"
+          ],
+          "ids": [
+            "BPGE"
+          ],
+          "names": [
+            "pokemon leafgreen",
+            "pokemon leaf green"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "leafgreen_usa.gba"
+          }
+        },
+        {
+          "label": "GBA BIOS (gba_bios.bin)",
+          "sha1": [
+            "300c20df6731a33952ded8c436f7f186d25d3492"
+          ],
+          "names": [
+            "gba bios"
+          ],
+          "ext": [
+            "bin"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Pokémon LeafGreen (USA) GBA v1.0 (rev 0), BPGE, SHA-1 574FA542...; the game refuses any other dump (not the v1.1 / Rev 1 dump, not a cleaned, trimmed or patched one). Also needs a retail GBA BIOS (gba_bios.bin, SHA-1 300C20DF...), which is recompiled and run too. The launcher copies your ROM into this folder as leafgreen_usa.gba; on first run pick that copy in the game's launcher and the BIOS (both are remembered in rom.cfg and bios.cfg). The game writes the cartridge save beside the ROM it was given, so picking the copy keeps leafgreen_usa.sav in this folder instead of your ROM folder.\nOne repository and one release for FireRed and LeafGreen, with a separate zip and exe per game, so each has its own entry. Untested code paths run through an interpreter the first time, are JIT-compiled and remembered in recomp_cache\\ (GBARECOMP_SELFHEAL_RECOMPILE=0 turns that off). Mods page: Adaptive Overworld (widescreen; off in a fresh extraction, turn it on and choose Fit to screen). Shift+F1-F9 saves a state, F1-F9 loads; states are build-specific. Settings in config.ini and keybinds.ini beside the exe. A local replay recorder for bug reports writes to diagnostics\\ beside the exe (Diagnostics setting; GBARECOMP_DIAGNOSTICS=0 turns it off).\nNetwork: nothing at start (no update check, no telemetry). Two-player Link Cable netplay over LAN or Direct IP; an online lobby (optional Discord sign-in) only on a lobby server you set, since this build names none. A local debug port (127.0.0.1:19862) is for development.\nStatic recompilation (gbarecomp) by the EmeraldRecomp author, made as part of the R.A.I.D. (Retro AI Development) project, i.e. written with AI; hand-built (no CI), PolyForm Noncommercial. Its exe holds the recompiled game code, so it isn't archived. Experimental preview.\nAudited 2026-11-27: low. docs/audits/group-32.md."
+    },
+    {
+      "slug": "ruby",
+      "title": "Pokémon Ruby (RubySapphireRecomp)",
+      "console": "GBA",
+      "artName": "Pokemon - Ruby Version",
+      "exePath": "RubyRecomp.exe",
+      "args": [],
+      "repo": "mstan/RubySapphireRecomp",
+      "asset": "^RubyRecomp-windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "config_ruby.ini",
+        "keybinds_ruby.ini",
+        "rom_ruby.cfg",
+        "bios_ruby.cfg",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "mods\\state.toml",
+        "recomp_cache",
+        "ruby_usa.sav",
+        "ruby_usa.sav.bak"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (launcher, display, audio, hotkeys)",
+          "path": "config_ruby.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Player button bindings",
+          "path": "keybinds_ruby.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon Ruby (USA, Rev 1)",
+          "sha1": [
+            "610b96a9c9a7d03d2bafb655e7560ccff1a6d894"
+          ],
+          "ids": [
+            "AXVE"
+          ],
+          "names": [
+            "pokemon ruby"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "ruby_usa.gba"
+          }
+        },
+        {
+          "label": "GBA BIOS (gba_bios.bin)",
+          "sha1": [
+            "300c20df6731a33952ded8c436f7f186d25d3492"
+          ],
+          "names": [
+            "gba bios"
+          ],
+          "ext": [
+            "bin"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Pokémon Ruby (USA) GBA Rev 1, AXVE, SHA-1 610B96A9...; the game refuses any other dump (the (USA, Europe) Rev 1 dump, v1.1; not v1.0 or Rev 2, not a cleaned, trimmed or patched one). Also needs a retail GBA BIOS (gba_bios.bin, SHA-1 300C20DF...), which is recompiled and run too. The launcher copies your ROM into this folder as ruby_usa.gba; on first run pick that copy in the game's launcher and the BIOS (both are remembered in rom_ruby.cfg and bios_ruby.cfg). The game writes the cartridge save beside the ROM it was given, so picking the copy keeps ruby_usa.sav in this folder instead of your ROM folder. The game's launcher can import a raw 128 KiB cartridge save from elsewhere (for example an emulator .sav); it keeps the previous save as ruby_usa.sav.bak. CaptureDiagnostics.cmd records launcher and controller logs for bug reports.\nOne repository and one release for Ruby and Sapphire, with a separate zip and exe per game, so each has its own entry. Untested code paths run through an interpreter the first time, are JIT-compiled and remembered in recomp_cache\\ (GBARECOMP_SELFHEAL_RECOMPILE=0 turns that off). Mods page: Adaptive Overworld (widescreen, on with Fit to screen for fresh installs), Absolute RTC (off). Shift+F1-F9 saves a state, F1-F9 loads; states are build-specific. Settings in config_ruby.ini and keybinds_ruby.ini beside the exe. A local replay recorder for bug reports writes to diagnostics\\ beside the exe (Diagnostics setting; GBARECOMP_DIAGNOSTICS=0 turns it off).\nNetwork: nothing at start (no update check, no telemetry). Two-player Link Cable netplay over LAN or Direct IP; an online lobby (optional Discord sign-in) only on a lobby server you set, since this build names none. A local debug port (127.0.0.1:19872) is for development.\nStatic recompilation (gbarecomp) by the EmeraldRecomp author, made as part of the R.A.I.D. (Retro AI Development) project, i.e. written with AI; hand-built (no CI), PolyForm Noncommercial. Its exe holds the recompiled game code, so it isn't archived. Experimental preview.\nAudited 2026-11-27: low. docs/audits/group-32.md."
+    },
+    {
+      "slug": "sapphire",
+      "title": "Pokémon Sapphire (RubySapphireRecomp)",
+      "console": "GBA",
+      "artName": "Pokemon - Sapphire Version",
+      "exePath": "SapphireRecomp.exe",
+      "args": [],
+      "repo": "mstan/RubySapphireRecomp",
+      "asset": "^SapphireRecomp-windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "config_sapphire.ini",
+        "keybinds_sapphire.ini",
+        "rom_sapphire.cfg",
+        "bios_sapphire.cfg",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "mods\\state.toml",
+        "recomp_cache",
+        "sapphire_usa.sav",
+        "sapphire_usa.sav.bak"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (launcher, display, audio, hotkeys)",
+          "path": "config_sapphire.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Player button bindings",
+          "path": "keybinds_sapphire.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon Sapphire (USA, Rev 1)",
+          "sha1": [
+            "4722efb8cd45772ca32555b98fd3b9719f8e60a9"
+          ],
+          "ids": [
+            "AXPE"
+          ],
+          "names": [
+            "pokemon sapphire"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "sapphire_usa.gba"
+          }
+        },
+        {
+          "label": "GBA BIOS (gba_bios.bin)",
+          "sha1": [
+            "300c20df6731a33952ded8c436f7f186d25d3492"
+          ],
+          "names": [
+            "gba bios"
+          ],
+          "ext": [
+            "bin"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Pokémon Sapphire (USA) GBA Rev 1, AXPE, SHA-1 4722EFB8...; the game refuses any other dump (the (USA, Europe) Rev 1 dump, v1.1; not v1.0 or Rev 2, not a cleaned, trimmed or patched one). Also needs a retail GBA BIOS (gba_bios.bin, SHA-1 300C20DF...), which is recompiled and run too. The launcher copies your ROM into this folder as sapphire_usa.gba; on first run pick that copy in the game's launcher and the BIOS (both are remembered in rom_sapphire.cfg and bios_sapphire.cfg). The game writes the cartridge save beside the ROM it was given, so picking the copy keeps sapphire_usa.sav in this folder instead of your ROM folder. The game's launcher can import a raw 128 KiB cartridge save from elsewhere (for example an emulator .sav); it keeps the previous save as sapphire_usa.sav.bak. CaptureDiagnostics.cmd records launcher and controller logs for bug reports.\nOne repository and one release for Ruby and Sapphire, with a separate zip and exe per game, so each has its own entry. Untested code paths run through an interpreter the first time, are JIT-compiled and remembered in recomp_cache\\ (GBARECOMP_SELFHEAL_RECOMPILE=0 turns that off). Mods page: Adaptive Overworld (widescreen, on with Fit to screen for fresh installs), Absolute RTC (off). Shift+F1-F9 saves a state, F1-F9 loads; states are build-specific. Settings in config_sapphire.ini and keybinds_sapphire.ini beside the exe. A local replay recorder for bug reports writes to diagnostics\\ beside the exe (Diagnostics setting; GBARECOMP_DIAGNOSTICS=0 turns it off).\nNetwork: nothing at start (no update check, no telemetry). Two-player Link Cable netplay over LAN or Direct IP; an online lobby (optional Discord sign-in) only on a lobby server you set, since this build names none. A local debug port (127.0.0.1:19882) is for development.\nStatic recompilation (gbarecomp) by the EmeraldRecomp author, made as part of the R.A.I.D. (Retro AI Development) project, i.e. written with AI; hand-built (no CI), PolyForm Noncommercial. Its exe holds the recompiled game code, so it isn't archived. Experimental preview.\nAudited 2026-11-27: low. docs/audits/group-32.md."
+    },
+    {
+      "slug": "platinum",
+      "title": "Pokémon Platinum (pokeplatinum PC port)",
+      "console": "DS",
+      "artName": "Pokemon - Platinum Version",
+      "exePath": "main.exe",
+      "args": [],
+      "repo": "cybervisi0n/pokeplatinum",
+      "asset": "^release_win64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "save.bin",
+        "save.bin.bak",
+        "sim_config.ini",
+        "sim_config_prj.ini",
+        "imgui.ini",
+        "firmware.bin"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (F1 menu: resolution, 60 FPS, layout, controls, multiplayer)",
+          "path": "sim_config_prj.ini",
+          "format": "ini"
+        },
+        {
+          "label": "DS system settings",
+          "path": "sim_config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokemon - Platinum Version (USA), .nds",
+          "ids": [
+            "CPUE"
+          ],
+          "names": [
+            "pokemon platinum",
+            "platinum version",
+            "platinum"
+          ],
+          "ext": [
+            "nds"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "logsDir": "",
+      "notes": "ONE-TIME ROM EXTRACTION: on first start the game asks for your Pokemon Platinum .nds (USA, CPUE01; other regions only swap in their text) and extracts its data next to main.exe. The launcher cannot hand the ROM over.\nThe release is the compiled pret/pokeplatinum decompilation on cybervisi0n's libntr libraries (plus the 352-byte ROM header), so it is archive:false.\nSaves and settings in the game folder: save.bin (compatible with emulator/DS saves), sim_config.ini, sim_config_prj.ini. F1 or ` opens the settings and debug menu.\nNetwork: no update check or telemetry. Optional LAN/internet local multiplayer and Wi-Fi via the Poke Classic Network (beta), only when used.\nActive upstream port (159 stars), no AI used, builds uploaded by hand.\nAudited 2026-11-27: low. docs/audits/group-32.md."
+    },
+    {
+      "slug": "fzerox-recomp",
+      "title": "F-Zero X (F-Zero X: Recompiled)",
+      "console": "N64",
+      "artName": "F-Zero X",
+      "exePath": "FZeroXRecompiled.exe",
+      "args": [],
+      "repo": "n64hub/f-zero-x-recomp",
+      "asset": "^FZeroXRecompiled-v[\\d.]+-windows-x64\\.zip$",
+      "preserve": [],
+      "configFiles": [
+        {
+          "label": "Graphics",
+          "path": "%LocalAppData%\\FZeroXRecompiled\\graphics.json",
+          "format": "json"
+        },
+        {
+          "label": "General",
+          "path": "%LocalAppData%\\FZeroXRecompiled\\general.json",
+          "format": "json"
+        },
+        {
+          "label": "Sound",
+          "path": "%LocalAppData%\\FZeroXRecompiled\\sound.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "F-Zero X (USA)",
+          "sha1": [
+            "5f658e88ffa9de23cba6986a8fd3d3a90d7b4340"
+          ],
+          "ids": [
+            "CFZE"
+          ],
+          "names": [
+            "f-zero x",
+            "fzero x",
+            "f-zero"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\FZeroXRecompiled\\fzerox.n64.us.1.0.z64"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\FZeroXRecompiled\\saves",
+      "modsDir": "%LocalAppData%\\FZeroXRecompiled\\mods",
+      "logsDir": "",
+      "notes": "ROM: F-Zero X (USA), first release (CFZE), 16 MiB, SHA-1 5f658e88... as a big-endian .z64 (the game checks an XXH3 of it). Other regions, revisions and the 64DD Expansion Kit are not supported. The launcher copies it to %LocalAppData%\\FZeroXRecompiled\\fzerox.n64.us.1.0.z64, where Load ROM would store it. Then press Start Game.\nN64Recomp + RT64 static recompilation (not an emulator): widescreen with border removal and 16:9 HUD, interpolation to the display's rate, SRAM saves, up to four players in VS Battle (Controls > Assign players), N64Recomp mods (game_id fzerox) and texture packs.\nSettings, saves and mods: %LocalAppData%\\FZeroXRecompiled. Portable mode: portable.txt next to the exe. Flags: --boot starts the game once the ROM is stored; --window 1600x1200 sets the window size.\nNo network code, no updater. AI-written (Claude) by the n64hub group (same maintainer as the Mario Party ports, amazingalek); builds are made on his PC and uploaded by hand, as CI has no ROM.\nAudited 2026-11-27: low-medium. docs/audits/group-32.md."
+    },
+    {
+      "slug": "kirbyairride",
+      "title": "Kirby Air Ride (Kirby Air Ride: Recompiled)",
+      "console": "GCN",
+      "artName": "Kirby Air Ride",
+      "exePath": "kirbyairride.exe",
+      "args": [],
+      "repo": "sonsegajp/Kirby-Air-Ride-Recompiled",
+      "asset": "^KirbyAirRideRecompiled-[\\d.]+-windows-x64\\.zip$",
+      "releaseTag": "^v\\d",
+      "preserve": [
+        "kirbyairride_game.dll",
+        "kirbyairride_game.txt",
+        "kirbyairride_game_8p.dll",
+        "kirbyairride_game_8p.txt",
+        "disc.txt",
+        "kirbyairride-settings.ini",
+        "saves",
+        "mods"
+      ],
+      "afterUpdate": "The first start of a new version rebuilds the game module from your disc with the bundled clang (a few minutes); the 8-player build rebuilds the next time it is started too.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "kirbyairride-settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Kirby Air Ride (GameCube USA)",
+          "ids": [
+            "GKYE01"
+          ],
+          "names": [
+            "kirby air ride"
+          ],
+          "ext": [
+            "iso",
+            "gcm",
+            "ciso",
+            "rvz",
+            "wia"
+          ],
+          "provide": {
+            "args": [
+              "--iso",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "Disc: Kirby Air Ride GameCube USA (GKYE01) as .iso/.gcm/.ciso/.rvz/.wia, trimmed or not; setup checks its main.dol (5,514,016 bytes, SHA-1 977533bb...). Other regions and modified discs are refused. The launcher passes it with --iso every start; the game keeps reading the disc while it plays, so leave it where it is.\nFIRST RUN: a setup screen recompiles the game's PowerPC code to C++ and compiles it with the bundled official LLVM 19.1.5 (tools\\llvm) into kirbyairride_game.dll beside the exe, a few minutes, once (and again after each update). Keep the game in a writable folder. Log: setup.log and kirbyairride.log here.\nFeatures: widescreen with edge-anchored HUD, in-between frames for 120/144 Hz, F1 settings, F11 fullscreen; controller recommended (#3: X and B may be swapped on XInput pads). Saves: saves\\MemoryCardA.raw (Dolphin-format card image). City Trial map mods go in mods\\maps; the separate KarMapEditor and HyruleField downloads are not installed by the launcher (HyruleField is made from Ocarina of Time's assets).\nNetwork: nothing until you choose ONLINE in Select Mode. Then it signs in to the author's master server (a bare IP address on port 25565; accounts with username and password, a remembered login token stored in kirbyairride-settings.ini), asks Google and Cloudflare STUN servers for your public address, and connects peer-to-peer or through the relay; maps a host has are downloaded from the host. A dedicated server can be chosen instead (Online > Settings). No update check, no telemetry.\nAI-written (every commit co-authored by Claude) by one developer; builds uploaded by hand; PolyForm Noncommercial licence. 8 players online: run Kirby Air Ride (8 players).bat (--8p).\nAudited 2026-11-27: low-medium (medium for online play). docs/audits/group-32.md."
+    },
+    {
+      "slug": "chronotrigger",
+      "title": "Chrono Trigger (BelthasarProject)",
+      "console": "SNES",
+      "artName": "Chrono Trigger",
+      "exePath": "Belthasar.exe",
+      "repo": "TemplarServant/BelthasarProject",
+      "asset": "^Belthasar-v[\\d.]+(-preview)?-windows-x64\\.zip$",
+      "prerelease": true,
+      "preserve": [
+        "ct_assets.dat",
+        "ct_tables.dat",
+        "ct_sram.srm",
+        "ct_settings.ini",
+        "ct_wide.dat",
+        "Chrono_Trigger_USA_SNES.sfc"
+      ],
+      "afterUpdate": "Sync only replaced the program and its setup kit. If the new version's data tables differ from the ones your ct_assets.dat was made with, Belthasar's ROM screen runs the setup again by itself on the next Play (about 15-20 minutes, from the ROM kept in this game's folder); otherwise it starts straight into the game.",
+      "configFiles": [
+        {
+          "label": "Options (video, widescreen, frame rate, controls)",
+          "path": "ct_settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Chrono Trigger (USA)",
+          "sha1": [
+            "de5822f4f2f7a55acb8926d4c0eaa63d5d989312"
+          ],
+          "names": [
+            "chrono trigger"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "copyTo": "Chrono_Trigger_USA_SNES.sfc"
+          }
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "ROM: Chrono Trigger (USA) SNES, 4 MiB headerless, SHA-1 DE5822F4... (the No-Intro dump; a 512-byte copier header is stripped; other regions and revisions are refused). The launcher copies it to Chrono_Trigger_USA_SNES.sfc beside Belthasar.exe.\nONE-TIME SETUP: on the first Play, Belthasar's ROM screen finds that copy, verifies it and makes the game's data (ct_assets.dat) from it with the bundled Python and setup oracle, about 15-20 minutes and nothing downloaded; then press Play in its window. From then on it starts straight into the game and reads only ct_assets.dat, not the ROM.\nNot an emulator and not a recompiler: a C re-implementation of the game's engine, routine by routine, checked frame by frame against the original running in an embedded SNES core (zelda3's method). Preview: one New Game to The End route is graded against the cartridge, other routes and side quests are not; the author says it is not yet verified playable from start to finish. F1 opens the options: widescreen 16:9, internal resolution, 60+ fps frame interpolation, free sync; all off by default. Optional Steam margins (ct_wide.dat) are read from your own Steam copy's resources.bin if you have one.\nEverything lives beside Belthasar.exe: battery save ct_sram.srm, options ct_settings.ini, the made data ct_assets.dat. Needs the Microsoft Visual C++ 2015-2022 x64 runtime (VCRUNTIME140, VCOMP140), not bundled.\nNetwork: none. The game and its setup open no connections; no update check, telemetry or online features.\nAudited 2026-11-27: low-medium. Every release is built and uploaded by GitHub Actions; the zip holds the engine, SDL2, the setup oracle ct.exe, the setup's Python sources and a pruned Python 3.13 (with a stray copy of python.org's Python installer from the CI tool cache, never run). No game data. Belthasar.exe is unsigned, imports no networking, Defender clean. Not low: a 7-month-old account with this one repo, written largely with Claude (co-authored commits), preview quality. MIT licence. docs/audits/group-32.md."
+    },
+    {
+      "slug": "chronocross",
+      "title": "Chrono Cross (OpenCross)",
+      "console": "PS1",
+      "artName": "Chrono Cross",
+      "exePath": "opencross.exe",
+      "repo": "sp-hy/OpenCross",
+      "asset": "^opencross\\.exe$",
+      "preserve": [
+        "opencross.ini",
+        "achievements.txt",
+        "opencross.log",
+        "mods",
+        "Chrono Cross (USA) (Disc 1).bin",
+        "Chrono Cross (USA) (Disc 2).bin"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (paths, video, audio, mods, multiplayer)",
+          "path": "opencross.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Chrono Cross (USA) Disc 1 (SLUS-01041)",
+          "ids": [
+            "SLUS-01041"
+          ],
+          "names": [
+            "chrono cross disc 1"
+          ],
+          "ext": [
+            "bin",
+            "chd",
+            "iso",
+            "img"
+          ],
+          "provide": {
+            "copyTo": "Chrono Cross (USA) (Disc 1).bin"
+          }
+        },
+        {
+          "label": "Chrono Cross (USA) Disc 2 (SLUS-01080)",
+          "ids": [
+            "SLUS-01080"
+          ],
+          "names": [
+            "chrono cross disc 2"
+          ],
+          "ext": [
+            "bin",
+            "chd",
+            "iso",
+            "img"
+          ],
+          "provide": {
+            "copyTo": "Chrono Cross (USA) (Disc 2).bin"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\OpenCross\\saves\\usa",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "DISCS: Chrono Cross (USA) PS1, both discs, SLUS-01041 and SLUS-01080 (the Japanese SLPS-02364/02365 discs also work). Raw .bin (one data track), .chd, .iso or .img; OpenCross recognises a disc by its contents and checks the boot executable's SHA-256, so the file name does not matter. The launcher copies them beside opencross.exe, where OpenCross finds them on its own; when the story reaches disc 2 it picks it up from the folder. No BIOS needed (a PS1 BIOS beside the exe only adds the Japanese kanji font).\nNot an emulator and not a recompilation: a C++20 replacement engine (SDL3, Vulkan or Direct3D 12) that plays the game from its own data files. From the discs it uses the PlayStation art, music and text, with widescreen, high frame rates, HD field models, render scaling, shaders, speed modes and cheats. It was made for Chrono Cross: The Radical Dreamers Edition on Steam (HD art, remastered music, six languages); to use that instead, put GameDir = the RDE install folder under [Paths] in opencross.ini, and it then uses RDE's own Steam saves in Documents\\My Games. Esc opens the settings.\nSaves (disc mode): %LocalAppData%\\OpenCross\\saves\\usa (SaveDir in opencross.ini moves them). Settings opencross.ini, own achievements achievements.txt and log opencross.log beside the exe; mods in mods\\.\nNetwork: every start asks api.github.com for the latest OpenCross release and shows a toast when one is newer; it installs nothing unless you press Update in the settings (which renames opencross.exe in place: leave updates to the launcher instead). There is no setting to turn the check off (the only switch, OC_QUIET, also mutes the audio). Optional and off by default: multiplayer presence/chat/battles over the author's Cloudflare server ([Multiplayer] Enabled), a GameFAQs guide overlay that downloads the guide ([Guide] Enabled), Steam presence and achievements ([Game] Steam). No telemetry.\nAudited 2026-11-27: low-medium. Every release is built by GitHub Actions from the tagged commit and uploaded by github-actions[bot]: a bare opencross.exe plus XINPUT9_1_0.dll, which only adds a button to RDE's own launcher and is not needed here. No game data. opencross.exe is unsigned, Defender clean, statically linked. The author is a 12-year-old account behind the CrossFix mod for the same game; GPL-3.0, 42 stars, three outside contributors, an AGENTS.md for AI coding agents. Not low: the update check that cannot be turned off and the in-place self-updater. docs/audits/group-32.md."
+    },
+    {
+      "slug": "gdiffuser",
+      "title": "F-Zero X (G-Diffuser)",
+      "console": "N64",
+      "artName": "F-Zero X",
+      "exePath": "G-Diffuser.exe",
+      "args": [],
+      "repo": "Zorkats/G-Diffuser",
+      "asset": "^G-Diffuser-v[\\d.]+-windows-x64\\.zip$",
+      "preserve": [
+        "gdiffuser.cfg.json",
+        "imgui.ini",
+        "gdx_firstboot.cfg",
+        "baserom.us.rev0.z64",
+        "baserom.translated.ek.ndd",
+        "N64DDIPLROM.n64",
+        "fzerox.o2r",
+        "fzerox-disk.o2r",
+        "n64ddipl.o2r",
+        "media",
+        "saves",
+        "mods",
+        "music",
+        "exports",
+        "logs"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "gdiffuser.cfg.json",
+          "format": "json"
+        },
+        {
+          "label": "Window layout",
+          "path": "imgui.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "F-Zero X (USA)",
+          "sha1": [
+            "5f658e88ffa9de23cba6986a8fd3d3a90d7b4340"
+          ],
+          "ids": [
+            "CFZE"
+          ],
+          "names": [
+            "f-zero x",
+            "fzero x",
+            "f-zero"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "baserom.us.rev0.z64"
+          }
+        },
+        {
+          "label": "F-Zero X Expansion Kit disk (English translation)",
+          "sha1": [
+            "fde9fa6f29a52be0144bda74caf8583c036c20ce"
+          ],
+          "names": [
+            "expansion kit",
+            "f-zero x expansion kit"
+          ],
+          "ext": [
+            "ndd"
+          ],
+          "provide": {
+            "copyTo": "baserom.translated.ek.ndd"
+          }
+        },
+        {
+          "label": "64DD IPL ROM",
+          "sha1": [
+            "bf861922dcb78c316360e3e742f4f70ff63c9bc3",
+            "3c5b93ca231550c68693a14f03cea8d5dbd1be9e"
+          ],
+          "names": [
+            "64dd ipl",
+            "n64ddiplrom",
+            "64dd_ipl"
+          ],
+          "ext": [
+            "n64"
+          ],
+          "provide": {
+            "copyTo": "N64DDIPLROM.n64"
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "logs",
+      "notes": "Needs three dumps, all required by the first-boot setup: F-Zero X (USA) rev 0 (SHA-1 5f658e88...), the English-translated Expansion Kit 64DD disk image (baserom.translated.ek.ndd, SHA-1 fde9fa6f...; Zoinkity's translation on LuigiBlood's disk image) and a 64DD IPL ROM (Japan retail bf861922... or the US prototype 3c5b93ca...). The launcher copies them beside the exe under those names; then choose Build game data and continue, which makes fzerox.o2r and the disk/IPL archives from your files. The ROM must end up big-endian (the launcher converts .n64/.v64 to .z64).\nFeatures: true widescreen and ultrawide, border removal, frame interpolation to your refresh rate, RetroArch .slangp shaders (shaders/ folder), Continue Cup, Course Edit and the DD cups, ghost library, machine stat and palette editors, ROM hacks and .o2r texture/music mods, local achievements. F1 (or Esc / pad Back) opens the menu; F11 fullscreen.\nEverything stays in the game folder (it never uses AppData): gdiffuser.cfg.json, saves/, mods/, music/, the generated .o2r archives.\nNetwork: it asks api.github.com for the latest stable release when it starts (WinHTTP); untick F1 > Check for updates at launch, or set CVars gEnhancements.Updates.AutoCheck to 0 in gdiffuser.cfg.json. Its built-in updater (gdx-update.exe) replaces files in place; either that or the launcher's update works. Discord Rich Presence is off by default. Later builds (1.3 rc, nightly) add a G-NET LAN/online lobby.\nBuilt by GitHub Actions on a decompilation (inspectredc/fzerox) with libultraship; MIT. Alternative: F-Zero X: Recompiled (fzerox-recomp), which needs only the ROM.\nAudited 2026-11-27: low-medium. docs/audits/group-32.md.",
+      "alternativeTo": "fzerox-recomp"
+    },
+    {
+      "slug": "chronotrigger-ds",
+      "title": "Chrono Trigger DS (Egg of Time)",
+      "console": "DS",
+      "artName": "Chrono Trigger",
+      "exePath": "Egg of Time.exe",
+      "repo": "power-pudu/egg-of-time",
+      "asset": "^EggOfTime-v[\\d.]+-windows-x64\\.zip$",
+      "alternativeTo": "chronotrigger",
+      "preserve": [
+        "rom",
+        "game",
+        "eggoftime.ini",
+        "controls.ini",
+        "retroachievements.ini",
+        "local_achievements.ini",
+        "eggoftime.log",
+        "mods"
+      ],
+      "afterUpdate": "Sync only replaced the program and its build kit. If the new version changed the recompiler, the next Play rebuilds the game from rom\\CT.nds by itself (a few minutes, progress bar in its window, nothing downloaded); otherwise it starts at once.",
+      "configFiles": [
+        {
+          "label": "Settings (video, widescreen, frame rate, mods)",
+          "path": "eggoftime.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Controls (keys and gamepad)",
+          "path": "controls.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Chrono Trigger (USA) DS",
+          "sha1": [
+            "11f9e8204e484eab42181b210c9f214584be75bf",
+            "a6c69d789a6f2e31b27fba950423bea3c2f30a37",
+            "afc91a3f1f6c1bd02845b76416239e4dabfae19f"
+          ],
+          "names": [
+            "chrono trigger"
+          ],
+          "ext": [
+            "nds"
+          ],
+          "provide": {
+            "copyTo": "rom\\CT.nds"
+          }
+        }
+      ],
+      "savesDir": "rom",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Chrono Trigger for Nintendo DS, USA (YQUE, SHA-1 11F9E820...) preferred; Europe (YQUP, A6C69D78...) and Japan (YQUJ, AFC91A3F...) also build. Any other file (modified or bad dumps) is refused. The launcher copies it to rom\\CT.nds, where the game finds it.\nONE-TIME BUILD: the first Play recompiles the game from your ROM into game\\eggoftime_game.dll with the bundled kit (dsd, Python 3.11, LLVM/clang), a few minutes with a progress bar; nothing is installed or downloaded. If it fails, game\\build.log says why. Later starts take about two seconds.\nThe DS version (with its extra dungeons and endings), not the SNES one: a static recompilation of the DS code with a small runtime standing in for the hardware. Both screens shown on one by default, widescreen, high resolutions and frame rates, gamepads, save states (F5/F7), fast forward (hold Left Shift), cutscene/music/sound/graphics/translation mods (translation patches applied in memory at build time), RetroArch shaders. F1 opens System Settings.\nEverything stays in this game's folder: in-game saves rom\\CT.sav, save state rom\\CT.state, settings eggoftime.ini and controls.ini, log eggoftime.log, the built game in game\\.\nNetwork: none unless you opt in. RetroAchievements (softcore) logs in only when you enter an account under System Settings > RetroAchievements (it keeps a token in retroachievements.ini); logged out it keeps 31 local achievements in local_achievements.ini. Optional Steam features (Connect Steam version: Steam's extended map tiles, playing status, ending achievements) read your own Steam copy and talk to the local Steam client. No update check, no telemetry.\nAudited 2026-11-27: low-medium. Every release is built and uploaded by GitHub Actions; the zip holds the runtime, SDL3, FFmpeg, librashader, libcurl and the build kit (dsd, embeddable Python, LLVM, xdelta3, symbol/relocation tables) and no ROM, game code or assets. Egg of Time.exe is unsigned, Defender clean, its only URLs are RetroAchievements'. Not low: a one-month-old account (created the same day as the repo), written with Claude (stated in the README). MIT licence. docs/audits/group-32.md."
     }
   ]
 }
