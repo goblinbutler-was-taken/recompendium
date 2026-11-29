@@ -14,8 +14,10 @@ interface Props {
   autoUpdate?: boolean;
   /** Any sync is running (only one runs at a time). */
   syncRunning: boolean;
-  /** The running sync includes this game. */
+  /** The running sync is on this game right now. */
   syncingThis: boolean;
+  /** This game waits in the running sync's queue. */
+  queuedThis: boolean;
   onSync: () => void;
   /** Show another port of the same game (`view.variants`) in place of this one. */
   onSwitch: (slug: string) => void;
@@ -171,11 +173,11 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
                 <button
                   className="primary big"
                   data-autofocus
-                  disabled={sync.syncRunning}
-                  title="Download this project's newest release, verify it and install it. Your ROMs aren't touched; Play hands them over later."
+                  disabled={sync.syncingThis || sync.queuedThis}
+                  title="Download this project's newest release, verify it and install it. Your ROMs aren't touched; Play hands them over later. While another install runs, this one waits its turn."
                   onClick={sync.onSync}
                 >
-                  ⬇ {sync.syncingThis ? 'Installing…' : 'Install'}
+                  ⬇ {sync.syncingThis ? 'Installing…' : sync.queuedThis ? 'Queued' : 'Install'}
                 </button>
               ) : (
                 <button
@@ -428,9 +430,9 @@ function Uninstall({ view, disabled, onChanged, toast }: { view: GameView; disab
   );
 }
 
-type SyncProps =Pick<Props, 'archiveRepo' | 'autoUpdate' | 'syncRunning' | 'syncingThis' | 'onSync'>;
+type SyncProps =Pick<Props, 'archiveRepo' | 'autoUpdate' | 'syncRunning' | 'syncingThis' | 'queuedThis' | 'onSync'>;
 
-function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, syncingThis, onSync }: { view: GameView; update?: UpdateStatus } & SyncProps) {
+function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, syncingThis, queuedThis, onSync }: { view: GameView; update?: UpdateStatus } & SyncProps) {
   const { canSync } = view;
   const latest = update?.latest;
   const missing = !view.installed && !view.needsBuild;
@@ -461,13 +463,15 @@ function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, synci
           <div className="row">
             <button
               className={missing || outdated ? 'primary' : undefined}
-              disabled={syncRunning}
+              disabled={syncingThis || queuedThis}
               onClick={onSync}
               title="Download the newest official release, check its SHA-256, and install it if this game is missing or outdated"
             >
-              {syncingThis ? 'Syncing…' : label}
+              {syncingThis ? 'Syncing…' : queuedThis ? 'Queued' : label}
             </button>
-            {syncRunning && <span className="muted small">{syncingThis ? 'Progress is in the sync panel.' : 'Another sync is running.'}</span>}
+            {syncRunning && (
+              <span className="muted small">{syncingThis ? 'Progress is in the sync panel.' : queuedThis ? 'Waiting its turn in the sync queue.' : 'Another sync is running: this joins its queue.'}</span>
+            )}
           </div>
           {archiveRepo && (
             <p className="muted small">

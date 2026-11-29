@@ -27,6 +27,8 @@ interface Props {
   /** By whether your ROM folders hold the game's dump. */
   dump: DumpFilter;
   onDump: (d: DumpFilter) => void;
+  /** The list / grid / folders switch, at the top of the list's tools. */
+  layoutSwitch?: React.ReactNode;
   /** Shown when the view and filters leave nothing. */
   emptyText: string;
   /** Row got focus or a click: show its details. */
@@ -45,7 +47,8 @@ function monogram(title: string): string {
     .join('');
 }
 
-function status(view: GameView, update: UpdateStatus | undefined, now: number): { dot: string; text: string } {
+/** A game's one-line status (dot colour + text), shared by list rows and grid tiles. */
+export function status(view: GameView, update: UpdateStatus | undefined, now: number): { dot: string; text: string } {
   if (view.running) return { dot: 'running', text: `Running · ${formatClock(view.running.startedAt, now)}` };
   if (view.needsBuild) return { dot: 'setup', text: 'Installed · needs a build' };
   if (view.canSync && !view.installed && !view.sharedWith && !view.game.store) return { dot: 'missing', text: 'Not installed' };
@@ -70,6 +73,7 @@ export function GameList(p: Props) {
   return (
     <aside className="lib-list" aria-label="Games">
       <div className="lib-tools">
+        {p.layoutSwitch}
         <input type="search" placeholder={`Search ${p.games.length} games`} value={p.query} onChange={(e) => p.onQuery(e.target.value)} aria-label="Search games" />
         <div className="lib-tools-row">
           <select value={p.filter} onChange={(e) => p.onFilter(e.target.value)} aria-label="Console">

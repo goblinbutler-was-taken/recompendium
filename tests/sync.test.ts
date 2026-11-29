@@ -530,6 +530,40 @@ describe('SyncRunner queue', () => {
     expect((await done).map((x) => x.slug)).toEqual(['a', 'b', 'c']);
   });
 
+  it('a game picked while a sync runs joins its queue and is installed in turn', async () => {
+    let busy = true;
+    const r = await runner(() => busy);
+    const done = r.run({ slugs: ['a'] });
+    await tick();
+    r.run({ slugs: ['c'] });
+    r.run({ slugs: ['a'] }); // already queued: no second copy
+    expect(r.get().queue).toEqual(['a', 'c']);
+    expect(r.get().slugs).toEqual(['a', 'c']);
+    busy = false;
+    // Both are attempted as installs (upstream is offline here, so each ends in an error rather than "not installed").
+    expect((await done).map((x) => [x.slug, x.outcome])).toEqual([['a', 'error'], ['c', 'error']]);
+  });
+
+  it('a game picked into a full sync is installed, not skipped as "not installed"', async () => {
+    let busy = true;
+    const r = await runner(() => busy);
+    const done = r.run();
+    await tick();
+    r.skip('b');
+    r.skip('c');
+    r.run({ slugs: ['c'] });
+    busy = false;
+    expect((await done).map((x) => [x.slug, x.outcome])).toEqual([['a', 'skipped'], ['c', 'error']]);
+  });
+
+  it('a game picked after the queue ran dry starts a new sync once this one ends', async () => {
+    const r = await runner();
+    const first = r.run({ slugs: ['a'] });
+    const second = r.run({ slugs: ['b'] });
+    await first;
+    expect((await second).map((x) => x.slug)).toEqual(expect.arrayContaining(['b']));
+  });
+
   it('skips a queued game, and stop drops the rest', async () => {
     let busy = true;
     const r = await runner(() => busy);

@@ -5,7 +5,10 @@ import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { matchesDump, owned, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
+import { DUMP_FILTERS, matchesDump, owned, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
+import { LayoutSwitch, LibraryGrid, saveLayout, savedLayout, type LibLayout } from './LibraryGrid';
+import { MoreMenu } from './MoreMenu';
+import { consoleHue } from './ui';
 import { useNavigation } from './nav';
 import { FirstRun, SettingsDialog } from './Setup';
 import { Store } from './Store';
@@ -97,6 +100,15 @@ export function App() {
   }, []);
   // Library pages: by whether your ROM folders hold each game's dump.
   const [dumpFilter, setDumpFilter] = useState<DumpFilter>('any');
+  // Each library page has its own layout (list / grid / folders), kept per browser.
+  const [layouts, setLayouts] = useState<Partial<Record<Page, LibLayout>>>({});
+  const layout: LibLayout = page === 'store' ? 'grid' : (layouts[page] ?? savedLayout(page));
+  const setLayout = (l: LibLayout) => {
+    saveLayout(page, l);
+    setLayouts((s) => ({ ...s, [page]: l }));
+  };
+  // Grid and folder layouts open a game in a side panel; nothing is open until you pick one.
+  const [gridOpen, setGridOpen] = useState<Partial<Record<Page, string>>>({});
   const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem('sort') as SortMode) || 'recent');
   useEffect(() => {
     try {
@@ -397,10 +409,33 @@ export function App() {
   }, [shown.map((g) => g.game.slug).join(), sort, lib]);
   const flat = groups.flatMap((g) => g.games);
   // In the Store nothing is picked until you open a card (it then shows in a panel beside the grid).
-  const mainSlug = page === 'store' ? (storeTiles.some((g) => g.game.slug === selected.store) || lib?.games.some((g) => g.game.slug === selected.store) ? selected.store : undefined) : flat.some((g) => g.game.slug === selected[page]) ? selected[page] : flat[0]?.game.slug;
+  const mainSlug =
+    page === 'store'
+      ? storeTiles.some((g) => g.game.slug === selected.store) || lib?.games.some((g) => g.game.slug === selected.store)
+        ? selected.store
+        : undefined
+      : layout !== 'list'
+        ? flat.some((g) => g.game.slug === gridOpen[page])
+          ? gridOpen[page]
+          : undefined
+        : flat.some((g) => g.game.slug === selected[page])
+          ? selected[page]
+          : flat[0]?.game.slug;
   const mainView = page === 'store' ? tiles.find((g) => g.game.slug === mainSlug) : flat.find((g) => g.game.slug === mainSlug);
   const detailSlug = mainView ? chosenVariant(mainView) : undefined;
   const detailView = lib?.games.find((g) => g.game.slug === detailSlug);
+
+  // A tile's Play button: start the game (or its one-time setup) without opening its page.
+  const playTile = async (v: GameView) => {
+    try {
+      const r = await api.launch(v.game.slug);
+      toast(`Launched ${v.game.title}`);
+      for (const n of r.notes ?? []) toast(n);
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
+    await refresh();
+  };
 
   // A game's page, in the library's detail pane or the Store's side panel.
   const renderDetail = (dv: GameView) => (
@@ -411,7 +446,8 @@ export function App() {
       archiveRepo={lib?.archiveRepo}
       autoUpdate={lib?.autoUpdate}
       syncRunning={syncRunning}
-      syncingThis={syncRunning && (!sync?.slugs?.length || sync.slugs.includes(dv.game.slug))}
+      syncingThis={syncRunning && sync?.currentSlug === dv.game.slug}
+      queuedThis={syncRunning && !!sync?.queue?.includes(dv.game.slug)}
       onSync={() => startSync([dv.game.slug], true)}
       onSwitch={(slug) => {
         rememberVariant(dv.variantOf ?? dv.game.slug, slug);
@@ -516,9 +552,6 @@ export function App() {
           <kbd className="hint">RT</kbd>
         </nav>
         <div className="actions">
-          <button onClick={() => checkUpdates(true)} disabled={checking} title="Ask for the newest release of every game you installed">
-            {checking ? 'Checking…' : 'Check for updates'}
-          </button>
           {/* While a sync runs this re-opens its status panel instead of starting another. */}
           <button
             ref={syncAllRef}
@@ -527,14 +560,19 @@ export function App() {
           >
             {syncRunning ? 'Updating…' : 'Update all'}
           </button>
-          <button onClick={backupAll}>Back up all saves</button>
-          {bridge && (
-            <button onClick={() => void addPack()} disabled={!!addingPack} title="Add a game from a Recompendium game pack (.zip). You can also drop the zip onto this window.">
-              {addingPack ? `Adding ${addingPack}…` : 'Add game pack'}
-            </button>
-          )}
-          <button onClick={() => push({ kind: 'verify' })}>Verify download</button>
-          <button onClick={() => push({ kind: 'settings' })}>Settings</button>
+          <MoreMenu
+            items={[
+              { label: checking ? 'Checking…' : 'Check for updates', disabled: checking, title: 'Ask for the newest release of every game you installed', onClick: () => void checkUpdates(true) },
+              { label: 'Back up all saves', onClick: () => void backupAll() },
+              ...(bridge
+                ? [{ label: addingPack ? `Adding ${addingPack}…` : 'Add game pack', disabled: !!addingPack, title: 'Add a game from a Recompendium game pack (.zip). You can also drop the zip onto this window.', onClick: () => void addPack() }]
+                : []),
+              { label: 'Verify download', onClick: () => push({ kind: 'verify' }) },
+            ]}
+          />
+          <button className="icon-btn" onClick={() => push({ kind: 'settings' })} title="Settings" aria-label="Settings">
+            ⚙
+          </button>
           <button className="primary" onClick={() => push({ kind: 'wizard' })}>
             + Add game
           </button>
@@ -598,9 +636,74 @@ export function App() {
             Browse the Store
           </button>
         </main>
+      ) : layout !== 'list' ? (
+        <div className={`store-page${detailView ? ' with-detail' : ''}`}>
+          <LibraryGrid
+            layout={layout}
+            page={page}
+            groups={groups}
+            face={face}
+            isStarred={(g) => starred(g, lib?.games ?? [])}
+            updates={updates}
+            now={now}
+            selected={mainSlug}
+            emptyText={query || filter !== 'All' || favoritesOnly || dumpFilter !== 'any' ? 'No games match.' : 'No favorites here yet. Star a game on its page to add it.'}
+            onOpen={(slug) => setGridOpen((s) => ({ ...s, [page]: slug }))}
+            onPlay={(v) => void playTile(v)}
+            toolbar={
+              <>
+                <div className="store-tools">
+                  <input type="search" placeholder={`Search ${inViewOnPage.length} games`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search games" />
+                  <button className={`chip${favoritesOnly ? ' selected' : ''}`} aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)} title="Only games you starred">
+                    ★ Starred
+                  </button>
+                  <select value={dumpFilter} onChange={(e) => setDumpFilter(e.target.value as DumpFilter)} aria-label="Dump" title="Whether your ROM folders hold the dump each game needs">
+                    {DUMP_FILTERS.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="seg" role="group" aria-label="Sort">
+                    <button className={sort === 'recent' ? 'selected' : ''} aria-pressed={sort === 'recent'} onClick={() => setSort('recent')}>
+                      Recent
+                    </button>
+                    <button className={sort === 'az' ? 'selected' : ''} aria-pressed={sort === 'az'} onClick={() => setSort('az')}>
+                      A–Z
+                    </button>
+                  </div>
+                  <LayoutSwitch value={layout} onChange={setLayout} />
+                </div>
+                {layout === 'grid' && consoles.length > 2 && (
+                  <div className="store-consoles" role="group" aria-label="Console">
+                    {consoles.map((c) => (
+                      <button
+                        key={c}
+                        className={`chip${filter === c ? ' selected' : ''}`}
+                        style={c === 'All' ? undefined : ({ '--hue': consoleHue(c) } as React.CSSProperties)}
+                        onClick={() => setFilter(c)}
+                      >
+                        {c === 'All' ? 'All consoles' : c}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            }
+          />
+          {detailView && (
+            <aside className="store-drawer" key={detailSlug} aria-label={detailView.game.title}>
+              <button className="ghost store-close" onClick={() => setGridOpen((s) => ({ ...s, [page]: undefined }))} aria-label="Close">
+                ✕
+              </button>
+              {renderDetail(detailView)}
+            </aside>
+          )}
+        </div>
       ) : (
         <div className="lib">
           <GameList
+            layoutSwitch={<LayoutSwitch value={layout} onChange={setLayout} />}
             games={inViewOnPage}
             groups={groups}
             face={face}
