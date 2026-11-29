@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { GameView, UpdateStatus, Variant, VariantStats } from '../shared/api';
+import type { GameView, UninstallPlan, UpdateStatus, Variant, VariantStats } from '../shared/api';
 import { api } from './api';
 import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration } from './ui';
 
@@ -301,6 +301,8 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
 
         <UpdateBlock view={view} update={update} {...sync} />
 
+        {view.installed && !game.store && <Uninstall view={view} disabled={busy || sync.syncRunning || !!view.running} onChanged={onChanged} toast={toast} />}
+
         {game.notes && (
           <section className="gd-card wide">
             <h3>Notes</h3>
@@ -343,6 +345,87 @@ function repoUrl(game: GameView['game'], repo: string, releaseUrl: string): stri
   if (game.source?.json) return new URL(releaseUrl || game.source.json).origin;
   if (game.source?.dolphin) return 'https://dolphin-emu.org/';
   return `https://github.com/${repo}`;
+}
+
+/**
+ * Uninstall: deletes the game's folder to free the space (after zipping any saves and settings kept inside it to the
+ * backups folder) and forgets the install, so the game goes back to the Store. Your dumps are never touched.
+ */
+function Uninstall({ view, disabled, onChanged, toast }: { view: GameView; disabled: boolean; onChanged: () => void; toast: Props['toast'] }) {
+  const slug = view.game.slug;
+  const [plan, setPlan] = useState<UninstallPlan | null>(null);
+  const [working, setWorking] = useState(false);
+  useEffect(() => setPlan(null), [slug]);
+  const ask = async () => {
+    setWorking(true);
+    try {
+      setPlan(await api.uninstallPlan(slug));
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setWorking(false);
+    }
+  };
+  const go = async () => {
+    setWorking(true);
+    try {
+      const r = await api.uninstall(slug);
+      const saved = r.backups.length ? ` Saves and settings backed up to ${r.backups.join(', ')}.` : '';
+      toast(`Uninstalled ${view.game.title}: freed ${formatBytes(r.freed)}.${saved}`);
+      if (r.error) toast(`Some files couldn't be removed: ${r.error}`, 'error');
+      setPlan(null);
+      onChanged();
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setWorking(false);
+    }
+  };
+  const others = plan?.games.filter((g) => g.slug !== slug) ?? [];
+  const kept = plan?.keep.flatMap((k) => k.items) ?? [];
+  return (
+    <section className="gd-card wide uninstall">
+      <h3>Uninstall</h3>
+      {!plan ? (
+        <div className="row">
+          <button className="danger-outline" disabled={disabled || working} onClick={ask}>
+            {working ? 'Measuring…' : 'Uninstall…'}
+          </button>
+          <span className="muted small">Removes the game's files to free the space; it goes back to the Store. Your dumps stay.</span>
+        </div>
+      ) : (
+        <div className="uninstall-confirm">
+          <p>
+            Deletes <code>{plan.dir}</code>: <strong>{formatBytes(plan.bytes)}</strong> in {plan.files.toLocaleString()} files.
+          </p>
+          {others.length > 0 && (
+            <p className="warn-text">
+              Also removes {others.length > 6 ? `${others.length} games` : others.map((g) => g.title).join(', ')}, which run from the same folder.
+            </p>
+          )}
+          {kept.length > 0 ? (
+            <p className="muted small">First zips what's yours inside it ({kept.map((k) => k.as.replace(/^config\//, '')).join(', ')}) to the save backups folder.</p>
+          ) : (
+            <p className="muted small">No saves or settings are kept inside this folder.</p>
+          )}
+          {plan.savesElsewhere.length > 0 && <p className="muted small">Saves in {plan.savesElsewhere.join(', ')} stay where they are.</p>}
+          {plan.blockers.map((b) => (
+            <p key={b} className="error-text">
+              {b}
+            </p>
+          ))}
+          <div className="row">
+            <button className="danger" disabled={working || plan.blockers.length > 0} onClick={go}>
+              {working ? 'Uninstalling…' : `Uninstall and free ${formatBytes(plan.bytes)}`}
+            </button>
+            <button className="ghost" disabled={working} onClick={() => setPlan(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
 
 type SyncProps =Pick<Props, 'archiveRepo' | 'autoUpdate' | 'syncRunning' | 'syncingThis' | 'onSync'>;

@@ -89,6 +89,30 @@ button.danger {
   border-color: var(--danger);
 }
 
+button.danger-outline {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+  color: color-mix(in srgb, var(--danger) 70%, var(--text));
+}
+
+button.danger-outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.uninstall-confirm {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.uninstall-confirm p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 button.ghost,
 .button.ghost {
   background: transparent;

@@ -7,6 +7,8 @@ import type {
   SetupInfo,
   RunningInfo,
   SyncStatus,
+  UninstallPlan,
+  UninstallResult,
   UpdateStatus,
   VariantStats,
   VerifyResult,
@@ -60,6 +62,8 @@ export const api = {
   restoreConfig: (slug: string, i: number, name: string) =>
     call<{ restored: string; safetyBackup: string | null }>('POST', `/api/games/${enc(slug)}/configs/${i}/restore`, { name }),
   backupSaves: (slug: string) => call<{ zip: string; files: number; bytes: number }>('POST', `/api/games/${enc(slug)}/backup-saves`),
+  uninstallPlan: (slug: string) => call<UninstallPlan>('GET', `/api/games/${enc(slug)}/uninstall`),
+  uninstall: (slug: string) => call<UninstallResult>('POST', `/api/games/${enc(slug)}/uninstall`),
   saveBackups: (slug: string) => call<{ name: string; path: string; size: number }[]>('GET', `/api/games/${enc(slug)}/save-backups`),
   /** Install a game pack (.zip) from a full path; 415 when the zip isn't a pack. */
   installPack: (path: string) => call<{ slug: string; title: string; version?: string }>('POST', '/api/packs', { path }),

@@ -34,7 +34,8 @@ import { StateStore } from './state.js';
 import { storeLocator, type Installs } from './stores.js';
 import { autoGames, romDirsOf } from './emulated.js';
 import { envTokens, looksLikeToken, type TokenStore } from './tokens.js';
-import { UserDataError, readSettings, recordInstall, upsertMyGame, writeSettings } from './userdata.js';
+import { UserDataError, forgetInstalls, readSettings, recordInstall, upsertMyGame, writeSettings } from './userdata.js';
+import { planUninstall, runUninstall } from './uninstall.js';
 import { inspectExe } from './wizard.js';
 
 export interface AppOptions {
@@ -655,6 +656,31 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       }
     }
     return { backupsDir: backupsDirOf(lib), results };
+  });
+
+  // Uninstall: what would go (the game's folder, its size, every tile that runs from it, what gets backed up first)...
+  async function uninstallPlan(slug: string) {
+    const { lib, game } = await findGame(slug);
+    const plan = await planUninstall({
+      ctx: ctxOf(lib),
+      games: lib.games,
+      game,
+      backupsDir: backupsDirOf(lib),
+      running: (s) => !!procs.info(s),
+      syncRunning: sync.get().running,
+    });
+    return { lib, plan };
+  }
+  app.get<{ Params: { slug: string } }>('/api/games/:slug/uninstall', async (req) => (await uninstallPlan(req.params.slug)).plan);
+
+  // ...and doing it: saves and settings inside the folder are zipped to the backups folder, then the folder is deleted
+  // and the install forgotten, so the game is back in the Store. The ROM folders are never touched.
+  app.post<{ Params: { slug: string } }>('/api/games/:slug/uninstall', async (req) => {
+    const { lib, plan } = await uninstallPlan(req.params.slug);
+    if (plan.blockers.length) throw new HttpError(409, plan.blockers.join(' '));
+    const result = await runUninstall(plan, backupsDirOf(lib));
+    await forgetInstalls(opts.dataDir, result.games);
+    return result;
   });
 
   async function updateStatus(lib: Library, game: Game, force: boolean): Promise<UpdateStatus> {

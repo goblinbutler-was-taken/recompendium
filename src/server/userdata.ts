@@ -132,6 +132,17 @@ export function recordInstall(dataDir: string, slug: string, patch: InstallState
   });
 }
 
+/** Drop games from installs.json (an uninstall). */
+export function forgetInstalls(dataDir: string, slugs: string[]): Promise<void> {
+  const file = installsFile(dataDir);
+  return serialized(file, async () => {
+    const all = await readInstalls(dataDir);
+    if (!slugs.some((s) => s in all)) return;
+    for (const s of slugs) delete all[s];
+    await writeJson(file, all);
+  });
+}
+
 /** The games you added yourself (my-games.json), as written; validated together with the catalog. */
 export async function readMyGames(dataDir: string): Promise<unknown[]> {
   const raw = await readJson(myGamesFile(dataDir));

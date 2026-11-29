@@ -42,6 +42,33 @@ export interface VariantStats {
   release?: { tag: string; date: string; prerelease: boolean };
 }
 
+/** What uninstalling a game would do (GET /api/games/:slug/uninstall). */
+export interface UninstallPlan {
+  slug: string;
+  /** The folder that is deleted. */
+  dir: string;
+  exists: boolean;
+  bytes: number;
+  files: number;
+  /** Every game that runs from this folder (ports sharing an install, games run by this emulator): all go back to the Store. */
+  games: { slug: string; title: string }[];
+  /** Saves and settings inside the folder, zipped to the backups folder first. */
+  keep: { slug: string; items: { path: string; as: string }[] }[];
+  /** Saves kept outside the folder, which stay where they are. */
+  savesElsewhere: string[];
+  /** Why it can't be uninstalled right now (empty when it can). */
+  blockers: string[];
+}
+
+export interface UninstallResult {
+  removed: string;
+  freed: number;
+  backups: string[];
+  games: string[];
+  /** Files that couldn't be removed (in use, permissions): the folder may be partly left. */
+  error?: string;
+}
+
 export interface GameView {
   game: Game;
   paths: {
