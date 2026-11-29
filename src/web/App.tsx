@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GameView, LibraryResponse, Section, SyncStatus, UpdateStatus } from '../shared/api';
+import type { CatalogInfo, GameView, LibraryResponse, Section, SyncStatus, UpdateStatus } from '../shared/api';
 import { ApiError, api } from './api';
 import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
@@ -8,7 +8,7 @@ import { GameList, type SortMode } from './GameList';
 import { DUMP_FILTERS, matchesDump, owned, portsOf, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
 import { LayoutSwitch, LibraryGrid, saveLayout, savedLayout, type LibLayout } from './LibraryGrid';
 import { MoreMenu } from './MoreMenu';
-import { consoleHue } from './ui';
+import { consoleHue, formatAgo } from './ui';
 import { useNavigation } from './nav';
 import { FirstRun, SettingsDialog } from './Setup';
 import { Store } from './Store';
@@ -98,6 +98,11 @@ export function App() {
     setFavoritesOnlyState(on);
     saveFavoritesOnly(on);
   }, []);
+  // Where the catalog comes from (online copy, built in, or a local file), for the footer.
+  const [catalog, setCatalog] = useState<CatalogInfo | null>(null);
+  useEffect(() => {
+    api.catalog().then(setCatalog, () => undefined);
+  }, [lib]);
   // Library pages: by whether your ROM folders hold each game's dump.
   const [dumpFilter, setDumpFilter] = useState<DumpFilter>('any');
   // Each library page has its own layout (list / grid / folders), kept per browser.
@@ -147,6 +152,13 @@ export function App() {
         const list = await api.updates(force);
         setUpdates(Object.fromEntries(list.map((u) => [u.slug, u])));
         if (force) {
+          // A checked-by-hand update also looks for a newer catalog (new games, fixed entries).
+          const cat = await api.catalogRefresh().catch(() => null);
+          if (cat) setCatalog(cat);
+          if (cat?.outcome === 'updated') {
+            toast(`Catalog updated: ${cat.games ?? 'its'} games`);
+            await refresh();
+          }
           const n = list.filter((u) => u.state === 'update-available').length;
           const limited = list.find((u) => u.state === 'error' && /rate-limiting/.test(u.error ?? ''));
           if (limited) toast(limited.error!, 'error');
@@ -736,7 +748,16 @@ export function App() {
       )}
 
       <footer className="footer muted small">
-        Games folder: <span className="mono">{lib?.root}</span> · Arrows / D-pad move through the list · A / Enter opens the game · B / Esc goes back · [ ] or LT / RT
+        Games folder: <span className="mono">{lib?.root}</span>
+        {catalog && (
+          <>
+            {' '}
+            · <span title={catalog.lastError ?? (catalog.checkedAt ? `Checked ${formatAgo(catalog.checkedAt)}` : undefined)}>
+              Catalog: {catalog.games ?? '?'} games, {catalog.source === 'online' ? `online${catalog.updatedAt ? `, updated ${formatAgo(catalog.updatedAt)}` : ''}` : catalog.source === 'bundled' ? 'built in' : 'local file'}
+            </span>
+          </>
+        )}{' '}
+        · Arrows / D-pad move through the list · A / Enter opens the game · B / Esc goes back · [ ] or LT / RT
         switch page · LB / RB console · Drop a zip anywhere to verify it
       </footer>
       </div>

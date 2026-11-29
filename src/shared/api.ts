@@ -42,6 +42,18 @@ export interface VariantStats {
   release?: { tag: string; date: string; prerelease: boolean };
 }
 
+/** Where the catalog comes from (GET /api/catalog). */
+export interface CatalogInfo {
+  /** Which catalog the library reads: the fetched copy, the one bundled with the app, or one set by hand (dev / portable). */
+  source: 'online' | 'bundled' | 'override';
+  games?: number;
+  /** When the online copy last changed / was last checked. */
+  updatedAt?: string;
+  checkedAt?: string;
+  /** Why the last check didn't take a new copy (offline, or it needs a newer Recompendium). */
+  lastError?: string;
+}
+
 /** What uninstalling a game would do (GET /api/games/:slug/uninstall). */
 export interface UninstallPlan {
   slug: string;

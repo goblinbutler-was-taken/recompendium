@@ -36,6 +36,7 @@ import { autoGames, romDirsOf } from './emulated.js';
 import { envTokens, looksLikeToken, type TokenStore } from './tokens.js';
 import { UserDataError, forgetInstalls, readSettings, recordInstall, upsertMyGame, writeSettings } from './userdata.js';
 import { planUninstall, runUninstall } from './uninstall.js';
+import { catalogInfo, refreshOnlineCatalog, usableOnlineCatalog } from './catalogOnline.js';
 import { inspectExe } from './wizard.js';
 
 export interface AppOptions {
@@ -65,6 +66,11 @@ export interface AppOptions {
   mirror?: SyncDeps['mirror'];
   /** For tests: replaces fetch for GitHub and art lookups. */
   fetchImpl?: typeof fetch;
+  /**
+   * Keep the catalog current from the project's public repo (see catalogOnline.ts): the app turns this on unless the
+   * catalog was set by hand (RECOMPENDIUM_CATALOG, a portable catalog.json). Off in tests unless asked for.
+   */
+  onlineCatalog?: boolean;
 }
 
 class HttpError extends Error {
@@ -123,6 +129,23 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     isRunning: (slug) => !!procs.info(slug),
     anyRunning: () => procs.anyRunning(),
   }, 2000, () => recordSyncFinished(opts.dataDir));
+
+  // The catalog the library reads: the online copy once there is a good one, else the bundled (or hand-set) file.
+  let onlineCatalog = opts.onlineCatalog ? await usableOnlineCatalog(opts.dataDir) : null;
+  const catalogPath = () => onlineCatalog?.file ?? opts.catalogFile;
+  const refreshCatalog = async () => {
+    const outcome = await refreshOnlineCatalog(opts.dataDir, opts.fetchImpl ?? fetch);
+    if (outcome === 'updated') onlineCatalog = await usableOnlineCatalog(opts.dataDir);
+    return outcome;
+  };
+  if (opts.onlineCatalog) {
+    const first = setTimeout(() => void refreshCatalog().catch(() => {}), 5_000);
+    const every = setInterval(() => void refreshCatalog().catch(() => {}), 6 * 3600_000);
+    app.addHook('onClose', async () => {
+      clearTimeout(first);
+      clearInterval(every);
+    });
+  }
 
   // Your dumps: identified by hash / header / name and handed to games at launch.
   const roms = new RomLibrary(path.join(opts.dataDir, 'rom-index.json'));
@@ -215,7 +238,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const installsOf = new WeakMap<Library, Installs>();
   const autoSlugs = new Set<string>();
   async function library(): Promise<Library> {
-    const lib = await loadResolvedLibrary(opts.catalogFile, opts.dataDir, { gamesDir: opts.gamesDirOverride, defaultGamesDir });
+    const lib = await loadResolvedLibrary(catalogPath(), opts.dataDir, { gamesDir: opts.gamesDirOverride, defaultGamesDir });
     installsOf.set(lib, await storeLocator.locate(lib.games));
     // Emulated consoles: a tile for every unclaimed dump in their folders (never stored).
     if (lib.emulated.length) {
@@ -357,7 +380,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   }
 
   app.get('/api/library', async (): Promise<LibraryResponse> => {
-    const base = { catalogFile: opts.catalogFile, dataDir: opts.dataDir, needsSetup: await needsSetup(), github: await githubStatus() };
+    const base = { catalogFile: catalogPath(), dataDir: opts.dataDir, needsSetup: await needsSetup(), github: await githubStatus() };
     try {
       const lib = await library();
       const romFiles = await roms.scan(romDirsOf(lib));
@@ -773,6 +796,15 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     };
   });
 
+  // Where the catalog comes from, and a manual "check for a newer catalog" (also run by Check for updates).
+  const catalogNow = async () =>
+    catalogInfo(opts.dataDir, onlineCatalog ? 'online' : opts.onlineCatalog ? 'bundled' : 'override', onlineCatalog?.games ?? (await loadCatalog(catalogPath()).catch(() => null))?.games.length);
+  app.get('/api/catalog', catalogNow);
+  app.post('/api/catalog/refresh', async () => {
+    if (!opts.onlineCatalog) return { outcome: 'off', ...(await catalogNow()) };
+    return { outcome: await refreshCatalog(), ...(await catalogNow()) };
+  });
+
   app.get('/api/sync', async () => sync.get());
   app.post('/api/sync/pause', async () => sync.pause());
   app.post('/api/sync/resume', async () => sync.resume());
@@ -802,7 +834,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       throw new LibraryError('Game is invalid', parsed.error.issues.map((i) => `${i.path.join('.') || '(game)'}: ${i.message}`));
     }
     // Refused before anything is written when the catalog and your games don't fit together (e.g. sharesInstall pointing nowhere).
-    const count = await upsertMyGame(opts.dataDir, parsed.data, async (games) => void mergeMyGames(await loadCatalog(opts.catalogFile), games));
+    const count = await upsertMyGame(opts.dataDir, parsed.data, async (games) => void mergeMyGames(await loadCatalog(catalogPath()), games));
     if (typeof installedVersion === 'string' && installedVersion) await recordInstall(opts.dataDir, parsed.data.slug, { installedVersion });
     return { ok: true, count };
   });

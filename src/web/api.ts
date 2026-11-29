@@ -1,4 +1,5 @@
 import type {
+  CatalogInfo,
   ConfigResponse,
   DiskInfo,
   GitHubStatus,
@@ -62,6 +63,8 @@ export const api = {
   restoreConfig: (slug: string, i: number, name: string) =>
     call<{ restored: string; safetyBackup: string | null }>('POST', `/api/games/${enc(slug)}/configs/${i}/restore`, { name }),
   backupSaves: (slug: string) => call<{ zip: string; files: number; bytes: number }>('POST', `/api/games/${enc(slug)}/backup-saves`),
+  catalog: () => call<CatalogInfo>('GET', '/api/catalog'),
+  catalogRefresh: () => call<CatalogInfo & { outcome: 'updated' | 'unchanged' | 'rejected' | 'failed' | 'off' }>('POST', '/api/catalog/refresh'),
   uninstallPlan: (slug: string) => call<UninstallPlan>('GET', `/api/games/${enc(slug)}/uninstall`),
   uninstall: (slug: string) => call<UninstallResult>('POST', `/api/games/${enc(slug)}/uninstall`),
   saveBackups: (slug: string) => call<{ name: string; path: string; size: number }[]>('GET', `/api/games/${enc(slug)}/save-backups`),

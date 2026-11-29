@@ -271,6 +271,8 @@ async function start(): Promise<void> {
     devServer: !!devUrl,
     logFile: path.join(logDir, 'server.log'),
     version: app.getVersion(),
+    // Follow the online catalog unless a catalog was chosen by hand (RECOMPENDIUM_CATALOG, a portable catalog.json).
+    onlineCatalog: where.catalogFile(root) === path.join(root, 'catalog', 'games.json'),
   });
   await server.listen({ host: '127.0.0.1', port });
   origin = `http://127.0.0.1:${port}`;
