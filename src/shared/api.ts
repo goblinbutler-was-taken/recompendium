@@ -87,6 +87,8 @@ export interface GameView {
   artStamp: number;
   /** repo + asset are set, so the sync can install and update it */
   canSync: boolean;
+  /** Recompendium can install it now (a release to download, not discontinued, the store game present): Store shows only these. */
+  installable: boolean;
   /** Every port of this game, the main entry first, when there is more than one (`alternativeTo`). */
   variants?: Variant[];
   /** Slug of the main entry when this is an alternative port: it has no tile of its own. */

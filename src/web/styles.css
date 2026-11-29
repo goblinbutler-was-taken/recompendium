@@ -2337,3 +2337,24 @@ html:has(.sync-panel:not(.compact)) {
   padding-inline: 0.7em;
   font-size: 1.05rem;
 }
+
+/* Store: what a tile installs (a recomp / native port, an emulator or a game run by one, a mod for a PC game) */
+.store-kind {
+  align-self: flex-start;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.12em 0.6em;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: var(--accent-2);
+}
+
+.store-kind.kind-emulation {
+  color: #4cc9f0;
+}
+
+.store-kind.kind-pc {
+  color: #f4a261;
+}

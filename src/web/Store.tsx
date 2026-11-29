@@ -28,6 +28,14 @@ function split(title: string): { name: string; port?: string } {
   return m ? { name: m[1]!, port: m[2] } : { name: title };
 }
 
+/** What kind of thing a tile installs, so ports, emulators and PC mods aren't confused in one grid. */
+function kindLabel(f: GameView, section: Section): string {
+  if (f.game.kind === 'emulator') return 'Emulator';
+  if (section === 'emulation') return 'Emulated';
+  if (section === 'pc') return 'PC mod';
+  return 'Recomp';
+}
+
 /** One line about the project (the catalog's pitch; notes are install details, not a description). */
 const blurb = (v: GameView): string => v.game.pitch ?? '';
 
@@ -139,6 +147,7 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
                   {starred(g, all) && <span className="store-star" aria-label="Starred">★</span>}
                 </span>
                 <span className="store-text">
+                  <span className={`store-kind kind-${g.section}`}>{kindLabel(f, g.section)}</span>
                   <span className="store-name">{name}</span>
                   {port && <span className="store-port">{port}</span>}
                   <span className="store-blurb">{blurb(f)}</span>
