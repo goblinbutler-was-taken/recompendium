@@ -303,9 +303,11 @@ if (!app.requestSingleInstanceLock()) {
     if (tray && !tray.isDestroyed()) tray.destroy();
     if (win && !win.isDestroyed()) win.destroy();
     s.server.closeAllConnections();
+    // app.exit, not a second app.quit: a quit called from inside the first one's will-quit is ignored, which left a
+    // windowless process holding the single-instance lock (so the app then wouldn't start again).
     void Promise.race([s.close(), new Promise((r) => setTimeout(r, 2_000))]).finally(() => {
       closed = true;
-      app.quit();
+      app.exit(0);
     });
   });
 
