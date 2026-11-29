@@ -13641,6 +13641,151 @@
         }
       ],
       "notes": "Dump: the same decrypted PS4 dump FOLDER (not a PKG or .fpkg) as SpartanPort: CUSA01623 (US; EU CUSA01715 also works) with the 01.02 update copied over the base game, the folder holding eboot.bin, sce_module and sce_sys. Any other eboot.bin stops with 'YOUR GAME IS NOT VERSION 1.02'. The launcher hands the folder over with --game-dir.\nSaves and settings live INSIDE the dump folder, in <dump>\\_rehooked_ (settings\\config.cfg, saves\\, shader_cache\\, gow3.log), not in the install folder, so back that folder up before deleting or replacing the dump. On first launch it offers to import saves from shadPS4 or SpartanPort.\nFirst run: a one-time step copies the shipped shader recipes into <dump>\\_rehooked_\\shader_cache (never over an existing file, which grows as you play); press Play again. The first few launches show a shader preparation screen.\nUpdates: at every start it checks api.github.com for a newer release and asks; answer No (that tag is written to _rehooked_\\settings\\skipped-release.txt) and let Recompendium update it. Its own updater does verify the download's SHA-256. There is no switch to turn the check off.\nNeeds an AVX2 CPU (Haswell / Ryzen 1000 or newer; the AVX1 zip is only for older CPUs) and a Vulkan 1.3 GPU.\nNot a recompilation: it runs the PS4 code on a trimmed shadPS4 system layer and renderer (GPL-2.0-or-later, stated in the README; no LICENSE file at the root). Release zips are built by GitHub Actions on tag pushes and hold only gow3.exe, a debug .cmd, licences and the shader-recipe file: no game code or assets. shadPS4 online features are compiled in but off and never enabled. Alpha, new builds almost daily.\nAudited 2026-11-28: low-medium. docs/audits/group-36.md."
+    },
+    {
+      "slug": "nfsu2",
+      "title": "Need for Speed: Underground 2 (Overbright)",
+      "console": "PC",
+      "artName": "Need for Speed: Underground 2",
+      "pitch": "A from-scratch Rust remake of NFS Underground 2 that plays like the original, adding 4K, ultrawide, any frame rate and optional ray tracing.",
+      "exePath": "overbright.exe",
+      "args": [],
+      "repo": "j0braun/overbright",
+      "asset": "^overbright-[\\d.]+-windows-x86_64\\.zip$",
+      "preserve": [
+        "portable.txt",
+        "portable",
+        "data"
+      ],
+      "configFiles": [
+        {
+          "label": "Overbright settings",
+          "path": "%LocalAppData%\\Overbright\\options.txt",
+          "format": "txt"
+        },
+        {
+          "label": "Game folder Overbright remembers",
+          "path": "%LocalAppData%\\Overbright\\game-root.txt",
+          "format": "txt"
+        }
+      ],
+      "roms": [],
+      "savesDir": "%LocalAppData%\\Overbright\\NFS Underground 2",
+      "modsDir": "%LocalAppData%\\Overbright",
+      "logsDir": "%LocalAppData%\\Overbright\\logs",
+      "notes": "Overbright 0.7.1: Need for Speed Underground 2 (PC, 2004) reimplemented from scratch in Rust and wgpu, ported from and checked against the original SPEED2.EXE. By default it plays like the original; every upgrade (resolutions up to 4K and ultrawide, any frame rate with the world still stepped at 60 Hz, lamp shadows, ambient occlusion, screen-space or ray-traced reflections, volumetric fog, supersampling) is off until you turn it on. Career, Quick Race, Customize, free roam in Bayview and replays are in; online and LAN are not.\nGame files: your own PC copy from a disc release (any region), patched to version 1.2 (EA's official 1.2 update installed over the disc install). It's not sold on Steam or GOG, so there's no store entry and nothing for Recompendium to hand over. overbright.exe finds the game by itself: the registry's Install Dir (HKLM\\SOFTWARE\\WOW6432Node\\EA Games\\Need for Speed Underground 2), Program Files (x86)\\EA GAMES\\Need for Speed Underground 2, then its own folder and the one above it. Otherwise it asks once for the folder holding GLOBAL, FRONTEND and TRACKS and remembers it in game-root.txt. To force a folder, add env NFSU2_ROOT=<folder> to this entry. Only the data files are read: SPEED2.EXE is never run or read, so the copy-protected disc exe is fine, and nothing is ever written into the game folder.\nChecking 1.2: the launcher's check screen (or game.exe --check-game <folder>, read only) compares GLOBAL\\GlobalB.lzc and eight other key files with the 1.2 release's sizes and hashes and says \"Version: ... version 1.2 - recognised\". Reference: GlobalB.lzc is 5,145,778 bytes (SHA-256 ad015fdb...6e90); the unprotected 1.2 SPEED2.EXE it was traced on is 4,788,224 bytes (SHA-256 8f6a9ae2...a297), the European copy-protected 1.2 one 5,987,978 bytes. A different file is only a warning (another edition or modded). Only the European English 1.2 data was tested; a North American install is recognised by its CARS folder but is untested.\nWindows is experimental: the author tested it only under Wine, never on a Windows PC, and on some Windows 11 PCs the launcher closes a second after it opens (issue #19, open). Needs Windows 10/11 x64 and a Vulkan driver (Direct3D 12 is an untested fallback). Unsigned, so SmartScreen may warn. The first start opens a 1280x960 window; set full screen in the launcher's Settings. Holding Shift or Ctrl at start shows the launcher when it's set to skip it.\nFiles: settings (options.txt, game-root.txt), logs, crash reports and screenshots in %LOCALAPPDATA%\\Overbright; profiles in %LOCALAPPDATA%\\Overbright\\NFS Underground 2; a rebuildable cache in %LOCALAPPDATA%\\Overbright\\cache. Original saves are imported (copied) on the launcher's Saves page. A portable.txt beside overbright.exe keeps everything in data\\ here instead (kept on updates). Texture mods you own (TexMod .tpf, TexWizard packs, the HD HUD mod) are added on the launcher's Mods page; it ships and downloads none. The release also holds a map editor and Overbright Studio (previews).\nNetwork: none. The programs import no network library (no Winsock or WinHTTP), and the source has no update check, telemetry or downloads; the launcher only opens links you click.\nGPL-3.0, written largely with Claude by its author. Audited 2026-11-29: low-medium risk. docs/audits/group-37.md."
+    },
+    {
+      "slug": "parasiteeve",
+      "title": "Parasite Eve (Parasite Eve PC)",
+      "console": "PS1",
+      "artName": "Parasite Eve",
+      "pitch": "Square's 1998 survival RPG rebuilt natively from its decompilation: widescreen, HD backgrounds, 60 Hz smoothing and a randomizer.",
+      "exePath": "parasite-eve-pc.exe",
+      "args": [
+        "--portable"
+      ],
+      "repo": "khasinski/parasite-eve-pc",
+      "asset": "^Parasite-Eve-\\d[\\d.]*-windows-x86_64(-experimental)?\\.zip$",
+      "preserve": [
+        "userdata",
+        "logs",
+        "lang"
+      ],
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings (graphics, controls, audio, disc paths)",
+          "path": "userdata\\parasite-eve.toml",
+          "format": "toml"
+        },
+        {
+          "label": "Mod settings",
+          "path": "userdata\\pe_mods.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Parasite Eve (USA) Disc 1 (SLUS-00662), .cue + .bin or .chd",
+          "ids": [
+            "SLUS-00662"
+          ],
+          "names": [
+            "parasite eve disc 1"
+          ],
+          "ext": [
+            "cue",
+            "chd",
+            "bin",
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "--game",
+              "%ROM%"
+            ]
+          }
+        },
+        {
+          "label": "Parasite Eve (USA) Disc 2 (SLUS-00668), .cue + .bin or .chd",
+          "ids": [
+            "SLUS-00668"
+          ],
+          "names": [
+            "parasite eve disc 2"
+          ],
+          "ext": [
+            "cue",
+            "chd",
+            "bin",
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "--disc2",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "userdata\\memory-cards",
+      "modsDir": "userdata\\mods",
+      "logsDir": "logs",
+      "notes": "Discs: Parasite Eve (USA) Disc 1 SLUS-00662 and Disc 2 SLUS-00668, as .cue + .bin (keep the .cue beside its .bin), a bare MODE2/2352 .bin, a 2048-byte .iso or a .chd (first track must be data, as chdman createcd makes). The launcher passes Disc 1 with --game and Disc 2 with --disc2; Disc 2 is optional at start (the game asks for it by name when needed, or add it later under Escape > Disc). The game reads the images directly every start (no extraction) and identifies each disc by its FMV1\\PEDISC01.IDF / FMV2\\PEDISC02.IDF marker files, not by hash. The Japanese discs (SLPS-01230/01231) also work but play as the Japanese release; never mix discs from the two releases.\nWhat it is: the matching decompilation of the original game compiled natively on the PsyZ PlayStation runtime (Direct3D 12 renderer), not an emulator; no BIOS. The exe contains the decompiled game code, so its builds are never copied to an archive repo. Beta; the author marks the Windows build experimental. The first launch opens the game's own setup pages before the game. Escape opens graphics/controls/audio/disc settings; F1 opens PE Enhancements, the Randomizer (six-digit seed, before New Game; it turns the other mods off) and Language. Enter is START.\nEverything stays beside the exe: --portable puts settings (userdata\\parasite-eve.toml), memory cards (userdata\\memory-cards), quick saves, pe_mods.ini and the HD backgrounds in userdata\\; logs and crash reports in logs\\; your .pelang language packs in lang\\.\nNetwork: no update check, no telemetry. Only when you pick Escape > Mods > Background pack does it download the optional HD backgrounds from pe.polanka.ovh (the project's pack host; sends the game version, platform and a random download ID), SHA-256 checked before install. A screenshot webhook upload exists but does nothing unless you set an upload URL yourself. The zip also carries a recomplauncher.json for another launcher; Recompendium ignores it.\nHand-built and hand-uploaded by khasinski (account from 2011; about 10,900 commits in seven weeks, so very likely agent-assisted, with outside contributors), SHA256SUMS in each release; no licence chosen yet (LICENSE.md says all rights reserved), unsigned. Defender found nothing in the exe. Audited 2026-11-29: low-medium (hand-built, no licence, experimental Windows build). docs/audits/group-37.md."
+    },
+    {
+      "slug": "soldieroffortune",
+      "title": "Soldier of Fortune (openMERC)",
+      "console": "PC",
+      "artName": "Soldier of Fortune",
+      "store": {
+        "gog": "1828104558"
+      },
+      "exePath": "openMerc.exe",
+      "args": [
+        "-cddir",
+        "%GameInstall%"
+      ],
+      "repo": "sidreshot/openMERC",
+      "asset": "^openMERC-[0-9.]+-win32\\.zip$",
+      "preserve": [
+        "openmerc/user",
+        "openmerc/hd"
+      ],
+      "configFiles": [
+        {
+          "label": "openMERC config",
+          "path": "openmerc\\user\\config.cfg",
+          "format": "txt"
+        }
+      ],
+      "roms": [],
+      "savesDir": "openmerc\\user\\save",
+      "modsDir": "openmerc\\hd",
+      "logsDir": "openmerc\\user",
+      "notes": "openMERC 0.2.5, an open-source (GPL v2) clean-room engine for Soldier of Fortune on Yamagi Quake II: any resolution, widescreen HUD and menus, an OpenGL 3.2 renderer with optional modern effects, OpenAL sound. It plays the .pak data of your GOG Soldier of Fortune: Platinum Edition (product 1828104558, GOG's installer is already 1.07F hotfix) or a retail CD patched to 1.07f. Not sold on Steam.\nWork in progress: the engine, renderer and menus work and all 32 campaign maps load, but openMERC's own game logic (enemy AI, some scripted scenes, some weapon details) is unfinished. The author tested the 1.07f CD; GOG is 'expected to work, not yet tested'.\nUnlike openMERC's README (unpack into the game folder), the launcher keeps it in its own folder and passes -cddir <GOG install>, the engine's documented switch for the game folder; base\\*.pak is read from there and nothing is written to the GOG folder. If it can't find base\\pak0.pak it asks for a disc image instead: check that the GOG folder holds base\\pak0.pak.\nSettings, saves (.sof), screenshots (F11, JPEG), logs and rebaked lightmaps go to openmerc\\user here. omlight.exe re-bakes each map's lighting in the background on its first load (about 30 s); the new light shows from the next load.\nSaves of the original game can't be loaded (shown greyed out), and the other way round. Multiplayer is openMERC-to-openMERC only, not 1.07f servers. Every start opens a GameSpy query socket (Windows Firewall may ask); heartbeats to the community masters (master.sofvault.org, master.333networks.com) only go out when you host with public 1, and the server browser asks them only when opened. No updater, no telemetry. The disc-image download path needs an om_image.url file that release builds don't have.\nHD textures: put a pack's .pak (e.g. sofhd2024.pak from sof1.org) in openmerc\\hd and turn on Video > Picture Quality > HD Textures. Free camera: om_freecam in the console (~).\nThe zip bundles its own 32-bit VC++ runtime DLLs. Needs OpenGL 3.2.\nUndo: delete this folder.\nAudited 2026-11-29: low-medium. docs/audits/group-37.md.",
+      "pitch": "Raven's gory 2000 shooter on a new open-source engine: widescreen, any resolution and modern lighting, water and effects."
     }
   ]
 }
