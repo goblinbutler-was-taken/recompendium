@@ -1,4 +1,5 @@
 // Recompendium's Electron main process: one window over the local web UI, a tray icon, and the server in-process.
+import dns from 'node:dns';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -12,6 +13,11 @@ const PREFERRED_PORT = 43170;
 const BACKGROUND = '#0d0e12'; // --bg in the UI, so the window is never white while it loads
 /** npm run dev: the UI comes from Vite (hot reload) and the server must sit on the port Vite proxies to. */
 const devUrl = process.env.RECOMPENDIUM_DEV_URL;
+
+// Connections try IPv4 first and fall back between address families quickly: on a VPN or network without working
+// IPv6, an IPv6 address first in line made downloads hang for the whole connect timeout and fail ("fetch failed").
+dns.setDefaultResultOrder('ipv4first');
+net.setDefaultAutoSelectFamily(true);
 
 // Same data folder as the dev server and CLIs (%APPDATA%\Recompendium); set before anything reads userData.
 app.setPath('userData', where.dataDir());

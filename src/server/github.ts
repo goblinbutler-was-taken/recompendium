@@ -198,7 +198,9 @@ export class GitHubClient {
       const message = (e as Error).message;
       // Keep serving a stale success rather than an error (e.g. offline or rate-limited).
       if (hit?.release) return hit.release;
-      if (!(e instanceof RateLimitError)) {
+      // GitHub's own answers (404, no matching release) are remembered for a while; a network failure (fetch throws a
+      // TypeError: offline, VPN reconnecting, a timeout) is not, so the next try really asks again.
+      if (!(e instanceof RateLimitError) && !(e instanceof TypeError)) {
         this.cache[key] = { fetchedAt: this.now(), error: message };
         await this.saveCache();
       }

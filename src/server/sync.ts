@@ -63,6 +63,15 @@ const nonEmptyDir = (p: string) => fs.readdir(p).then((e) => e.length > 0, () =>
 
 const exists = (p: string) => fs.stat(p).then(() => true, () => false);
 
+/** Node's fetch says only "fetch failed": add the reason underneath (a timeout, a refused connection, DNS). */
+export function withCause(e: unknown): string {
+  const err = e as Error & { cause?: { code?: string; message?: string; errors?: { code?: string; address?: string }[] } };
+  const c = err.cause;
+  if (!c) return err.message;
+  const tried = c.errors?.map((x) => `${x.address ?? '?'} ${x.code ?? ''}`.trim()).join(', ');
+  return `${err.message}: ${c.code ?? ''} ${c.message ?? ''}${tried ? ` [tried ${tried}]` : ''}`.replace(/\s+/g, ' ').trim();
+}
+
 interface BlockedBuild {
   asset: string;
   tag: string;
@@ -186,8 +195,8 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
     const builds = mirror ? await mirror.list(slug).catch(() => []) : [];
     if (!builds[0]) {
       if (game.discontinued) return result('skipped', `Discontinued (${game.discontinued}), so there is no release left to install.`);
-      if (!lib.archiveRepo) return result('error', `Couldn't get the latest release: ${(e as Error).message}`);
-      return result('error', `Upstream unavailable (${(e as Error).message}) and no archived copy to fall back on.`);
+      if (!lib.archiveRepo) return result('error', `Couldn't get the latest release: ${withCause(e)}`);
+      return result('error', `Upstream unavailable (${withCause(e)}) and no archived copy to fall back on.`);
     }
     archived = builds[0];
     ({ release, asset } = fromMirror(archived));
@@ -272,7 +281,7 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
       await fs.writeFile(metaFile, JSON.stringify(meta, null, 2) + '\n', 'utf8');
     } catch (e) {
       if (e instanceof AntivirusBlockedError) return blocked(e.message);
-      return result('error', (e as Error).message);
+      return result('error', withCause(e));
     }
   } else if (needsInstall) {
     // Re-verify before installing from the cache.
