@@ -80,7 +80,7 @@ let origin = '';
 let quitting = false;
 
 function showWindow(): void {
-  if (!win) return;
+  if (!win || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
@@ -291,14 +291,19 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     quitting = true;
   });
-  // Stop the server cleanly. Games keep running: they're started detached (see src/server/processes.ts).
+  // Stop the server, then exit. Games keep running: they're started detached (see src/server/processes.ts).
+  // The tray icon and window go first so Quit takes effect at once, and the page's open requests are cut instead of
+  // waited for: a slow request (a library scan, a GitHub call) used to hold the close until a second Quit.
   let closed = false;
   app.on('will-quit', (e) => {
     if (closed || !server) return;
     e.preventDefault();
     const s = server;
     server = null;
-    void s.close().finally(() => {
+    if (tray && !tray.isDestroyed()) tray.destroy();
+    if (win && !win.isDestroyed()) win.destroy();
+    s.server.closeAllConnections();
+    void Promise.race([s.close(), new Promise((r) => setTimeout(r, 2_000))]).finally(() => {
       closed = true;
       app.quit();
     });
