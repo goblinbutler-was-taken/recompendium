@@ -5722,36 +5722,39 @@
     },
     {
       "slug": "smo",
-      "title": "Super Mario Odyssey (Power Moon Recomp)",
+      "title": "Super Mario Odyssey (Super Odyssey PC Recomp)",
       "console": "Switch",
       "artName": "Super Mario Odyssey",
-      "exePath": "PowerMoonRecomp.exe",
-      "args": [],
-      "repo": "zzzarathustra-dev/power-moon-recomp",
-      "asset": "^Power_Moon_Recomp-[\\d.]+-windows\\.zip$",
-      "source": {
-        "gitlab": "https://gitlab.com"
+      "pitch": "A full native PC port of Super Mario Odyssey 1.0.0 or 1.4.1, built on your PC from your own dump; replaces the dead Power Moon Recomp.",
+      "exePath": "SuperOdysseyRecomp.exe",
+      "args": [
+        "--play"
+      ],
+      "env": {
+        "ODYSSEY_NO_UPDATE_CHECK": "1"
       },
+      "repo": "Simon3Sarkis/super-odyssey-pc-recomp",
+      "asset": "^Super\\.Odyssey\\.PC\\.Recomp-[\\d.]+-windows\\.zip$",
       "preserve": [
         "extracted",
         "save",
         "cache",
         "mods",
-        "fonts",
-        "powermoon.ini",
-        "PowerMoonRecomp.log"
+        "settings.ini",
+        "data-folder.txt",
+        "SuperOdysseyRecomp.log"
       ],
-      "afterUpdate": "The first start after an update may show \"Getting the game code ready for this version\": it rebuilds the game code from the files it already copied (a few minutes, nothing to pick), then prepares the shaders again (1-2 minutes). Game files, saves, settings and mods stay.",
+      "afterUpdate": "If the new version needs it, the first start rebuilds the game code from the files already in extracted\\ (a few minutes) and prepares the shaders again, by itself. Game files, saves, settings and mods stay.",
       "configFiles": [
         {
           "label": "Settings",
-          "path": "powermoon.ini",
+          "path": "settings.ini",
           "format": "ini"
         }
       ],
       "roms": [
         {
-          "label": "Super Mario Odyssey 1.0.0 (decrypted exefs + romfs folders, no update)",
+          "label": "Super Mario Odyssey 1.0.0, or 1.4.1 with the update applied (decrypted exefs + full romfs folders)",
           "ids": [
             "0100000000010000"
           ],
@@ -5762,14 +5765,24 @@
           ],
           "ext": [
             "dir"
-          ]
+          ],
+          "provide": {
+            "setup": {
+              "exe": "SuperOdysseyRecomp.exe",
+              "args": [
+                "--prepare",
+                "--game",
+                "%ROM%"
+              ],
+              "unless": "extracted\\romfs.bin"
+            }
+          }
         }
       ],
       "savesDir": "save",
       "modsDir": "mods",
       "logsDir": "",
-      "notes": "Dump: Super Mario Odyssey (title 0100000000010000) version 1.0.0, the base game with no update, as decrypted, extracted folders: exefs\\ (main, main.npdm, sdk, and subsdk0 for the videos; main's build ID starts 3ca12dfaaf9c82da) and romfs\\ (about 5.2 GB; an update's partial romfs is refused). NSP/XCI/NSZ files are not read and no keys are used. It is one worldwide release, so a US dump fits. You have no Super Mario Odyssey dump yet: dump the base game from your Switch and extract ExeFS and RomFS without the update applied.\nOn first launch press Choose game folder and pick the folder that holds exefs\\ and romfs\\. Setup copies exefs, builds extracted\\romfs.bin (about 5 GB) and recompiles the game code on your PC with the bundled zig and Python: a few minutes, about 7 GB free. A small window then precompiles the shaders (1-2 minutes) and the game starts; later starts are immediate.\nEverything is kept beside the exe: save\\, powermoon.ini, cache\\, PowerMoonRecomp.log, mods\\ (each mod in its own folder, mods\\<name>\\romfs\\...; code mods don't work) and fonts\\ (optional: your console's system fonts). F1 or Esc opens the menu (resolution, FSR 1, ultrawide, 120 fps frame interpolation, controls).\nNeeds Windows 10 or 11, an AVX2 CPU, a Vulkan 1.3 GPU and 8 GB RAM (16 recommended). AMD and Intel GPUs have open graphics bugs.\nNo network use at all: no update check, no telemetry, no online play.\nReleases are on GitLab, where the zip is an upload linked from the release notes and is checked against the SHA-256 printed there. Audited 2026-11-10: low-medium risk. The bundled Zig 0.17.0, Python 3.12.10 (PSF-signed), the capstone/unicorn/lz4 wheels and the MSYS2 DLLs are byte-identical to their official releases and every shipped script equals the tag, but the exe and FFmpeg are built and uploaded by hand by one anonymous author whose accounts are days old (GitHub closed the first one about 11 hours after it was created). Built on LAS Recomp, mostly with Claude. docs/audits/group-18.md.",
-      "discontinued": "2026-11-15: the GitLab project and its account are gone"
+      "notes": "Dump: Super Mario Odyssey (title 0100000000010000), version 1.0.0 (the base game, no update) or 1.4.1 with the update already applied (its full romfs, not only the update's), as decrypted, extracted folders: exefs\\ (main, main.npdm, sdk, subsdk0) and romfs\\ (StageData, SystemData...; about 5.5 GB). One worldwide release, so a US dump fits. 1.4.1 is newer in this port and less tested; 1.0.0 is the safer pick.\nThe first launch runs the game's own setup step (--prepare): it copies exefs and romfs into extracted\\, builds extracted\\romfs.bin and recompiles the game code for your PC with the bundled tools (a few minutes, about 12 GB free). The shaders are then prepared once on the start of the game (several minutes). Keep the install folder as the program's own folder: picking another one in the game's installer moves the data and saves there.\nEverything is kept beside the exe: extracted\\ (your game data and the built code; never share it), save\\, cache\\ (shaders), settings.ini, SuperOdysseyRecomp.log and mods\\ (RomFS mods only, mods\\<name>\\romfs\\...; code mods can't work). F1 or Esc opens the menu (resolution up to 4K+, DLSS/FSR/XeSS, 60-240 FPS, ultrawide, gyro, rebinding). Online features of the game don't work.\nNeeds Windows 10 or 11 (x64), a Vulkan 1.3 GPU with a current driver, 8 GB RAM (16 recommended; 8 GB laptops with integrated graphics can run out of graphics memory). AVX2 is recommended, older CPUs work but slower. Unsigned, so SmartScreen may warn; Defender may flag it with an !ml guess.\nNetwork: a background update check against GitHub's releases API at start (turned off here with ODYSSEY_NO_UPDATE_CHECK=1; the setting is check_updates in settings.ini), Discord activity over local IPC only if you turn it on (off by default), and an optional Brazilian Portuguese fan translation download that only starts after you confirm. No telemetry.\nBuilt on Power Moon Recomp and LAS Recomp (MIT). Audited 2026-11-28: low-medium risk. docs/audits/group-36.md."
     },
     {
       "slug": "pla",
