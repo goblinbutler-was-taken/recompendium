@@ -233,7 +233,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
    * share an emulator's install) on Emulation; store-bought PC games on PC + mods; ports on Recomps.
    */
   function sectionOf(lib: Library, game: Game, depth = 0): Section {
-    if (autoSlugs.has(game.slug) || game.kind === 'emulator' || lib.emulated.some((e) => e.emulator === game.slug)) return 'emulation';
+    if (autoSlugs.has(game.slug) || game.kind === 'emulator' || game.kind === 'emulated' || lib.emulated.some((e) => e.emulator === game.slug)) return 'emulation';
     const owner = game.sharesInstall && depth < 3 ? lib.games.find((g) => g.slug === game.sharesInstall) : undefined;
     if (owner) return sectionOf(lib, owner, depth + 1);
     if (game.kind === 'pc' || game.store) return 'pc';

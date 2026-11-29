@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import type { GameView, UpdateStatus } from '../shared/api';
-import { INSTALL_FILTERS, LIB_VIEWS, type InstallFilter, type LibView } from './libraryView';
 import { artUrl, consoleHue, formatAgo, formatClock } from './ui';
 
 export type SortMode = 'recent' | 'az';
@@ -21,10 +20,9 @@ interface Props {
   consoles: string[];
   filter: string;
   onFilter: (c: string) => void;
-  view: LibView;
-  onView: (v: LibView) => void;
-  installFilter: InstallFilter;
-  onInstallFilter: (f: InstallFilter) => void;
+  /** Show only starred games. */
+  favoritesOnly: boolean;
+  onFavoritesOnly: (on: boolean) => void;
   /** Shown when the view and filters leave nothing. */
   emptyText: string;
   /** Row got focus or a click: show its details. */
@@ -66,24 +64,6 @@ export function GameList(p: Props) {
     <aside className="lib-list" aria-label="Games">
       <div className="lib-tools">
         <input type="search" placeholder={`Search ${p.games.length} games`} value={p.query} onChange={(e) => p.onQuery(e.target.value)} aria-label="Search games" />
-        {/* Below the search box: arrow keys don't leave a text field, so the D-pad / arrows reach it from the list. */}
-        <div className="seg lib-view" role="group" aria-label="Show">
-          {LIB_VIEWS.map((v) => (
-            <button key={v.id} className={p.view === v.id ? 'selected' : ''} aria-pressed={p.view === v.id} onClick={() => p.onView(v.id)}>
-              {v.id === 'favorites' && <span aria-hidden>★ </span>}
-              {v.label}
-            </button>
-          ))}
-        </div>
-        <div className="lib-tools-row">
-          <select value={p.installFilter} onChange={(e) => p.onInstallFilter(e.target.value as InstallFilter)} aria-label="Installed or not">
-            {INSTALL_FILTERS.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </div>
         <div className="lib-tools-row">
           <select value={p.filter} onChange={(e) => p.onFilter(e.target.value)} aria-label="Console">
             {p.consoles.map((c) => (
@@ -92,6 +72,14 @@ export function GameList(p: Props) {
               </option>
             ))}
           </select>
+          <button
+            className={`chip fav-toggle${p.favoritesOnly ? ' selected' : ''}`}
+            aria-pressed={p.favoritesOnly}
+            title="Show only your starred games"
+            onClick={() => p.onFavoritesOnly(!p.favoritesOnly)}
+          >
+            ★
+          </button>
           <div className="seg" role="group" aria-label="Sort">
             <button className={p.sort === 'recent' ? 'selected' : ''} aria-pressed={p.sort === 'recent'} onClick={() => p.onSort('recent')}>
               Recent
@@ -103,7 +91,7 @@ export function GameList(p: Props) {
         </div>
       </div>
       <div className="lib-rows" ref={listRef}>
-        {p.groups.length === 0 && <p className="muted lib-empty">{p.query || p.filter !== 'All' || p.installFilter !== 'any' ? 'No games match.' : p.emptyText}</p>}
+        {p.groups.length === 0 && <p className="muted lib-empty">{p.query || p.filter !== 'All' || p.favoritesOnly ? 'No games match.' : p.emptyText}</p>}
         {p.groups.map((g) => (
           <section key={g.title} className="lib-group" aria-label={g.title}>
             <h2 className="lib-group-title">

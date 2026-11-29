@@ -75,9 +75,10 @@ export const CatalogGame = z.strictObject({
   console: z.string().min(1),
   /**
    * Which page the tile is on. Usually derived: "emulator" for emulators (and games launched through one), "pc" for
-   * store-bought PC games with mods, otherwise a port.
+   * store-bought PC games with mods, otherwise a port. "emulated" is one game running on an emulator built into it
+   * (a single-game GBA emulator, a PS4 game on shadPS4's core): it sits on the Emulation page, not with the recomps.
    */
-  kind: z.enum(['port', 'pc', 'emulator']).optional(),
+  kind: z.enum(['port', 'pc', 'emulator', 'emulated']).optional(),
   coverImage: optionalPath,
   /** Name used to find box art / screenshots on libretro-thumbnails (defaults to title), e.g. "Donkey Kong 64". */
   artName: optionalPath,

@@ -5,17 +5,21 @@ import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { hasSavedView, inView, matchesInstall, saveInstallFilter, saveView, savedInstallFilter, savedView, type InstallFilter, type LibView } from './libraryView';
+import { owned, saveFavoritesOnly, savedFavoritesOnly, starred } from './libraryView';
 import { useNavigation } from './nav';
 import { FirstRun, SettingsDialog } from './Setup';
+import { Store } from './Store';
 import { SyncPanel, isProblem } from './SyncPanel';
 import { Verify } from './Verify';
 import { Wizard } from './Wizard';
 
-const PAGES: { id: Section; label: string; empty: string }[] = [
-  { id: 'recomps', label: 'Recomps', empty: 'No ports here yet. Press “+ Add game” to add one of your own.' },
+/** Library pages hold what you installed; the Store holds everything else. */
+type Page = Section | 'store';
+const PAGES: { id: Page; label: string; empty: string }[] = [
+  { id: 'recomps', label: 'Recomps', empty: 'No recomps installed yet.' },
+  { id: 'emulation', label: 'Emulation', empty: 'No emulators or emulated games installed yet.' },
   { id: 'pc', label: 'PC + mods', empty: 'No PC games with mods yet.' },
-  { id: 'emulation', label: 'Emulation', empty: 'No emulators in the catalog yet.' },
+  { id: 'store', label: 'Store', empty: '' },
 ];
 
 const HINT_KEY = 'hint:star-and-install';
@@ -26,7 +30,7 @@ const hintDismissed = () => {
     return false;
   }
 };
-const pageFromHash = (): Section => (PAGES.find((p) => `#${p.id}` === window.location.hash)?.id ?? 'recomps');
+const pageFromHash = (): Page => (PAGES.find((p) => `#${p.id}` === window.location.hash)?.id ?? 'recomps');
 
 const byRecent = (a: GameView, b: GameView) =>
   (b.stats.lastPlayed ?? '').localeCompare(a.stats.lastPlayed ?? '') || a.game.title.localeCompare(b.game.title);
@@ -68,9 +72,9 @@ export function App() {
   const [updates, setUpdates] = useState<Record<string, UpdateStatus>>({});
   const [checking, setChecking] = useState(false);
   const [filter, setFilter] = useState('All');
-  const [page, setPageState] = useState<Section>(pageFromHash);
-  // Each page keeps its own console filter; the page lives in the URL (#recomps, #pc, #emulation) so a reload keeps it.
-  const setPage = useCallback((p: Section) => {
+  const [page, setPageState] = useState<Page>(pageFromHash);
+  // Each page keeps its own console filter; the page lives in the URL (#recomps, #pc, #emulation, #store) so a reload keeps it.
+  const setPage = useCallback((p: Page) => {
     setPageState(p);
     setFilter('All');
     history.replaceState(null, '', `#${p}`);
@@ -85,17 +89,11 @@ export function App() {
   }, []);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [query, setQuery] = useState('');
-  // My games (installed or starred) / Favorites / All, kept per browser.
-  const [view, setViewState] = useState<LibView>(savedView);
-  const setView = useCallback((v: LibView) => {
-    setViewState(v);
-    saveView(v);
-  }, []);
-  // Installed / Not installed, on top of the view; kept per browser too.
-  const [installFilter, setInstallFilterState] = useState<InstallFilter>(savedInstallFilter);
-  const setInstallFilter = useCallback((f: InstallFilter) => {
-    setInstallFilterState(f);
-    saveInstallFilter(f);
+  // Library pages: only starred games when on (kept per browser).
+  const [favoritesOnly, setFavoritesOnlyState] = useState(savedFavoritesOnly);
+  const setFavoritesOnly = useCallback((on: boolean) => {
+    setFavoritesOnlyState(on);
+    saveFavoritesOnly(on);
   }, []);
   const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem('sort') as SortMode) || 'recent');
   useEffect(() => {
@@ -106,7 +104,7 @@ export function App() {
     }
   }, [sort]);
   // The selected game per page (its main entry; a variant pick is remembered separately).
-  const [selected, setSelected] = useState<Partial<Record<Section, string>>>({});
+  const [selected, setSelected] = useState<Partial<Record<Page, string>>>({});
   const [variantTick, setVariantTick] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -242,25 +240,27 @@ export function App() {
   }, [refresh, anyRunning]);
 
   // Another port of a game (variantOf) has no tile of its own: the main entry's page switches between them.
-  const onPage = useMemo(() => lib?.games.filter((g) => g.section === page && !g.variantOf) ?? [], [lib, page]);
-  // The tiles of this page in the chosen view (My games / Favorites / All).
-  const shows = useCallback((g: GameView, all: GameView[]) => inView(g, view, all) && matchesInstall(g, installFilter, all), [view, installFilter]);
+  // Library pages hold the tiles you installed (a port of them); the Store holds the rest.
+  const tiles = useMemo(() => lib?.games.filter((g) => !g.variantOf) ?? [], [lib]);
+  const storeTiles = useMemo(() => tiles.filter((g) => !owned(g, lib?.games ?? [])), [tiles, lib]);
+  const onPage = useMemo(() => (page === 'store' ? [] : tiles.filter((g) => g.section === page && owned(g, lib?.games ?? []))), [tiles, page, lib]);
+  const shows = useCallback((g: GameView, all: GameView[]) => !favoritesOnly || starred(g, all), [favoritesOnly]);
   const inViewOnPage = useMemo(() => onPage.filter((g) => shows(g, lib?.games ?? [])), [onPage, shows, lib]);
   const counts = useMemo(
     () =>
       Object.fromEntries(
-        PAGES.map((p) => [p.id, lib?.games.filter((g) => g.section === p.id && !g.variantOf && shows(g, lib.games)).length ?? 0]),
+        PAGES.map((p) => [p.id, p.id === 'store' ? storeTiles.length : tiles.filter((g) => g.section === p.id && owned(g, lib?.games ?? [])).length]),
       ),
-    [lib, shows],
+    [tiles, storeTiles, lib],
   );
-  // Nothing of yours yet (a fresh install): open on All, without making that your saved choice.
-  const hasMine = !!lib?.games.some((g) => g.installed || g.favorite);
+  // Nothing installed yet (a fresh install): open on the Store.
+  const hasMine = !!lib?.games.some((g) => g.installed);
   const viewChecked = useRef(false);
   useEffect(() => {
     if (!lib || lib.error || lib.needsSetup || viewChecked.current) return;
     viewChecked.current = true;
-    if (!hasSavedView() && !lib.games.some((g) => g.installed || g.favorite)) setViewState('all');
-  }, [lib]);
+    if (!lib.games.some((g) => g.installed)) setPage('store');
+  }, [lib, setPage]);
   const consoles = useMemo(
     () => ['All', ...[...new Set(inViewOnPage.flatMap((g) => [g.game.console, ...(g.variants ?? []).map((v) => lib?.games.find((x) => x.game.slug === v.slug)?.game.console ?? g.game.console)]))].sort()],
     [inViewOnPage, lib],
@@ -394,10 +394,43 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown.map((g) => g.game.slug).join(), sort, lib]);
   const flat = groups.flatMap((g) => g.games);
-  const mainSlug = flat.some((g) => g.game.slug === selected[page]) ? selected[page] : flat[0]?.game.slug;
-  const mainView = flat.find((g) => g.game.slug === mainSlug);
+  // In the Store nothing is picked until you open a card (it then shows in a panel beside the grid).
+  const mainSlug = page === 'store' ? (storeTiles.some((g) => g.game.slug === selected.store) || lib?.games.some((g) => g.game.slug === selected.store) ? selected.store : undefined) : flat.some((g) => g.game.slug === selected[page]) ? selected[page] : flat[0]?.game.slug;
+  const mainView = page === 'store' ? tiles.find((g) => g.game.slug === mainSlug) : flat.find((g) => g.game.slug === mainSlug);
   const detailSlug = mainView ? chosenVariant(mainView) : undefined;
   const detailView = lib?.games.find((g) => g.game.slug === detailSlug);
+
+  // A game's page, in the library's detail pane or the Store's side panel.
+  const renderDetail = (dv: GameView) => (
+    <GameDetail
+      view={dv}
+      update={updates[dv.game.slug]}
+      now={now}
+      archiveRepo={lib?.archiveRepo}
+      autoUpdate={lib?.autoUpdate}
+      syncRunning={syncRunning}
+      syncingThis={syncRunning && (!sync?.slugs?.length || sync.slugs.includes(dv.game.slug))}
+      onSync={() => startSync([dv.game.slug], true)}
+      onSwitch={(slug) => {
+        rememberVariant(dv.variantOf ?? dv.game.slug, slug);
+        setVariantTick((n) => n + 1);
+      }}
+      onEditConfig={(index) => push({ kind: 'config', slug: dv.game.slug, index })}
+      onChanged={refresh}
+      toast={toast}
+      // A tile stands for all ports of its game, so the star goes on the main entry.
+      favorite={!!mainView?.favorite}
+      onFavorite={async (on) => {
+        if (!mainView) return;
+        try {
+          await api.favorite(mainView.game.slug, on);
+          await refresh();
+        } catch (e) {
+          toast((e as Error).message, 'error');
+        }
+      }}
+    />
+  );
 
   const renderLayer = (l: Layer) => {
     if (l.kind === 'config') return <ConfigEditor slug={l.slug} index={l.index} onClose={pop} toast={toast} />;
@@ -446,9 +479,9 @@ export function App() {
         <FirstRun
           onDone={(notes) => {
             for (const n of notes) toast(n);
-            // Nothing is installed yet, so "My games" would be empty: start on the whole catalog.
+            // Nothing is installed yet: start in the Store.
             viewChecked.current = true;
-            setViewState('all');
+            setPage('store');
             void refresh();
           }}
         />
@@ -535,8 +568,8 @@ export function App() {
       {lib && !lib.error && !hasMine && !hintHidden && (
         <div className="banner hint">
           <span>
-            <strong>Nothing installed yet.</strong> Browse the catalog, star ☆ the games you care about, then press <strong>Install</strong> on a game’s
-            page. Recompendium installs the port; the game files come from your own copy.
+            <strong>Nothing installed yet.</strong> Browse the <strong>Store</strong>, open a game and press <strong>Install</strong>. Recompendium
+            installs the port; the game files come from your own copy.
           </span>
           <button className="ghost" onClick={dismissHint}>
             Got it
@@ -544,9 +577,24 @@ export function App() {
         </div>
       )}
 
-      {lib && !lib.error && onPage.length === 0 ? (
-        <main>
+      {lib && !lib.error && page === 'store' ? (
+        <div className={`store-page${detailView ? ' with-detail' : ''}`}>
+          <Store games={storeTiles} all={lib.games} face={face} selected={mainSlug} onOpen={(slug) => setSelected((s) => ({ ...s, store: slug }))} />
+          {detailView && (
+            <aside className="store-drawer" key={detailSlug} aria-label={detailView.game.title}>
+              <button className="ghost store-close" onClick={() => setSelected((s) => ({ ...s, store: undefined }))} aria-label="Close">
+                ✕
+              </button>
+              {renderDetail(detailView)}
+            </aside>
+          )}
+        </div>
+      ) : lib && !lib.error && onPage.length === 0 ? (
+        <main className="empty-page">
           <p className="empty">{PAGES.find((p) => p.id === page)!.empty}</p>
+          <button className="primary" onClick={() => setPage('store')}>
+            Browse the Store
+          </button>
         </main>
       ) : (
         <div className="lib">
@@ -564,55 +612,14 @@ export function App() {
             consoles={consoles}
             filter={filter}
             onFilter={setFilter}
-            view={view}
-            onView={setView}
-            installFilter={installFilter}
-            onInstallFilter={setInstallFilter}
-            emptyText={
-              installFilter !== 'any'
-                ? 'No games match.'
-                : view === 'all'
-                ? 'No games match.'
-                : view === 'favorites'
-                  ? 'No favorites here yet. Star a game on its page to add it.'
-                  : 'None of your games are here yet. Pick All to browse the catalog, star what you like, then press Install on its page.'
-            }
+            favoritesOnly={favoritesOnly}
+            onFavoritesOnly={setFavoritesOnly}
+            emptyText="No favorites here yet. Star a game on its page to add it."
             onSelect={(slug) => setSelected((s) => ({ ...s, [page]: slug }))}
             onEnter={() => document.querySelector<HTMLElement>('.gd [data-autofocus]:not(:disabled)')?.focus()}
           />
           <main className="lib-detail" key={detailSlug}>
-            {detailView ? (
-              <GameDetail
-                view={detailView}
-                update={updates[detailView.game.slug]}
-                now={now}
-                archiveRepo={lib?.archiveRepo}
-                autoUpdate={lib?.autoUpdate}
-                syncRunning={syncRunning}
-                syncingThis={syncRunning && (!sync?.slugs?.length || sync.slugs.includes(detailView.game.slug))}
-                onSync={() => startSync([detailView.game.slug], true)}
-                onSwitch={(slug) => {
-                  rememberVariant(detailView.variantOf ?? detailView.game.slug, slug);
-                  setVariantTick((n) => n + 1);
-                }}
-                onEditConfig={(index) => push({ kind: 'config', slug: detailView.game.slug, index })}
-                onChanged={refresh}
-                toast={toast}
-                // A tile stands for all ports of its game, so the star goes on the main entry.
-                favorite={!!mainView?.favorite}
-                onFavorite={async (on) => {
-                  if (!mainView) return;
-                  try {
-                    await api.favorite(mainView.game.slug, on);
-                    await refresh();
-                  } catch (e) {
-                    toast((e as Error).message, 'error');
-                  }
-                }}
-              />
-            ) : (
-              lib && <p className="empty">No games match.</p>
-            )}
+            {detailView ? renderDetail(detailView) : lib && <p className="empty">No games match.</p>}
           </main>
         </div>
       )}

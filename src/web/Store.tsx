@@ -1,0 +1,156 @@
+import { useMemo, useState } from 'react';
+import type { GameView, Section } from '../shared/api';
+import { starred } from './libraryView';
+import { artUrl, consoleHue } from './ui';
+
+/** The Store: every game you haven't installed yet, as cards to browse. Picking one opens its page to install it. */
+interface Props {
+  /** Store tiles: main entries with no installed port. */
+  games: GameView[];
+  all: GameView[];
+  /** The port a tile shows (your pick, else the recommended one). */
+  face: (v: GameView) => GameView;
+  selected?: string;
+  onOpen: (slug: string) => void;
+}
+
+type Sort = 'az' | 'new' | 'console';
+const CATEGORIES: { id: Section | 'all'; label: string }[] = [
+  { id: 'all', label: 'Everything' },
+  { id: 'recomps', label: 'Recomps' },
+  { id: 'emulation', label: 'Emulation' },
+  { id: 'pc', label: 'PC + mods' },
+];
+
+// "Majora's Mask (Zelda 64: Recompiled)" -> the game, then the port
+function split(title: string): { name: string; port?: string } {
+  const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(title);
+  return m ? { name: m[1]!, port: m[2] } : { name: title };
+}
+
+/** One line about the project (the catalog's pitch; notes are install details, not a description). */
+const blurb = (v: GameView): string => v.game.pitch ?? '';
+
+const monogram = (t: string) =>
+  t
+    .replace(/[^A-Za-z0-9 ]/g, ' ')
+    .split(' ')
+    .filter((w) => w && !/^(and|the|of|a)$/i.test(w))
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('');
+
+export function Store({ games, all, face, selected, onOpen }: Props) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Section | 'all'>('all');
+  const [consoleFilter, setConsoleFilter] = useState('All');
+  const [onlyStarred, setOnlyStarred] = useState(false);
+  const [onlyReady, setOnlyReady] = useState(false);
+  const [sort, setSort] = useState<Sort>('az');
+
+  const order = useMemo(() => new Map(all.map((g, i) => [g.game.slug, i])), [all]);
+  const inCategory = games.filter((g) => category === 'all' || g.section === category);
+  const consoles = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const g of inCategory) n.set(face(g).game.console, (n.get(face(g).game.console) ?? 0) + 1);
+    return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [inCategory, face]);
+  const q = query.trim().toLowerCase();
+  // Your dump is already in a ROM folder for every part the game needs.
+  const ready = (v: GameView) => v.roms.length > 0 && v.roms.every((r) => r.match || r.imported || /optional/i.test(r.label));
+  const shown = inCategory
+    .filter((g) => {
+      const f = face(g);
+      if (consoleFilter !== 'All' && f.game.console !== consoleFilter) return false;
+      if (onlyStarred && !starred(g, all)) return false;
+      if (onlyReady && !ready(f)) return false;
+      return !q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''} ${f.game.pitch ?? ''}`.toLowerCase().includes(q);
+    })
+    .sort((a, b) => {
+      const fa = face(a), fb = face(b);
+      if (sort === 'new') return (order.get(b.game.slug) ?? 0) - (order.get(a.game.slug) ?? 0);
+      if (sort === 'console') return fa.game.console.localeCompare(fb.game.console) || fa.game.title.localeCompare(fb.game.title);
+      return split(fa.game.title).name.localeCompare(split(fb.game.title).name);
+    });
+
+  return (
+    <section className="store" aria-label="Store">
+      <div className="store-tools">
+        <input type="search" placeholder={`Search ${games.length} games you don't have yet`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the store" />
+        <div className="seg" role="group" aria-label="Category">
+          {CATEGORIES.map((c) => (
+            <button key={c.id} className={category === c.id ? 'selected' : ''} aria-pressed={category === c.id} onClick={() => (setCategory(c.id), setConsoleFilter('All'))}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <button className={`chip${onlyStarred ? ' selected' : ''}`} aria-pressed={onlyStarred} onClick={() => setOnlyStarred(!onlyStarred)} title="Only games you starred">
+          ★ Starred
+        </button>
+        <button className={`chip${onlyReady ? ' selected' : ''}`} aria-pressed={onlyReady} onClick={() => setOnlyReady(!onlyReady)} title="Only games whose dump is already in your ROM folders">
+          ✓ Dump found
+        </button>
+        <label className="store-sort">
+          <span className="muted small">Sort</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+            <option value="az">A–Z</option>
+            <option value="new">Newest in the catalog</option>
+            <option value="console">Console</option>
+          </select>
+        </label>
+      </div>
+      <div className="store-consoles" role="group" aria-label="Console">
+        <button className={`chip${consoleFilter === 'All' ? ' selected' : ''}`} onClick={() => setConsoleFilter('All')}>
+          All consoles <span className="muted">{inCategory.length}</span>
+        </button>
+        {consoles.map(([c, n]) => (
+          <button key={c} className={`chip${consoleFilter === c ? ' selected' : ''}`} style={{ '--hue': consoleHue(c) } as React.CSSProperties} onClick={() => setConsoleFilter(c)}>
+            {c} <span className="muted">{n}</span>
+          </button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p className="empty">{games.length ? 'Nothing matches.' : 'You have everything in the catalog installed.'}</p>
+      ) : (
+        <div className="store-grid">
+          {shown.map((g) => {
+            const f = face(g);
+            const { name, port } = split(f.game.title);
+            return (
+              <button
+                key={g.game.slug}
+                className={`store-card${g.game.slug === selected ? ' selected' : ''}`}
+                style={{ '--hue': consoleHue(f.game.console) } as React.CSSProperties}
+                onClick={() => onOpen(g.game.slug)}
+              >
+                <span className="store-art">
+                  {f.hasCover ? (
+                    <>
+                      {/* Box art is any shape: the whole cover over a blurred fill of itself. */}
+                      <img className="store-fill" src={artUrl(f, 'cover')} alt="" loading="lazy" aria-hidden />
+                      <img className="store-cover" src={artUrl(f, 'cover')} alt="" loading="lazy" />
+                    </>
+                  ) : (
+                    <span className="store-mono">{monogram(name)}</span>
+                  )}
+                  <span className="store-console">{f.game.console}</span>
+                  {starred(g, all) && <span className="store-star" aria-label="Starred">★</span>}
+                </span>
+                <span className="store-text">
+                  <span className="store-name">{name}</span>
+                  {port && <span className="store-port">{port}</span>}
+                  <span className="store-blurb">{blurb(f)}</span>
+                  <span className="store-badges">
+                    {ready(f) && <span className="badge ok">✓ Dump found</span>}
+                    {g.variants && <span className="badge">{g.variants.length} versions</span>}
+                    {f.game.discontinued && <span className="badge warn">Discontinued</span>}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

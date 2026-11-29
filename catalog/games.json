@@ -1338,7 +1338,8 @@
       "savesDir": "user\\savedata",
       "modsDir": "user\\mods",
       "logsDir": "out\\logs",
-      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA03627 (US) or CUSA03745 (EU), with the 01.03 update copied over the base game (about 25 GB; the folder holding eboot.bin). Put it in the ROM folder; the launcher finds it by its param.sfo and starts it directly. Without it, the game's own launcher opens and you pick the folder there.\nOptional: libSceNgs2.sprx from your console's firmware in system_lib\\ for native audio.\nNot a recompilation: it runs the PS4 code with stand-in system libraries. The Windows build is labelled \"not yet tested in game\" by its author. New releases ship several times a day. Its own update checker is off by default; leave it off and let Recompendium handle updates."
+      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA03627 (US) or CUSA03745 (EU), with the 01.03 update copied over the base game (about 25 GB; the folder holding eboot.bin). Put it in the ROM folder; the launcher finds it by its param.sfo and starts it directly. Without it, the game's own launcher opens and you pick the folder there.\nOptional: libSceNgs2.sprx from your console's firmware in system_lib\\ for native audio.\nNot a recompilation: it runs the PS4 code with stand-in system libraries. The Windows build is labelled \"not yet tested in game\" by its author. New releases ship several times a day. Its own update checker is off by default; leave it off and let Recompendium handle updates.",
+      "kind": "emulated"
     },
     {
       "slug": "las",
@@ -7564,7 +7565,8 @@
       "savesDir": "",
       "modsDir": "%APPDATA%\\the-oracles-project\\mods",
       "logsDir": "",
-      "notes": "ROMs: The Legend of Zelda: Oracle of Ages (USA) GBC, SHA-1 880374FB..., and Oracle of Seasons (USA), SHA-1 BA126829...; either one is enough. Optional: the Europe ROMs (Ages 9F2DFF3C..., Seasons 360B9408...) unlock French, German, Italian, Spanish and EU English. The launcher passes nothing: --rom would skip the home screen and run one game in Faithful without a pause menu. On first run choose each ROM on its game's Cartridge page (Choose ROM...); paths are remembered in settings.txt.\nThe game's save (.sav) and savestates (F5/F7, .state) go beside the selected ROM file. Settings and Lua mods live in %APPDATA%\\the-oracles-project. Fan games (Gifts of Kinomi, Moonrise Regalia, Temple of Seasons) need their own BPS patch. It checks GitHub for updates at launch (update_check=off in settings.txt turns it off). Unsigned exe, so SmartScreen may warn.\nNot a recompilation: the unmodified ROM runs in an emulator core (SameBoy, or mGBA's GB core), with a native host adding the widescreen view and options. The README says it was developed with AI assistance."
+      "notes": "ROMs: The Legend of Zelda: Oracle of Ages (USA) GBC, SHA-1 880374FB..., and Oracle of Seasons (USA), SHA-1 BA126829...; either one is enough. Optional: the Europe ROMs (Ages 9F2DFF3C..., Seasons 360B9408...) unlock French, German, Italian, Spanish and EU English. The launcher passes nothing: --rom would skip the home screen and run one game in Faithful without a pause menu. On first run choose each ROM on its game's Cartridge page (Choose ROM...); paths are remembered in settings.txt.\nThe game's save (.sav) and savestates (F5/F7, .state) go beside the selected ROM file. Settings and Lua mods live in %APPDATA%\\the-oracles-project. Fan games (Gifts of Kinomi, Moonrise Regalia, Temple of Seasons) need their own BPS patch. It checks GitHub for updates at launch (update_check=off in settings.txt turns it off). Unsigned exe, so SmartScreen may warn.\nNot a recompilation: the unmodified ROM runs in an emulator core (SameBoy, or mGBA's GB core), with a native host adding the widescreen view and options. The README says it was developed with AI assistance.",
+      "kind": "emulated"
     },
     {
       "slug": "zeldaoracle-seasons",
@@ -8284,7 +8286,8 @@
       "savesDir": "data\\user\\savedata",
       "modsDir": "data\\mods",
       "logsDir": "data\\logs",
-      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA36381 (Asia) at app version 01.04, the base game with the 1.04 English update merged: the folder holding eboot.bin, sce_module, sce_sys and the .CPK files (about 7 GB). Other regions (US, EU, Japan) and versions are refused. The launcher cannot hand the folder over: on first start the program asks for it in a folder dialog, checks title and version, and installs it into data\\game (hard links when it is on the same drive, otherwise a 7 GB copy with a progress window). Later starts go straight into the game.\nNeeds a Vulkan 1.3 GPU; busy scenes are CPU-bound, so single-core speed matters.\nNot a recompilation: it runs the PS4 code directly with stand-in system libraries and shadPS4's video core. Work in progress: played through chapter 1 only. Its own updater is ON by default and asks at every start; turn off Check for Updates (Options > PC, or the Insert menu) and let Recompendium handle updates. Recompendium ignores the rolling \"latest\" test pre-release. Repo is about 10 days old; most recent commits come from claude/ branches with Claude as co-author (AI-assisted). Release zips are built by GitHub Actions with SHA256SUMS and include no game files."
+      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA36381 (Asia) at app version 01.04, the base game with the 1.04 English update merged: the folder holding eboot.bin, sce_module, sce_sys and the .CPK files (about 7 GB). Other regions (US, EU, Japan) and versions are refused. The launcher cannot hand the folder over: on first start the program asks for it in a folder dialog, checks title and version, and installs it into data\\game (hard links when it is on the same drive, otherwise a 7 GB copy with a progress window). Later starts go straight into the game.\nNeeds a Vulkan 1.3 GPU; busy scenes are CPU-bound, so single-core speed matters.\nNot a recompilation: it runs the PS4 code directly with stand-in system libraries and shadPS4's video core. Work in progress: played through chapter 1 only. Its own updater is ON by default and asks at every start; turn off Check for Updates (Options > PC, or the Insert menu) and let Recompendium handle updates. Recompendium ignores the rolling \"latest\" test pre-release. Repo is about 10 days old; most recent commits come from claude/ branches with Claude as co-author (AI-assisted). Release zips are built by GitHub Actions with SHA256SUMS and include no game files.",
+      "kind": "emulated"
     },
     {
       "slug": "gow3",
@@ -8341,7 +8344,8 @@
       "savesDir": "user\\savedata",
       "modsDir": "mods",
       "logsDir": "user",
-      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA01623 (US) with the 01.02 update copied over the base game: the folder holding eboot.bin, sce_module and sce_sys. 01.00 was also tested; the built-in patches are written for the 01.02 eboot.bin (SHA-256 d85c8135...). Put it in the ROM folder; the launcher finds it by its param.sfo and starts it directly. A game folder you pick later in SpartanPort's own launcher wins over the one handed over.\nNeeds a CPU with AVX and a Vulkan 1.3 GPU.\nNot a recompilation: it runs the PS4 code with stand-in system libraries and shadPS4's video core (the bloodborne_pc family, like The Last Guardian). Repo is about 3 weeks old and ships new builds almost daily. Release zips since 2.5.0 are built by GitHub Actions with a .sha256 file and include no game files. Its own updater is off by default; leave it off (on Windows it doesn't check the download's hash) and let Recompendium handle updates. Discord Rich Presence is off by default."
+      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA01623 (US) with the 01.02 update copied over the base game: the folder holding eboot.bin, sce_module and sce_sys. 01.00 was also tested; the built-in patches are written for the 01.02 eboot.bin (SHA-256 d85c8135...). Put it in the ROM folder; the launcher finds it by its param.sfo and starts it directly. A game folder you pick later in SpartanPort's own launcher wins over the one handed over.\nNeeds a CPU with AVX and a Vulkan 1.3 GPU.\nNot a recompilation: it runs the PS4 code with stand-in system libraries and shadPS4's video core (the bloodborne_pc family, like The Last Guardian). Repo is about 3 weeks old and ships new builds almost daily. Release zips since 2.5.0 are built by GitHub Actions with a .sha256 file and include no game files. Its own updater is off by default; leave it off (on Windows it doesn't check the download's hash) and let Recompendium handle updates. Discord Rich Presence is off by default.",
+      "kind": "emulated"
     },
     {
       "slug": "infamous-ss",
@@ -8398,7 +8402,8 @@
       "savesDir": "user\\savedata",
       "modsDir": "user\\mods",
       "logsDir": "out\\logs",
-      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA00223 (US), base game 1.00 with the 1.07 update copied over it (about 33 GB; the folder holding eboot.bin, sce_module and sce_sys). The program refuses any eboot.bin other than 1.07's. Put it in the ROM folder; the launcher finds it by its param.sfo and starts it directly. Without it, the game's own launcher opens and you pick the folder there. No console firmware files are needed.\nNeeds a Vulkan 1.3 GPU (6 GB of VRAM recommended); 20-30 FPS is typical on an RTX 2060. AMD RX 580/Polaris cards crash on Windows (there is an experimental workaround in its launcher).\nNot a recompilation: it runs the PS4 code with stand-in system libraries and shadPS4's video core, on the same core as The Last Guardian. Playable but in development. If you move its data folder in its launcher, the saves follow %APPDATA%\\inFAMOUS-PC\\launcher.json instead of user\\. Its own update checker is off by default; leave it off and let Recompendium handle updates. Release zips are built by GitHub Actions with SHA256SUMS and include no game files."
+      "notes": "Dump: a decrypted PS4 dump FOLDER (not a PKG) of CUSA00223 (US), base game 1.00 with the 1.07 update copied over it (about 33 GB; the folder holding eboot.bin, sce_module and sce_sys). The program refuses any eboot.bin other than 1.07's. Put it in the ROM folder; the launcher finds it by its param.sfo and starts it directly. Without it, the game's own launcher opens and you pick the folder there. No console firmware files are needed.\nNeeds a Vulkan 1.3 GPU (6 GB of VRAM recommended); 20-30 FPS is typical on an RTX 2060. AMD RX 580/Polaris cards crash on Windows (there is an experimental workaround in its launcher).\nNot a recompilation: it runs the PS4 code with stand-in system libraries and shadPS4's video core, on the same core as The Last Guardian. Playable but in development. If you move its data folder in its launcher, the saves follow %APPDATA%\\inFAMOUS-PC\\launcher.json instead of user\\. Its own update checker is off by default; leave it off and let Recompendium handle updates. Release zips are built by GitHub Actions with SHA256SUMS and include no game files.",
+      "kind": "emulated"
     },
     {
       "slug": "lod",
@@ -10707,7 +10712,8 @@
       "savesDir": "userdata\\saves",
       "modsDir": "",
       "logsDir": "",
-      "notes": "ROM: Metroid Fusion (USA) GBA, game code AMTE, revision 0, SHA-1 CA33F434... Overdumped, trimmed or copier-headered files are fixed in memory and then checked against that hash; Europe, Japan, iQue and hacks are refused. No BIOS needed (a GBA BIOS dump is optional, for the boot logo, under Settings > Game > BIOS). The launcher passes the ROM as the first argument, which starts the game straight away; the ROM file is never copied or changed.\nA single-game GBA runtime (its own ARM7TDMI interpreter, PPU/APU and HLE BIOS) with Fusion-specific extras: 16:10 and 16:9 widescreen that shows more of each room, Redux Mode quality-of-life tweaks (skip the intro, fast text and doors, map counts), cheats, auto Morph Ball, ten save-state slots with thumbnails, 2x/4x fast forward, 10 s rewind, rumble, save import from RetroArch/mGBA/VBA-M. F1 or Esc opens the settings menu, F11 fullscreen, Page Up/Down save/load state, Tab fast forward, backtick rewind.\nThe release is a bare versioned exe: a hidden one-line setup makes portable.txt (so everything stays in userdata\\ beside the exe: settings.ini, saves\\<rom sha1>.sav, states\\), writes updates.check = 0 into userdata\\settings.ini the first time, and copies the exe to MetroFuse.exe; it runs again after each update.\nNetwork: an update check on start (GitHub releases; it asks before installing and checks the download against SHA256SUMS.txt and GitHub's digest), turned off by updates.check = 0 (Settings > Updates), and optional RetroAchievements after you sign in (the token goes to Windows Credential Manager). No telemetry. MIT, built and published by GitHub Actions from the tag, unsigned; one author, mostly AI-co-written commits. Audited 2026-11-27: low. docs/audits/group-31.md."
+      "notes": "ROM: Metroid Fusion (USA) GBA, game code AMTE, revision 0, SHA-1 CA33F434... Overdumped, trimmed or copier-headered files are fixed in memory and then checked against that hash; Europe, Japan, iQue and hacks are refused. No BIOS needed (a GBA BIOS dump is optional, for the boot logo, under Settings > Game > BIOS). The launcher passes the ROM as the first argument, which starts the game straight away; the ROM file is never copied or changed.\nA single-game GBA runtime (its own ARM7TDMI interpreter, PPU/APU and HLE BIOS) with Fusion-specific extras: 16:10 and 16:9 widescreen that shows more of each room, Redux Mode quality-of-life tweaks (skip the intro, fast text and doors, map counts), cheats, auto Morph Ball, ten save-state slots with thumbnails, 2x/4x fast forward, 10 s rewind, rumble, save import from RetroArch/mGBA/VBA-M. F1 or Esc opens the settings menu, F11 fullscreen, Page Up/Down save/load state, Tab fast forward, backtick rewind.\nThe release is a bare versioned exe: a hidden one-line setup makes portable.txt (so everything stays in userdata\\ beside the exe: settings.ini, saves\\<rom sha1>.sav, states\\), writes updates.check = 0 into userdata\\settings.ini the first time, and copies the exe to MetroFuse.exe; it runs again after each update.\nNetwork: an update check on start (GitHub releases; it asks before installing and checks the download against SHA256SUMS.txt and GitHub's digest), turned off by updates.check = 0 (Settings > Updates), and optional RetroAchievements after you sign in (the token goes to Windows Credential Manager). No telemetry. MIT, built and published by GitHub Actions from the tag, unsigned; one author, mostly AI-co-written commits. Audited 2026-11-27: low. docs/audits/group-31.md.",
+      "kind": "emulated"
     },
     {
       "slug": "mzm",
@@ -10795,7 +10801,8 @@
       "savesDir": "userdata\\saves",
       "modsDir": "",
       "logsDir": "",
-      "notes": "ROM: Metroid: Zero Mission (USA) GBA, game code BMXE, revision 0, SHA-1 5DE8536A... Overdumped, trimmed or copier-headered files are fixed in memory and then checked against that hash; the European and Japanese releases, the prototypes, iQue and hacks are refused. No BIOS needed (a GBA BIOS dump is optional, for the boot logo, under Settings > Game > BIOS). The launcher passes the ROM as the first argument, which starts the game straight away; the ROM file is never copied or changed.\nThe same single-game GBA runtime as MetroFuse (its own ARM7TDMI interpreter, PPU/APU and HLE BIOS), with Zero Mission extras: 16:10 and 16:9 widescreen, Redux Mode quality-of-life tweaks (after Metroid Zero Mission Redux, applied in memory), cheats, ten save-state slots with thumbnails, 2x/4x fast forward, 10 s rewind, rumble, save import from RetroArch/mGBA/VBA-M. F1 or Esc opens the settings menu, F11 fullscreen, Page Up/Down save/load state, Tab fast forward, backtick rewind.\nThe release is a bare versioned exe: a hidden one-line setup makes portable.txt (so everything stays in userdata\\\\ beside the exe: settings.ini, saves\\\\, states\\\\), writes updates.check = 0 into userdata\\\\settings.ini the first time, and copies the exe to MetroZero.exe; it runs again after each update.\nNetwork: an update check on start (GitHub releases; it asks before installing and checks the download against SHA256SUMS.txt and GitHub's digest), turned off by updates.check = 0 (Settings > Updates), and optional RetroAchievements after you sign in (the token goes to Windows Credential Manager). No telemetry. MIT, built and published by GitHub Actions from the tag, unsigned; same author as MetroFuse, mostly AI-co-written commits. Audited 2026-11-27: low. docs/audits/group-31.md."
+      "notes": "ROM: Metroid: Zero Mission (USA) GBA, game code BMXE, revision 0, SHA-1 5DE8536A... Overdumped, trimmed or copier-headered files are fixed in memory and then checked against that hash; the European and Japanese releases, the prototypes, iQue and hacks are refused. No BIOS needed (a GBA BIOS dump is optional, for the boot logo, under Settings > Game > BIOS). The launcher passes the ROM as the first argument, which starts the game straight away; the ROM file is never copied or changed.\nThe same single-game GBA runtime as MetroFuse (its own ARM7TDMI interpreter, PPU/APU and HLE BIOS), with Zero Mission extras: 16:10 and 16:9 widescreen, Redux Mode quality-of-life tweaks (after Metroid Zero Mission Redux, applied in memory), cheats, ten save-state slots with thumbnails, 2x/4x fast forward, 10 s rewind, rumble, save import from RetroArch/mGBA/VBA-M. F1 or Esc opens the settings menu, F11 fullscreen, Page Up/Down save/load state, Tab fast forward, backtick rewind.\nThe release is a bare versioned exe: a hidden one-line setup makes portable.txt (so everything stays in userdata\\\\ beside the exe: settings.ini, saves\\\\, states\\\\), writes updates.check = 0 into userdata\\\\settings.ini the first time, and copies the exe to MetroZero.exe; it runs again after each update.\nNetwork: an update check on start (GitHub releases; it asks before installing and checks the download against SHA256SUMS.txt and GitHub's digest), turned off by updates.check = 0 (Settings > Updates), and optional RetroAchievements after you sign in (the token goes to Windows Credential Manager). No telemetry. MIT, built and published by GitHub Actions from the tag, unsigned; same author as MetroFuse, mostly AI-co-written commits. Audited 2026-11-27: low. docs/audits/group-31.md.",
+      "kind": "emulated"
     },
     {
       "slug": "fe8",
@@ -10889,7 +10896,8 @@
       "savesDir": "%APPDATA%\\z2rs",
       "modsDir": "",
       "logsDir": "%APPDATA%\\z2rs",
-      "notes": "ROM: Zelda II: The Adventure of Link (USA) NES, the No-Intro dump. The game checks the ROM body after the 16-byte iNES header (SHA-1 11333ADB..., CRC32 BA322865), so any header works; other dumps and regions are refused. The launcher matches it by name and passes it with --rom, which boots straight into the game; the file is read in place, never copied.\nA reconstruction in Rust (MIT): your ROM runs in its own 6502 interpreter, and every routine that has been rewritten in Rust (listed in the repo's ports.toml) runs natively instead, checked frame by frame against the original in a reference emulator. No ROM bytes are in the program; graphics, maps, text and music are read from your ROM. Extras: 16:10/16:9/21:9 widescreen with real scenery in the margins, HD graphics packs, local or online two-player co-op, ten save-state slots, fast-forward, a randomizer, optional enhancements and new areas. O opens the in-game options menu; F5/F7 save/load state, F6 next slot, Tab fast-forward, P pause, F11 or Alt+Enter fullscreen, Esc quits when windowed. z2rs-launcher.exe in the game folder sets widescreen, HD packs, co-op, enhancements and the randomizer; it writes the same settings file, and the game remembers the last ROM.\nSettings, battery saves, save states (savestate<n>.z2snap) and the log z2-native.log live in %APPDATA%\\z2rs.\nNetwork: none unless you choose online co-op, which uses WebRTC through a signalling server (the launcher fills in the public wss://signal.z2rs.com; z2-signal.exe in the archive hosts your own) and Google's public STUN servers. No update check, no telemetry. Discord status (your area, levels and lives, through the local Discord app) is turned off here with --no-discord; drop that argument to show it. Built and published by GitHub Actions from the tag, unsigned. Audited 2026-11-27: low. docs/audits/group-31.md."
+      "notes": "ROM: Zelda II: The Adventure of Link (USA) NES, the No-Intro dump. The game checks the ROM body after the 16-byte iNES header (SHA-1 11333ADB..., CRC32 BA322865), so any header works; other dumps and regions are refused. The launcher matches it by name and passes it with --rom, which boots straight into the game; the file is read in place, never copied.\nA reconstruction in Rust (MIT): your ROM runs in its own 6502 interpreter, and every routine that has been rewritten in Rust (listed in the repo's ports.toml) runs natively instead, checked frame by frame against the original in a reference emulator. No ROM bytes are in the program; graphics, maps, text and music are read from your ROM. Extras: 16:10/16:9/21:9 widescreen with real scenery in the margins, HD graphics packs, local or online two-player co-op, ten save-state slots, fast-forward, a randomizer, optional enhancements and new areas. O opens the in-game options menu; F5/F7 save/load state, F6 next slot, Tab fast-forward, P pause, F11 or Alt+Enter fullscreen, Esc quits when windowed. z2rs-launcher.exe in the game folder sets widescreen, HD packs, co-op, enhancements and the randomizer; it writes the same settings file, and the game remembers the last ROM.\nSettings, battery saves, save states (savestate<n>.z2snap) and the log z2-native.log live in %APPDATA%\\z2rs.\nNetwork: none unless you choose online co-op, which uses WebRTC through a signalling server (the launcher fills in the public wss://signal.z2rs.com; z2-signal.exe in the archive hosts your own) and Google's public STUN servers. No update check, no telemetry. Discord status (your area, levels and lives, through the local Discord app) is turned off here with --no-discord; drop that argument to show it. Built and published by GitHub Actions from the tag, unsigned. Audited 2026-11-27: low. docs/audits/group-31.md.",
+      "kind": "emulated"
     },
     {
       "slug": "mariotennis",
@@ -11146,7 +11154,8 @@
         }
       ],
       "savesDir": "userdata\\saves",
-      "notes": "ROM: Mario & Luigi: Superstar Saga (USA) GBA, game code A88E, revision 0, SHA-1 7C303CDD... Headered, trimmed or overdumped copies of that dump are cleaned in memory; other regions and hacks are refused. The launcher passes it with --game, which boots straight into the game; it is read where it is, never copied. No BIOS needed.\nSuperSaga is a single-game GBA emulator (interpreter + HLE BIOS) with widescreen, save states (F9, Page Up/Down), rewind, fast forward, cheats and optional RetroAchievements. F1 or Esc opens the settings, F11 fullscreen.\nInstall: the release is a bare versioned exe; a one-time setup copies it to SuperSaga.exe, turns on portable mode (portable.txt) and writes userdata\\settings.ini with updates.check = 0. It runs again after each update to refresh SuperSaga.exe and keeps your settings. Saves in userdata\\saves (<sha1>.sav, 8 KiB; saves from mGBA, VBA-M and RetroArch can be imported), states in userdata\\states.\nNetwork: an update check on start (off through updates.check = 0) and RetroAchievements only after you sign in. Written with AI help, CI-built releases. Audited 2026-11-27: low. docs/audits/group-31.md."
+      "notes": "ROM: Mario & Luigi: Superstar Saga (USA) GBA, game code A88E, revision 0, SHA-1 7C303CDD... Headered, trimmed or overdumped copies of that dump are cleaned in memory; other regions and hacks are refused. The launcher passes it with --game, which boots straight into the game; it is read where it is, never copied. No BIOS needed.\nSuperSaga is a single-game GBA emulator (interpreter + HLE BIOS) with widescreen, save states (F9, Page Up/Down), rewind, fast forward, cheats and optional RetroAchievements. F1 or Esc opens the settings, F11 fullscreen.\nInstall: the release is a bare versioned exe; a one-time setup copies it to SuperSaga.exe, turns on portable mode (portable.txt) and writes userdata\\settings.ini with updates.check = 0. It runs again after each update to refresh SuperSaga.exe and keeps your settings. Saves in userdata\\saves (<sha1>.sav, 8 KiB; saves from mGBA, VBA-M and RetroArch can be imported), states in userdata\\states.\nNetwork: an update check on start (off through updates.check = 0) and RetroAchievements only after you sign in. Written with AI help, CI-built releases. Audited 2026-11-27: low. docs/audits/group-31.md.",
+      "kind": "emulated"
     },
     {
       "slug": "mtf-s2",
@@ -11600,7 +11609,8 @@
       "savesDir": "userdata\\saves",
       "modsDir": "",
       "logsDir": "",
-      "notes": "ROM: Castlevania: Circle of the Moon (USA) GBA, game code AAME rev 0, SHA-1 D661B01E... (trimmed or headered dumps are fixed in memory; other regions and hacks are refused). The launcher passes it on the command line, which starts the game directly; the file is never copied. A GBA BIOS is optional (boot animation only, Settings > Game > BIOS).\nNot a recompilation: a GBA emulator built for this one game, with 16:9 widescreen, screen effects, 10 save-state slots, rewind, fast forward and cheats. F1 or Esc opens the settings.\nThe release is a versioned bare exe: a one-time setup moves it to CircleMoon.exe and turns on portable mode, so saves (userdata\\saves), states and settings stay in the game folder; after an update the setup runs again by itself. Import an emulator .sav in the settings.\nNetwork: the built-in updater is switched off in userdata\\settings.ini (updates.check = 0) so only the launcher updates it; RetroAchievements is optional and keeps its login in Windows Credential Manager. Audited 2026-11-27: low-medium. docs/audits/group-31.md."
+      "notes": "ROM: Castlevania: Circle of the Moon (USA) GBA, game code AAME rev 0, SHA-1 D661B01E... (trimmed or headered dumps are fixed in memory; other regions and hacks are refused). The launcher passes it on the command line, which starts the game directly; the file is never copied. A GBA BIOS is optional (boot animation only, Settings > Game > BIOS).\nNot a recompilation: a GBA emulator built for this one game, with 16:9 widescreen, screen effects, 10 save-state slots, rewind, fast forward and cheats. F1 or Esc opens the settings.\nThe release is a versioned bare exe: a one-time setup moves it to CircleMoon.exe and turns on portable mode, so saves (userdata\\saves), states and settings stay in the game folder; after an update the setup runs again by itself. Import an emulator .sav in the settings.\nNetwork: the built-in updater is switched off in userdata\\settings.ini (updates.check = 0) so only the launcher updates it; RetroAchievements is optional and keeps its login in Windows Credential Manager. Audited 2026-11-27: low-medium. docs/audits/group-31.md.",
+      "kind": "emulated"
     },
     {
       "slug": "waverace64",
@@ -12841,6 +12851,577 @@
       "logsDir": "%LocalAppData%\\JSRF Unleashed",
       "pitch": "Ready-made build that plays straight from your US .iso, no local build; early, Windows build tested only under Wine; US standalone disc only.",
       "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), prebuilt: the release contains the game's own code machine-translated to native code (no game data), so it is not archived.\nDump: the standalone USA (NTSC-U) disc only (title ID 5345000A); European, Japanese and the Sega GT 2002 + JSRF combo disc are refused (it checks the image and says what it is). This launcher passes your .iso; the first start asks where to keep settings: answer No (your user profile), so the image is unpacked once (about 3 GB, a minute or two) into %LocalAppData%\\JSRF Unleashed\\<image name> and not into the install folder. Yes makes it portable (portable.txt) and puts everything, saves included, beside the exe.\nSaves: UDATA inside the unpacked game folder; settings, shader cache and last-run.log in %LocalAppData%\\JSRF Unleashed. Saves from an Xbox, xemu or Cxbx-Reloaded need re-signing with the project's tools\\jsrf_save_resign.py. Up to 6x resolution, 16:9 and 21:9, SMAA/MSAA, right-stick camera (F7), map selector (F6), photo mode (hold Back). Needs OpenGL 3.3.\nStatus: playable early; the start of the story is the most tested, later areas little; the Windows build is tested only under Wine. Known issue: an occasional disc error screen during a load.\nNetwork: none found (no update check, telemetry or network code in the exes). Releases are uploaded by hand by a small 2023 account; unsigned. MIT licence (xemu audio parts LGPL-2.1). Audited 2026-11-28: low. docs/audits/group-35.md."
+    },
+    {
+      "slug": "spiderman-ps1",
+      "title": "Spider-Man (OpenSpideyPS1)",
+      "console": "PS1",
+      "artName": "Spider-Man",
+      "pitch": "Neversoft's 2000 PS1 Spider-Man recompiled to native C# with RecompOne: widescreen, modern renderer, Dreamcast models and 84 extra suits.",
+      "exePath": "SpiderMan.exe",
+      "args": [],
+      "repo": "GTTeancum/SpideyPS1recomp",
+      "asset": "^Spider-Man-\\d[\\d.]*-Windows-x64\\.zip$",
+      "releaseTag": "^sm1-v",
+      "preserve": [
+        "game",
+        "saves",
+        "settings.json",
+        "mods\\movies",
+        "spidey.log"
+      ],
+      "archive": false,
+      "afterUpdate": "Your extracted disc data in game\\, memory cards in saves\\ and settings.json stay. The suits in mods\\suits are replaced by the new release's roster; a suit removed upstream can linger in an old install.",
+      "configFiles": [
+        {
+          "label": "Settings, key and pad bindings, disc path",
+          "path": "settings.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Spider-Man (USA) (SLUS-00875), .cue + .bin or .iso",
+          "ids": [
+            "SLUS-00875"
+          ],
+          "names": [
+            "spider-man",
+            "spiderman",
+            "spider man"
+          ],
+          "ext": [
+            "cue",
+            "bin",
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "Disc: Spider-Man (USA) PS1, SLUS-00875 (boot SLUS_008.75), as .cue + .bin or .iso; CHD is not supported, and other regions are refused (the check reads SYSTEM.CNF for the USA boot file, no hash). The launcher passes the image as the first argument: on the first start the game validates it and extracts the disc into game\\ beside the exe (progress bar in the game window), then starts; later starts use game\\ and no longer need the image. Optional: a Spider-Man (USA) Dreamcast disc (.cue/.gdi) can be picked in that setup window to copy the original Dreamcast movies into mods\\movies\\dreamcast; without it the PS1 movies play.\nHow it works: the game code was translated ahead of time to C# with RecompOne (BlackLabelHQ) and runs on a shared HLE PS1 runtime with a modern renderer; no BIOS. The exe (.NET 10 single-file, about 127 MB) contains the recompiled game code and embedded Dreamcast character models, so its builds are never copied to an archive repo. Suits are under SPECIAL > COSTUME VIEWER; the right stick turns the camera. Everything stays beside the exe: game\\ (your disc data; never share it), saves\\carda.sav (+ carda.sav.continue.json), settings.json, mods\\, spidey.log. Only one OpenSpidey game can run at a time.\nState: both games reach gameplay and the author's targeted tests pass, but full playthroughs and long sessions were never verified.\nNetwork: none found. No updater, telemetry, Discord or online code in the source or the exe (no HTTP client; the only URLs are library boilerplate).\nHand-uploaded by GTTeancum (account from 2014; 69 stars, about 330 commits, most co-written with Claude), with a .sha256 per zip and SHA256SUMS.txt inside; no CI, unsigned, no licence file. The repo is archived in spirit: marked no longer updated on 2026-11-25, so 1.2 is the last release. Defender found nothing in the exe. Audited 2026-11-28: low-medium (AI-written, hand-uploaded, unmaintained). docs/audits/group-36.md."
+    },
+    {
+      "slug": "spiderman2-ps1",
+      "title": "Spider-Man 2: Enter Electro (OpenSpideyPS1)",
+      "console": "PS1",
+      "artName": "Spider-Man 2: Enter Electro",
+      "pitch": "Spider-Man 2: Enter Electro (PS1) recompiled to native C# with RecompOne: widescreen, modern renderer, right-stick camera and 85 extra suits.",
+      "exePath": "SpiderMan2.exe",
+      "args": [],
+      "repo": "GTTeancum/SpideyPS1recomp",
+      "asset": "^Spider-Man-2-\\d[\\d.]*-Windows-x64\\.zip$",
+      "releaseTag": "^sm2-v",
+      "preserve": [
+        "game",
+        "saves",
+        "settings.json",
+        "mods\\movies",
+        "spidey.log"
+      ],
+      "archive": false,
+      "afterUpdate": "Your extracted disc data in game\\, memory cards in saves\\ and settings.json stay. The suits in mods\\suits are replaced by the new release's roster; a suit removed upstream can linger in an old install.",
+      "configFiles": [
+        {
+          "label": "Settings, key and pad bindings, disc path",
+          "path": "settings.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Spider-Man 2: Enter Electro (USA) (Rev 1) (SLUS-01378), .cue + .bin or .iso",
+          "ids": [
+            "SLUS-01378"
+          ],
+          "names": [
+            "spider-man 2",
+            "spiderman 2",
+            "enter electro",
+            "spider-man 2 enter electro"
+          ],
+          "ext": [
+            "cue",
+            "bin",
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "Disc: Spider-Man 2: Enter Electro (USA) (Rev 1) PS1, SLUS-01378 (boot SLUS_013.78), as .cue + .bin or .iso; CHD is not supported, other regions are refused. Use the Rev 1 dump: the code was recompiled from Rev 1, while the disc check only reads the boot file in SYSTEM.CNF, so a Rev 0 disc may pass the check and then misbehave. The launcher passes the image as the first argument: on the first start the game validates it and extracts the disc into game\\ beside the exe (progress bar in the game window), then starts; later starts use game\\.\nHow it works: the game code (with its 28 code overlays) was translated ahead of time to C# with RecompOne (BlackLabelHQ) and runs on a shared HLE PS1 runtime with a modern renderer; no BIOS. The exe (.NET 10 single-file) contains the recompiled game code and embedded character assets, so its builds are never copied to an archive repo. Suits are under SPECIAL > COSTUMES; the right stick turns the camera. Everything stays beside the exe: game\\ (your disc data; never share it), saves\\carda.sav, settings.json, mods\\, spidey.log. Only one OpenSpidey game can run at a time.\nState: reaches gameplay and passes the author's targeted tests; the author notes earlier model-loading failures in some later levels (e3m1, e3m2, e4m1, e5m2) and untested memory-card paths, and full playthroughs were never verified.\nNetwork: none found. No updater, telemetry, Discord or online code in the source or the exe (no HTTP client; the only URLs are library boilerplate).\nHand-uploaded by GTTeancum (account from 2014; 69 stars, about 330 commits, most co-written with Claude), with a .sha256 per zip and SHA256SUMS.txt inside; no CI, unsigned, no licence file. The repo is archived in spirit: marked no longer updated on 2026-11-25, so 1.2 is the last release. Defender found nothing in the exe. Audited 2026-11-28: low-medium (AI-written, hand-uploaded, unmaintained). docs/audits/group-36.md."
+    },
+    {
+      "slug": "pokeblack",
+      "title": "Pokémon Black (eidos)",
+      "console": "DS",
+      "artName": "Pokemon - Black Version",
+      "pitch": "Native PC port of Pokémon Black from the aletheia decompilation: widescreen one-screen layout, battles in the overworld, HD 3D, mods.",
+      "exePath": "eidos.exe",
+      "args": [
+        "--standalone",
+        "--window",
+        "--game=black"
+      ],
+      "repo": "Project-Holon/eidos",
+      "asset": "^eidos-(?:standalone-)?\\d[\\d.]*-windows\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [],
+      "archive": false,
+      "afterUpdate": "Nothing to do: the game data, saves and settings live in your user folders, not the install. If a new version changed the data layout, eidos makes the data again from the ROM it remembers (or asks for it) on the next start.",
+      "configFiles": [
+        {
+          "label": "Settings (also in the in-game Options menu)",
+          "path": "%APPDATA%\\eidos\\profiles\\Black\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokemon - Black Version (USA, Europe), game code IRBO, untrimmed or trimmed .nds",
+          "sha1": [
+            "26ad0b9967aa279c4a266ee69f52b9b2332399a5"
+          ],
+          "ids": [
+            "IRBO"
+          ],
+          "names": [
+            "pokemon black",
+            "black version"
+          ],
+          "ext": [
+            "nds"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "eidos.exe",
+              "args": [
+                "--rom=%ROM%",
+                "--game=black",
+                "--standalone",
+                "--window"
+              ],
+              "unless": "%LOCALAPPDATA%\\eidos\\extract\\arm9_dec.bin"
+            }
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\eidos\\profiles\\Black\\saves",
+      "modsDir": "%APPDATA%\\eidos\\profiles\\Black\\mods",
+      "notes": "FIRST PLAY: eidos checks your Black .nds against its known dumps and extracts the game data (a few seconds, about 210 MB) into %LOCALAPPDATA%\\eidos\\extract, then starts the game. The ROM is not copied.\nDump: Pokemon Black (USA, Europe), game code IRBO, SHA-1 26AD0B99...; a trimmed dump is accepted when only the 0xFF padding was cut. French (IRBF), German (IRBD), Italian (IRBI) and Spanish (IRBS) Black are verified too, but extract into extract-<code> instead, so this entry's setup check only fits the English dump. Japanese and Korean are not supported; hacks and translations are refused.\nThe release holds the compiled decompiled game code (no assets), so it is never archived.\nSaves, mods and settings.ini: %APPDATA%\\eidos\\profiles\\Black (the same profile the project's own launcher uses). Remaster one-screen layout by default; --two-screens in args gives the DS layout. Tab fast-forward, Alt+Enter fullscreen, F12 screenshot.\nStatus: main story playable, crashes and visual glitches still possible. 0.x releases every few days.\nNetwork only when you ask: the in-game Mods menu reads the katalogos index on GitHub and downloads mods (size and SHA-256 checked); Multiplayer Host/Join and Mystery Gift go through the project's relay. No update check, no telemetry in the game.\nThe Windows setup .exe on the release page is a different thing: the project's Tauri launcher (per-user NSIS install to %LOCALAPPDATA%, no admin, silent /S works), which downloads eidos builds into %APPDATA%\\eidos\\versions and updates itself. Not used here; the portable standalone zip is.\nAudited 2026-11-28: low risk. CI-built (github-actions[bot] uploaded every v0.2.7 asset from the release workflow), unsigned, MIT; one main author (888 of 898 commits), organisation two months old, 141 stars; Defender clean. docs/audits/group-36.md."
+    },
+    {
+      "slug": "oracles",
+      "title": "Zelda: Oracle of Ages & Seasons (Oracles)",
+      "console": "GBC",
+      "artName": "The Legend of Zelda: Oracle of Ages",
+      "pitch": "Both Zelda Oracle games as one native PC app, rebuilt as C from the disassembly: widescreen, save states, fast-forward, screen filters.",
+      "exePath": "Oracles.exe",
+      "args": [],
+      "repo": "kirby-letsgo/oracles-decomp",
+      "asset": "^Oracles-windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "portable.txt",
+        "oracles-data"
+      ],
+      "archive": false,
+      "afterUpdate": "Nothing to do: the data read from your ROMs, saves, save states and settings stay in %APPDATA%\\oracles-decomp\\oracles. If a new version changes the data format it asks for the ROM again (Add ROM... on the game's tab).",
+      "configFiles": [
+        {
+          "label": "Settings (also in the app's Settings screen)",
+          "path": "%APPDATA%\\oracles-decomp\\oracles\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "The Legend of Zelda: Oracle of Ages (USA) .gbc",
+          "sha1": [
+            "880374fb978b18af4aa529e2e32f7ffb4d7dd2f4"
+          ],
+          "names": [
+            "oracle of ages"
+          ],
+          "ext": [
+            "gbc"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "Oracles.exe",
+              "args": [
+                "%ROM%"
+              ],
+              "unless": "%APPDATA%\\oracles-decomp\\oracles\\ages\\manifest.txt"
+            }
+          }
+        },
+        {
+          "label": "The Legend of Zelda: Oracle of Seasons (USA) .gbc",
+          "sha1": [
+            "ba1268290fb2b1b70505d2d7b5825fc8a4816a4b"
+          ],
+          "names": [
+            "oracle of seasons"
+          ],
+          "ext": [
+            "gbc"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "Oracles.exe",
+              "args": [
+                "%ROM%"
+              ],
+              "unless": "%APPDATA%\\oracles-decomp\\oracles\\seasons\\manifest.txt"
+            }
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\oracles-decomp\\oracles",
+      "notes": "ONE APP, BOTH GAMES: Play opens the Oracles main menu with an Ages and a Seasons tab. The first Play with a dump in your ROM folder imports it (Oracles.exe <rom>: checks the SHA-1, keeps the game's data with its code bytes zeroed in %APPDATA%\\oracles-decomp\\oracles\\<game>\\) and starts that game; the next Play imports the other one. After that Play opens the menu, where Title screen or Resume starts a game. --game ages or --game seasons in args would skip the menu.\nROMs: Oracle of Ages (USA) SHA-1 880374FB..., Oracle of Seasons (USA) SHA-1 BA126829...; either one is enough. The Europe ROMs (Ages 9F2DFF3C..., Seasons 360B9408...) also work through Add ROM... on the game's tab (--game ages-eu / seasons-eu). Any other SHA-1 is refused.\nNot an emulator: the game code was rebuilt as C from the oracles-disasm disassembly and the release links no Game Boy CPU interpreter; the ROM supplies only the data. The exe holds that rebuilt game code, so it is never archived.\nSaves (sram.sav, 4 save-state slots plus a Resume state), settings.ini and window size: %APPDATA%\\oracles-decomp\\oracles. Esc pauses; Ctrl+S / Ctrl+R save and load slot 1; hold Tab to fast-forward. Settings > Portable would move everything to oracles-data beside the exe (kept on update).\nNetwork: it asks api.github.com for a newer release at every start and only shows a notice (on Windows choosing it opens the release page); no setting turns that off. Save sync to the author's server (oracles.decomps-sync.top) stays off until you create or enter a sync code. No telemetry.\nThe README rates it 'Major AI' (written with Claude Code or Astra), and the author does not test the Windows build himself.\nAlternative to The Oracles Project (zeldaoracle / zeldaoracle-seasons), which runs the unmodified ROM in an emulator core.\nAudited 2026-11-28: low risk. CI-built (github-actions[bot] uploaded every v1.0.13 asset), unsigned, GPL-3.0; one author, account from 2026-09, 134 stars, 733 commits; Defender clean. docs/audits/group-36.md."
+    },
+    {
+      "slug": "gt3",
+      "title": "Gran Turismo 3 A-Spec (GT3 Revisited)",
+      "console": "PS2",
+      "artName": "Gran Turismo 3 A-Spec",
+      "exePath": "gt3r.exe",
+      "repo": "matt-pulsipher/GT3-revisited",
+      "asset": "^gt3r-windows-x64\\.zip$",
+      "pitch": "Native C++ rewrite of GT3 A-Spec: any resolution, high refresh, wheels with FFB, mods, cross-platform online. Reads your disc image; no BIOS.",
+      "setup": {
+        "exe": "%SystemRoot%\\System32\\cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "if",
+          "not",
+          "exist",
+          "%GameDir%\\config.ini",
+          "(echo",
+          "[online]",
+          ">",
+          "%GameDir%\\config.ini",
+          "&",
+          "echo",
+          "update_check",
+          "=",
+          "off",
+          ">>",
+          "%GameDir%\\config.ini",
+          ")",
+          "&",
+          "type",
+          "nul",
+          ">",
+          "%GameDir%\\portable.ini"
+        ],
+        "unless": "portable.ini"
+      },
+      "preserve": [
+        "portable.ini",
+        "config.ini",
+        "saves",
+        "replays",
+        "mods",
+        "music",
+        "screenshots",
+        "music_playlist.txt",
+        "music_songs.txt",
+        "vulkan_pipelines.cache"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "config.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Gran Turismo 3 A-Spec (PS2 USA, SCUS-97102 v1.00 or PBPX-95503 v1.10), .iso or .chd",
+          "ids": [
+            "SCUS-97102",
+            "PBPX-95503"
+          ],
+          "names": [
+            "gran turismo 3",
+            "gt3"
+          ],
+          "ext": [
+            "iso",
+            "chd"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": ".",
+      "notes": "Dump: Gran Turismo 3 A-Spec USA, SCUS-97102 (1.00) or PBPX-95503 (1.10, the same game data), as a plain .iso or a .chd made with chdman createdvd (createcd also works); not .bin/.cue yet. PAL (SCES-50294) and Japanese discs also run, each with its own saves. The launcher hands the image over on the command line; the game reads it in place and never extracts it. No PS2 BIOS needed.\nFirst run: a one-time step writes portable.ini (all data beside gt3r.exe instead of %APPDATA%\\GT3Revisited\\GT3Revisited) and a config.ini with [online] update_check = off; press Play again. Saves are in saves\\ (NTSC-U) and replays\\; it can import PS2/PCSX2 memory-card saves (BASCUS-97102GAMEDATA).\nNetwork: with update_check on, one small UDP query at start to the project's relay server gt3r.gameversions.com asks for the latest version; Download update only opens the release page in the browser. Online races use the same relay (UDP 47631) or direct IP (UDP 47630), only when you start one; mod cars can be shared from the lobby. Discord status is off by default and talks only to the local Discord app.\nNot an emulator or a recompilation: a native C++ reimplementation (MIT); cars, courses, menus and music are read from your disc at runtime. Releases are built by GitHub Actions with SHA256SUMS and build attestations; unsigned. Heavily AI-assisted (Claude co-authored commits). Needs the Visual C++ 2015-2022 runtime and a Vulkan GPU (an ANGLE OpenGL ES fallback is included). For PC VR use gt3r-windows-x64-vr.zip instead.\nAudited 2026-11-28: low. docs/audits/group-36.md."
+    },
+    {
+      "slug": "melee-unlocked",
+      "title": "Super Smash Bros. Melee (Melee Unlocked)",
+      "console": "GCN",
+      "artName": "Super Smash Bros. Melee",
+      "alternativeTo": "melee",
+      "pitch": "Native source port of Melee 1.02 with unlocked frame rate, DLSS and built-in Slippi rollback online (Unranked, Direct, Teams); very active.",
+      "exePath": "melee_source.exe",
+      "args": [
+        "--settings-path",
+        "%GameDir%\\port-settings.ini",
+        "--sys-dir",
+        "%GameDir%\\Sys",
+        "--user-dir",
+        "%GameDir%\\User\\Slippi",
+        "--replay-dir",
+        "%GameDir%\\Replays",
+        "--card-dir",
+        "%GameDir%\\User\\GC\\CardA",
+        "--threaded-renderer"
+      ],
+      "repo": "Hero88go/melee-unlocked",
+      "asset": "^MeleeUnlocked-[\\d.]+-win64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "port-settings.ini",
+        "User",
+        "Replays",
+        "Mods",
+        "MusicPacks",
+        "Lab",
+        "DLSS5",
+        "launcher.ini",
+        "Versions"
+      ],
+      "afterUpdate": "The first start after an update precompiles the graphics pipelines again (15 to 30 seconds). Settings, memory card, replays, mods and downloaded Lab/AI files stay.",
+      "configFiles": [
+        {
+          "label": "PC settings (F1 in game)",
+          "path": "port-settings.ini",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Super Smash Bros. Melee (GameCube USA, v1.02)",
+          "ids": [
+            "GALE01"
+          ],
+          "sha1": [
+            "d4e70c064cc714ba8400a849cf299dbd1aa326fc"
+          ],
+          "revision": 2,
+          "ext": [
+            "iso",
+            "gcm"
+          ],
+          "provide": {
+            "args": [
+              "--iso",
+              "%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "User\\GC\\CardA",
+      "modsDir": "Mods",
+      "logsDir": "",
+      "notes": "Disc: Melee USA revision 2 (NTSC 1.02, GALE01, Redump SHA-1 d4e70c06...), as a plain .iso/.gcm. The game itself reads only a full disc image; .rvz/.wia/NKit images are unpacked only by the optional MeleeUnlockedLauncher.exe, so convert those to .iso first. Mod discs (20XX, Akaneia) are picked in that launcher.\nThis entry starts melee_source.exe (the Source Port: the decompiled game, built as melee_game.dll) with the same folders MeleeUnlocked.bat uses, so the project's own launcher, its update check and its crash uploader are skipped. It needs an AVX2 processor (Haswell / Ryzen or newer); older CPUs need the compat zip from the parts-<version> release. melee_port.exe beside it is the Static Recomp build. The first start precompiles the graphics pipelines (15 to 30 s). F1 opens PC settings (frame rate unlocked/monitor/cap, DLSS/DLAA, widescreen, resolution, audio).\nEverything stays beside the exe: port-settings.ini, memory card slot A in User\\GC\\CardA (Dolphin .gci files; copy GALE01-*.gci from Slippi Dolphin to keep unlocks), Slippi data in User\\Slippi, replays (.slp) in Replays\\, Mods\\, MusicPacks\\, melee_port.log, and Lab\\ once downloaded. A GameCube adapter needs the WinUSB driver the Slippi Launcher installs.\nNetwork: no update check or telemetry in the game exe. If you are logged in to the Slippi Launcher (its user.json under %APPDATA%\\Slippi Launcher), the game reads that login (uid, play key, connect code) and asks Slippi's user server for your profile at start. Online play then uses Slippi's own matchmaking, rollback directly with the opponent (your IP is visible to them, as on Slippi Dolphin) and Slippi's game reporting (results plus the replay), the same as Slippi Dolphin; a Slippi account is required and made only in the Slippi Launcher. Not affiliated with the Slippi team. Discord Rich Presence is on by default (local IPC only; discordon 0 in port-settings.ini turns it off). Downloads only when used: Lab view sprites (about 85 MB, GitHub), Fight-a-pro matchup AIs (Hugging Face, automatic on first play of that matchup; the bigger ones ask), and XeSS/FSR/RTX Pack/DLSS 5 by button. The optional launcher checks GitHub for updates on every start, offers one-click crash reports (crash text, minidump and logs) to the author's Cloudflare relay, and has opt-in YouGame online and a peer-to-peer DHT lobby.\nWritten with AI (the README's FAQ says so; Claude/Codex handoff files in the repo), GPL-3.0, releases uploaded by hand several times a day, unsigned. The binaries hold the game's code, so they aren't archived. Audited 2026-11-28: low-medium risk. docs/audits/group-36.md."
+    },
+    {
+      "slug": "bravely-emerald",
+      "title": "Pokémon Emerald (Bravely Emerald HD-2D)",
+      "console": "GBA",
+      "artName": "Pokemon - Emerald Version",
+      "alternativeTo": "emerald",
+      "pitch": "HD-2D remaster look (lighting, depth blur, weather) on the native pokeemerald decomp port; built on your PC by a builder, 30-60 min first time.",
+      "exePath": "game\\pokeemerald.exe",
+      "args": [],
+      "env": {
+        "BRAVELY_BUILDER_HOME": "%GameDir%\\builder-work",
+        "BRAVELY_MSYS2_ROOT": "%GameDir%\\msys64"
+      },
+      "repo": "marcoscodas/bravely-emerald",
+      "asset": "^BravelyEmeraldBuilder-win\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "game",
+        "builder-work",
+        "msys64"
+      ],
+      "afterUpdate": "An update replaces only the builder; the game in game\\ is not rebuilt. To build the new version, delete game\\prepared.txt and start the game again (saves and settings in game\\userdata are kept).",
+      "configFiles": [
+        {
+          "label": "Game settings",
+          "path": "game\\userdata\\settings.txt",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokémon Emerald (USA/Europe) GBA",
+          "ids": [
+            "BPEE"
+          ],
+          "sha1": [
+            "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+          ],
+          "names": [
+            "pokemon emerald"
+          ],
+          "ext": [
+            "gba",
+            "zip"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "BravelyEmeraldBuilder.exe",
+              "args": [
+                "--prepare",
+                "--game",
+                "%ROM%",
+                "--out",
+                "%GameDir%\\game",
+                "--allow-downloads"
+              ],
+              "unless": "game\\prepared.txt"
+            }
+          }
+        }
+      ],
+      "savesDir": "game\\userdata\\saves",
+      "modsDir": "",
+      "logsDir": "game\\userdata",
+      "notes": "ROM: Pokémon Emerald (USA/Europe, BPEE, SHA-1 F3AE0881...), .gba or a .zip holding it. The builder only checks it (size, title, game code, header checksum) and copies nothing from it: the game's graphics, sound and data are downloaded from the public pokeemerald-multiplatform repository at a fixed commit. The result contains Nintendo's data; keep it to yourself.\nThe release is a builder, not the game. The first start runs BravelyEmeraldBuilder.exe --prepare headless (no window): it installs MSYS2, its compilers and about 16 packages (about 1 GB), builds 32-bit SDL2, fetches the game files, compiles the pret pokeemerald decompilation with the HD-2D layer and copies the game into game\\. It takes 30 to 60 minutes, needs about 15 GB free and an internet connection, and writes game\\prepared.txt when done. This entry keeps MSYS2 in msys64\\ and the build parts in builder-work\\ inside this folder (BRAVELY_MSYS2_ROOT, BRAVELY_BUILDER_HOME), so an existing MSYS2 elsewhere is not updated; the MSYS2 installer still runs as its own program and may ask for Windows permission (UAC), and it registers itself for uninstall like a normal MSYS2 install. The folder path must have no spaces or accents.\nWhat it downloads: the MSYS2 installer 2026-11-20 from MSYS2's GitHub releases (SHA-256 pinned and checked); then pacman -Syu and the build packages from MSYS2's mirrors (newest versions, not pinned, pacman's signature checks on); SDL2 2.32.10 and SDL2_image 2.8.12 source tarballs from libsdl-org's GitHub releases (version pinned, no hash check); and graphics/sound/data from gradenGnostic/pokeemerald-multiplatform at commit 501c6e6 via git, each file checked against the manifest. The builder's own bundled source matches its SHA-256 manifest. Nothing is uploaded.\nPlay: game\\pokeemerald.exe (native 32-bit, SDL2 + OpenGL, not an emulator). Each HD-2D effect (lighting, shadows, depth blur, bloom, weather, ambient sound, battle backdrops) can be set off/low/medium/high in the in-game options. Saves in game\\userdata\\saves (pokeemerald.sav), settings in game\\userdata\\settings.txt, debug.log in game\\userdata; a rebuild keeps both. The game itself has no network code.\nWritten with AI (Claude plan files in docs\\superpowers), about 280 commits in two weeks, builder uploaded by hand (no CI), PyInstaller exe, unsigned. Port code MIT, the decompilation is pret's. Not archived: the builder carries the decompiled game source. Audited 2026-11-28: low-medium risk. docs/audits/group-36.md."
+    },
+    {
+      "slug": "pokewhite",
+      "title": "Pokémon White (eidos)",
+      "console": "DS",
+      "artName": "Pokemon - White Version",
+      "pitch": "Native PC port of Pokémon White from the aletheia decompilation, sharing the eidos install with Pokémon Black: widescreen, HD 3D, mods.",
+      "exePath": "eidos.exe",
+      "args": [
+        "--standalone",
+        "--window",
+        "--game=white"
+      ],
+      "sharesInstall": "pokeblack",
+      "configFiles": [
+        {
+          "label": "Settings (also in the in-game Options menu)",
+          "path": "%APPDATA%\\eidos\\profiles\\White\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Pokemon - White Version (USA, Europe), game code IRAO, untrimmed or trimmed .nds",
+          "sha1": [
+            "bc696a0dfb448c7b3a8a206f0f8214411a039208"
+          ],
+          "ids": [
+            "IRAO"
+          ],
+          "names": [
+            "pokemon white",
+            "white version"
+          ],
+          "ext": [
+            "nds"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "eidos.exe",
+              "args": [
+                "--rom=%ROM%",
+                "--game=white",
+                "--standalone",
+                "--window"
+              ],
+              "unless": "%LOCALAPPDATA%\\eidos\\extract-IRAO\\arm9_dec.bin"
+            }
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\eidos\\profiles\\White\\saves",
+      "modsDir": "%APPDATA%\\eidos\\profiles\\White\\mods",
+      "notes": "Same eidos install as Pokémon Black; updates come through the Black tile. FIRST PLAY: eidos checks your White .nds and extracts its own game data (about 210 MB) into %LOCALAPPDATA%\\eidos\\extract-IRAO, beside Black's (neither replaces the other), then starts the game.\nDump: Pokemon White (USA, Europe), game code IRAO, SHA-1 BC696A0D...; French, German, Italian and Spanish White also work but extract into extract-<code>, so this entry's setup check fits the English dump only.\nSaves, mods and settings.ini: %APPDATA%\\eidos\\profiles\\White, separate from Black's. Audited 2026-11-28: low risk. docs/audits/group-36.md."
+    },
+    {
+      "slug": "gow3rehooked",
+      "title": "God of War III Remastered (GOW3rehooked)",
+      "console": "PS4",
+      "artName": "God of War III Remastered",
+      "exePath": "gow3.exe",
+      "repo": "cuesta4/GOW3rehooked",
+      "asset": "^GOW3rehooked-Windows-x86_64\\.zip$",
+      "alternativeTo": "gow3",
+      "pitch": "Tuned shadPS4-based runner by the dev of shadPS4's GOW3 build: up to 4K/480 FPS, AOT shaders, 64 save slots. Same 1.02 dump as SpartanPort.",
+      "roms": [
+        {
+          "label": "God of War III Remastered (USA CUSA01623, decrypted PS4 dump folder, update 01.02)",
+          "ids": [
+            "CUSA01623"
+          ],
+          "names": [
+            "god of war iii"
+          ],
+          "provide": {
+            "args": [
+              "--game-dir",
+              "%ROM%"
+            ],
+            "setup": {
+              "exe": "%SystemRoot%\\System32\\cmd.exe",
+              "args": [
+                "/d",
+                "/c",
+                "if",
+                "not",
+                "exist",
+                "%ROM%\\_rehooked_\\shader_cache\\recipes-hash2-aes.bin",
+                "(mkdir",
+                "%ROM%\\_rehooked_\\shader_cache",
+                "&",
+                "copy",
+                "/y",
+                "%GameDir%\\_rehooked_\\shader_cache\\recipes-hash2-aes.bin",
+                "%ROM%\\_rehooked_\\shader_cache\\recipes-hash2-aes.bin",
+                ")",
+                "&",
+                "type",
+                "nul",
+                ">",
+                "%GameDir%\\rehooked-recipes.txt"
+              ],
+              "unless": "rehooked-recipes.txt"
+            }
+          }
+        }
+      ],
+      "notes": "Dump: the same decrypted PS4 dump FOLDER (not a PKG or .fpkg) as SpartanPort: CUSA01623 (US; EU CUSA01715 also works) with the 01.02 update copied over the base game, the folder holding eboot.bin, sce_module and sce_sys. Any other eboot.bin stops with 'YOUR GAME IS NOT VERSION 1.02'. The launcher hands the folder over with --game-dir.\nSaves and settings live INSIDE the dump folder, in <dump>\\_rehooked_ (settings\\config.cfg, saves\\, shader_cache\\, gow3.log), not in the install folder, so back that folder up before deleting or replacing the dump. On first launch it offers to import saves from shadPS4 or SpartanPort.\nFirst run: a one-time step copies the shipped shader recipes into <dump>\\_rehooked_\\shader_cache (never over an existing file, which grows as you play); press Play again. The first few launches show a shader preparation screen.\nUpdates: at every start it checks api.github.com for a newer release and asks; answer No (that tag is written to _rehooked_\\settings\\skipped-release.txt) and let Recompendium update it. Its own updater does verify the download's SHA-256. There is no switch to turn the check off.\nNeeds an AVX2 CPU (Haswell / Ryzen 1000 or newer; the AVX1 zip is only for older CPUs) and a Vulkan 1.3 GPU.\nNot a recompilation: it runs the PS4 code on a trimmed shadPS4 system layer and renderer (GPL-2.0-or-later, stated in the README; no LICENSE file at the root). Release zips are built by GitHub Actions on tag pushes and hold only gow3.exe, a debug .cmd, licences and the shader-recipe file: no game code or assets. shadPS4 online features are compiled in but off and never enabled. Alpha, new builds almost daily.\nAudited 2026-11-28: low-medium. docs/audits/group-36.md."
     }
   ]
 }
