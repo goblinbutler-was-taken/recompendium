@@ -51,7 +51,8 @@ export class ProcessManager {
     // with no window. Whatever the script starts (the game) still outlives the app: node's kill-on-close job only
     // holds the direct child, not its children.
     const cmdExe = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'cmd.exe');
-    const isCmd = path.basename(exe).toLowerCase() === 'cmd.exe';
+    // The same goes for PowerShell running a setup script (build.ps1): detached it has no console and quits at once.
+    const isCmd = ['cmd.exe', 'powershell.exe', 'pwsh.exe'].includes(path.basename(exe).toLowerCase());
     const child =
       ext === '.bat' || ext === '.cmd'
         ? spawn(cmdExe, ['/d', '/c', exe, ...args], { ...opts, detached: false, windowsHide: true })

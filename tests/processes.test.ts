@@ -36,6 +36,14 @@ describe('starting games', () => {
     expect(s.opts).toMatchObject({ detached: false, windowsHide: true });
   });
 
+  it('runs PowerShell setup scripts hidden but NOT detached too (a console-less powershell.exe quits at once)', async () => {
+    const ps = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+    await new ProcessManager(state).launch('p', ps, ['-NoProfile', '-File', 'C:\\Games\\p\\build.ps1'], 'C:\\Games\\p');
+    const s = spawned.at(-1)!;
+    expect(s.exe).toBe(ps);
+    expect(s.opts).toMatchObject({ detached: false, windowsHide: true });
+  });
+
   it("hands a game our environment minus Electron's and Node's own switches, plus its own variables", async () => {
     expect(gameEnv({ PATH: 'p', ELECTRON_RUN_AS_NODE: '1', electron_no_attach_console: '1', NODE_OPTIONS: '--inspect', APPDATA: 'a' })).toEqual({ PATH: 'p', APPDATA: 'a' });
     await new ProcessManager(state).launch('e', 'e.exe', [], 'C:\\', { RAC_NO_UPDATE_CHECK: '1' });
