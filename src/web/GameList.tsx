@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { GameView, UpdateStatus } from '../shared/api';
+import { DUMP_FILTERS, dumpState, type DumpFilter } from './libraryView';
 import { artUrl, consoleHue, formatAgo, formatClock } from './ui';
 
 export type SortMode = 'recent' | 'az';
@@ -23,6 +24,9 @@ interface Props {
   /** Show only starred games. */
   favoritesOnly: boolean;
   onFavoritesOnly: (on: boolean) => void;
+  /** By whether your ROM folders hold the game's dump. */
+  dump: DumpFilter;
+  onDump: (d: DumpFilter) => void;
   /** Shown when the view and filters leave nothing. */
   emptyText: string;
   /** Row got focus or a click: show its details. */
@@ -46,7 +50,10 @@ function status(view: GameView, update: UpdateStatus | undefined, now: number): 
   if (view.needsBuild) return { dot: 'setup', text: 'Installed · needs a build' };
   if (view.canSync && !view.installed && !view.sharedWith && !view.game.store) return { dot: 'missing', text: 'Not installed' };
   if (!view.paths.exe.exists && !view.needsSetup) return { dot: 'missing', text: view.game.store ? `Install it on ${view.game.store.steam ? 'Steam' : 'GOG'}` : 'Not installed' };
-  if (view.roms.some((r) => !r.match && !r.imported && !/optional/i.test(r.label))) return { dot: 'dump', text: 'Needs a dump' };
+  const d = dumpState(view);
+  if (d === 'wrong') return { dot: 'dump', text: 'Wrong dump version' };
+  if (d === 'partial') return { dot: 'dump', text: 'Some discs missing' };
+  if (d === 'missing') return { dot: 'dump', text: 'Needs a dump' };
   if (update?.state === 'update-available') return { dot: 'update', text: `Update · ${update.latest?.tag ?? ''}` };
   if (view.needsSetup) return { dot: 'setup', text: 'First Play runs setup' };
   return { dot: 'ok', text: formatAgo(view.stats.lastPlayed) };
@@ -72,6 +79,13 @@ export function GameList(p: Props) {
               </option>
             ))}
           </select>
+          <select value={p.dump} onChange={(e) => p.onDump(e.target.value as DumpFilter)} aria-label="Dump" title="Whether your ROM folders hold the dump each game needs">
+            {DUMP_FILTERS.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
           <button
             className={`chip fav-toggle${p.favoritesOnly ? ' selected' : ''}`}
             aria-pressed={p.favoritesOnly}
@@ -91,7 +105,7 @@ export function GameList(p: Props) {
         </div>
       </div>
       <div className="lib-rows" ref={listRef}>
-        {p.groups.length === 0 && <p className="muted lib-empty">{p.query || p.filter !== 'All' || p.favoritesOnly ? 'No games match.' : p.emptyText}</p>}
+        {p.groups.length === 0 && <p className="muted lib-empty">{p.query || p.filter !== 'All' || p.favoritesOnly || p.dump !== 'any' ? 'No games match.' : p.emptyText}</p>}
         {p.groups.map((g) => (
           <section key={g.title} className="lib-group" aria-label={g.title}>
             <h2 className="lib-group-title">
@@ -125,6 +139,11 @@ export function GameList(p: Props) {
                     <span className="game-row-sub">
                       <span className={`sdot sdot-${s.dot}`} aria-hidden />
                       {s.text}
+                      {s.dot !== 'dump' && dumpState(f) === 'have' && (
+                        <span className="row-dump" title="Its dump is in your ROM folders">
+                          · ✓ dump
+                        </span>
+                      )}
                     </span>
                   </span>
                   {v.favorite && (

@@ -2015,3 +2015,29 @@ html:has(.sync-panel:not(.compact)) {
     z-index: 20;
   }
 }
+
+.row-dump {
+  margin-left: 0.3em;
+  color: var(--ok);
+}
+
+/* Console + dump filters share the first line; the star and sort wrap under them. */
+.lib-tools-row {
+  flex-wrap: wrap;
+}
+
+.lib-tools-row select {
+  min-width: 0;
+  flex: 1 1 calc(50% - 0.25rem);
+}
+
+.lib-tools-row .seg {
+  margin-left: auto;
+}
+
+
+.store-tools > select {
+  width: auto;
+  flex: 0 0 auto;
+}
+

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { GameView, Section } from '../shared/api';
-import { starred } from './libraryView';
+import { DUMP_BADGE, DUMP_FILTERS, dumpState, matchesDump, starred, type DumpFilter } from './libraryView';
 import { artUrl, consoleHue } from './ui';
 
 /** The Store: every game you haven't installed yet, as cards to browse. Picking one opens its page to install it. */
@@ -45,7 +45,7 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
   const [category, setCategory] = useState<Section | 'all'>('all');
   const [consoleFilter, setConsoleFilter] = useState('All');
   const [onlyStarred, setOnlyStarred] = useState(false);
-  const [onlyReady, setOnlyReady] = useState(false);
+  const [dump, setDump] = useState<DumpFilter>('any');
   const [sort, setSort] = useState<Sort>('az');
 
   const order = useMemo(() => new Map(all.map((g, i) => [g.game.slug, i])), [all]);
@@ -56,14 +56,12 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
     return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [inCategory, face]);
   const q = query.trim().toLowerCase();
-  // Your dump is already in a ROM folder for every part the game needs.
-  const ready = (v: GameView) => v.roms.length > 0 && v.roms.every((r) => r.match || r.imported || /optional/i.test(r.label));
   const shown = inCategory
     .filter((g) => {
       const f = face(g);
       if (consoleFilter !== 'All' && f.game.console !== consoleFilter) return false;
       if (onlyStarred && !starred(g, all)) return false;
-      if (onlyReady && !ready(f)) return false;
+      if (!matchesDump(f, dump)) return false;
       return !q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''} ${f.game.pitch ?? ''}`.toLowerCase().includes(q);
     })
     .sort((a, b) => {
@@ -87,9 +85,13 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
         <button className={`chip${onlyStarred ? ' selected' : ''}`} aria-pressed={onlyStarred} onClick={() => setOnlyStarred(!onlyStarred)} title="Only games you starred">
           ★ Starred
         </button>
-        <button className={`chip${onlyReady ? ' selected' : ''}`} aria-pressed={onlyReady} onClick={() => setOnlyReady(!onlyReady)} title="Only games whose dump is already in your ROM folders">
-          ✓ Dump found
-        </button>
+        <select value={dump} onChange={(e) => setDump(e.target.value as DumpFilter)} aria-label="Dump" title="Whether your ROM folders already hold the dump each game needs">
+          {DUMP_FILTERS.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.label}
+            </option>
+          ))}
+        </select>
         <label className="store-sort">
           <span className="muted small">Sort</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
@@ -141,7 +143,7 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
                   {port && <span className="store-port">{port}</span>}
                   <span className="store-blurb">{blurb(f)}</span>
                   <span className="store-badges">
-                    {ready(f) && <span className="badge ok">✓ Dump found</span>}
+                    {DUMP_BADGE[dumpState(f)] && <span className={`badge ${DUMP_BADGE[dumpState(f)]!.kind}`}>{DUMP_BADGE[dumpState(f)]!.text}</span>}
                     {g.variants && <span className="badge">{g.variants.length} versions</span>}
                     {f.game.discontinued && <span className="badge warn">Discontinued</span>}
                   </span>

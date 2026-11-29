@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import type { GameView } from '../src/shared/api.js';
-import { owned, portsOf, starred } from '../src/web/libraryView.js';
+import { dumpState, matchesDump, owned, portsOf, starred } from '../src/web/libraryView.js';
+
+describe('dump status', () => {
+  type Rom = { label: string; match?: object; imported?: boolean; wrong?: object };
+  const g = (roms: Rom[]) => ({ roms }) as unknown as GameView;
+  it('have / partial / wrong / missing / none, optional parts ignored', () => {
+    expect(dumpState(g([]))).toBe('none');
+    expect(dumpState(g([{ label: 'Disc 1', match: {} }, { label: 'Disc 2', imported: true }, { label: 'HD pack (optional)' }]))).toBe('have');
+    expect(dumpState(g([{ label: 'Disc 1', match: {} }, { label: 'Disc 2' }]))).toBe('partial');
+    expect(dumpState(g([{ label: 'Game', wrong: {} }]))).toBe('wrong');
+    expect(dumpState(g([{ label: 'Game' }]))).toBe('missing');
+  });
+  it('the filter: found = have; missing = missing, partial or wrong; games needing none match only "any"', () => {
+    const have = g([{ label: 'Game', match: {} }]);
+    const none = g([]);
+    expect([matchesDump(have, 'have'), matchesDump(have, 'missing'), matchesDump(have, 'any')]).toEqual([true, false, true]);
+    expect([matchesDump(g([{ label: 'Game', wrong: {} }]), 'missing'), matchesDump(none, 'have'), matchesDump(none, 'missing'), matchesDump(none, 'any')]).toEqual([true, false, false, true]);
+  });
+});
 
 const v = (slug: string, installed: boolean, favorite: boolean, variants?: string[]) =>
   ({ game: { slug }, installed, favorite, variants: variants?.map((s) => ({ slug: s, label: s })) }) as unknown as GameView;

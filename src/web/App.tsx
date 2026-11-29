@@ -5,7 +5,7 @@ import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { owned, saveFavoritesOnly, savedFavoritesOnly, starred } from './libraryView';
+import { matchesDump, owned, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
 import { useNavigation } from './nav';
 import { FirstRun, SettingsDialog } from './Setup';
 import { Store } from './Store';
@@ -95,6 +95,8 @@ export function App() {
     setFavoritesOnlyState(on);
     saveFavoritesOnly(on);
   }, []);
+  // Library pages: by whether your ROM folders hold each game's dump.
+  const [dumpFilter, setDumpFilter] = useState<DumpFilter>('any');
   const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem('sort') as SortMode) || 'recent');
   useEffect(() => {
     try {
@@ -378,7 +380,7 @@ export function App() {
   const q = query.trim().toLowerCase();
   const shown = inViewOnPage.filter((g) => {
     const f = face(g);
-    return (filter === 'All' || f.game.console === filter) && (!q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`.toLowerCase().includes(q));
+    return (filter === 'All' || f.game.console === filter) && matchesDump(f, dumpFilter) && (!q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`.toLowerCase().includes(q));
   });
   const order = sort === 'recent' ? byRecent : (a: GameView, b: GameView) => face(a).game.title.localeCompare(face(b).game.title);
   const groups = useMemo(() => {
@@ -614,6 +616,8 @@ export function App() {
             onFilter={setFilter}
             favoritesOnly={favoritesOnly}
             onFavoritesOnly={setFavoritesOnly}
+            dump={dumpFilter}
+            onDump={setDumpFilter}
             emptyText="No favorites here yet. Star a game on its page to add it."
             onSelect={(slug) => setSelected((s) => ({ ...s, [page]: slug }))}
             onEnter={() => document.querySelector<HTMLElement>('.gd [data-autofocus]:not(:disabled)')?.focus()}

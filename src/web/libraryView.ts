@@ -19,6 +19,41 @@ export function starred(v: GameView, all: GameView[]): boolean {
   return portsOf(v, all).some((g) => g.favorite);
 }
 
+/**
+ * Whether your ROM folders hold the dump a game needs: every required part found (`have`), some parts of a multi-part
+ * game (`partial`), the right game but a version it refuses (`wrong`), none (`missing`), or the game needs none (`none`:
+ * PC games, emulators, store-bought games). Optional parts never count.
+ */
+export type DumpState = 'have' | 'partial' | 'wrong' | 'missing' | 'none';
+export function dumpState(v: GameView): DumpState {
+  const need = v.roms.filter((r) => !/optional/i.test(r.label));
+  if (!need.length) return 'none';
+  const ok = need.filter((r) => r.match || r.imported).length;
+  if (ok === need.length) return 'have';
+  if (need.some((r) => !r.match && !r.imported && r.wrong)) return 'wrong';
+  return ok ? 'partial' : 'missing';
+}
+
+/** The dump filter on the Store and library pages. "missing" covers partial and wrong-version dumps too. */
+export type DumpFilter = 'any' | 'have' | 'missing';
+export const DUMP_FILTERS: { id: DumpFilter; label: string }[] = [
+  { id: 'any', label: 'Any dump' },
+  { id: 'have', label: '✓ Dump found' },
+  { id: 'missing', label: 'Dump missing' },
+];
+export function matchesDump(v: GameView, f: DumpFilter): boolean {
+  if (f === 'any') return true;
+  const s = dumpState(v);
+  return f === 'have' ? s === 'have' : s === 'missing' || s === 'partial' || s === 'wrong';
+}
+export const DUMP_BADGE: Record<DumpState, { text: string; kind: '' | 'ok' | 'warn' } | null> = {
+  have: { text: '✓ Dump found', kind: 'ok' },
+  partial: { text: 'Some discs found', kind: 'warn' },
+  wrong: { text: 'Wrong dump version', kind: 'warn' },
+  missing: { text: 'Needs a dump', kind: '' },
+  none: null,
+};
+
 /** Library pages: show only starred games when on. Kept per browser. */
 const FAV_KEY = 'favoritesOnly';
 export function savedFavoritesOnly(): boolean {
