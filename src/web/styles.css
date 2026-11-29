@@ -2358,3 +2358,13 @@ html:has(.sync-panel:not(.compact)) {
 .store-kind.kind-pc {
   color: #f4a261;
 }
+
+.app-version {
+  margin-left: 0.5em;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  vertical-align: middle;
+}
+

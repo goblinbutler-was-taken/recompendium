@@ -93,6 +93,29 @@ export async function extractArchive(archive: string, destDir: string): Promise<
     p.once('error', reject);
     p.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Extracting ${path.basename(archive)} failed: ${err.trim() || `exit ${code}`}`))));
   });
+  await clampFutureTimes(destDir);
+}
+
+/**
+ * Zips store local time without a time zone, so one made on a UTC build server unpacks with dates hours in the future
+ * here. Build tools (CMake + Ninja) then see their inputs as newer than every output and never finish ("manifest still
+ * dirty"), so dates in the future are set to now. Returns how many files it fixed.
+ */
+export async function clampFutureTimes(dir: string, now = Date.now()): Promise<number> {
+  let fixed = 0;
+  const walk = async (d: string): Promise<void> => {
+    for (const e of await fs.readdir(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) await walk(p);
+      const st = await fs.stat(p).catch(() => null);
+      if (st && st.mtimeMs > now + 60_000) {
+        await fs.utimes(p, new Date(now), new Date(now)).catch(() => {});
+        fixed++;
+      }
+    }
+  };
+  await walk(dir);
+  return fixed;
 }
 
 /**

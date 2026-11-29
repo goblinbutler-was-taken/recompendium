@@ -98,6 +98,11 @@ export function App() {
     setFavoritesOnlyState(on);
     saveFavoritesOnly(on);
   }, []);
+  // The app's version, shown beside its name.
+  const [appVersion, setAppVersion] = useState('');
+  useEffect(() => {
+    api.setup().then((s) => setAppVersion(s.version), () => undefined);
+  }, []);
   // Where the catalog comes from (online copy, built in, or a local file), for the footer.
   const [catalog, setCatalog] = useState<CatalogInfo | null>(null);
   useEffect(() => {
@@ -557,7 +562,9 @@ export function App() {
     <div className="app">
       <div className="page" inert={layers.length > 0}>
       <header className="topbar">
-        <h1>Recompendium</h1>
+        <h1>
+          Recompendium{appVersion && <span className="app-version">v{appVersion}</span>}
+        </h1>
         <nav className="pages" aria-label="Pages">
           <kbd className="hint">LT</kbd>
           {PAGES.map((p) => (
