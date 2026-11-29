@@ -13787,6 +13787,62 @@
       "logsDir": "openmerc\\user",
       "notes": "openMERC 0.2.5, an open-source (GPL v2) clean-room engine for Soldier of Fortune on Yamagi Quake II: any resolution, widescreen HUD and menus, an OpenGL 3.2 renderer with optional modern effects, OpenAL sound. It plays the .pak data of your GOG Soldier of Fortune: Platinum Edition (product 1828104558, GOG's installer is already 1.07F hotfix) or a retail CD patched to 1.07f. Not sold on Steam.\nWork in progress: the engine, renderer and menus work and all 32 campaign maps load, but openMERC's own game logic (enemy AI, some scripted scenes, some weapon details) is unfinished. The author tested the 1.07f CD; GOG is 'expected to work, not yet tested'.\nUnlike openMERC's README (unpack into the game folder), the launcher keeps it in its own folder and passes -cddir <GOG install>, the engine's documented switch for the game folder; base\\*.pak is read from there and nothing is written to the GOG folder. If it can't find base\\pak0.pak it asks for a disc image instead: check that the GOG folder holds base\\pak0.pak.\nSettings, saves (.sof), screenshots (F11, JPEG), logs and rebaked lightmaps go to openmerc\\user here. omlight.exe re-bakes each map's lighting in the background on its first load (about 30 s); the new light shows from the next load.\nSaves of the original game can't be loaded (shown greyed out), and the other way round. Multiplayer is openMERC-to-openMERC only, not 1.07f servers. Every start opens a GameSpy query socket (Windows Firewall may ask); heartbeats to the community masters (master.sofvault.org, master.333networks.com) only go out when you host with public 1, and the server browser asks them only when opened. No updater, no telemetry. The disc-image download path needs an om_image.url file that release builds don't have.\nHD textures: put a pack's .pak (e.g. sofhd2024.pak from sof1.org) in openmerc\\hd and turn on Video > Picture Quality > HD Textures. Free camera: om_freecam in the console (~).\nThe zip bundles its own 32-bit VC++ runtime DLLs. Needs OpenGL 3.2.\nUndo: delete this folder.\nAudited 2026-11-29: low-medium. docs/audits/group-37.md.",
       "pitch": "Raven's gory 2000 shooter on a new open-source engine: widescreen, any resolution and modern lighting, water and effects."
+    },
+    {
+      "slug": "rugrats-paris",
+      "title": "Rugrats in Paris: The Movie (Rugrats in Paris Recompiled)",
+      "console": "GBC",
+      "artName": "Rugrats in Paris - The Movie",
+      "pitch": "The GBC game recompiled to native C on a cycle-exact SameBoy core: save states, rewind, fast-forward and a collision overlay for glitch hunting.",
+      "exePath": "build\\RugratsParis.exe",
+      "workingDir": "build",
+      "args": [],
+      "repo": "goblinbutler-was-taken/RugratsParisRecomp",
+      "asset": "^RugratsParisRecomp-v[\\d.]+-windows-x64\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "preserve": [
+        "build",
+        ".tools"
+      ],
+      "afterUpdate": "An update replaces the build kit only; the game in build\\ keeps the old recompile until you rebuild it. To rebuild, delete build\\RugratsParis.exe and press Play: setup runs again (about 1.5 minutes, the tools in .tools\\ are reused). Save states, screenshots and cheats.txt in build\\ are kept.",
+      "roms": [
+        {
+          "label": "Rugrats in Paris - The Movie (USA) (GBC)",
+          "ids": [
+            "BRPE"
+          ],
+          "sha1": [
+            "f4cdc771299e9e6539443a9c9d62d3842877e618"
+          ],
+          "names": [
+            "rugrats in paris"
+          ],
+          "ext": [
+            "gbc",
+            "zip"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+              "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-WindowStyle",
+                "Hidden",
+                "-File",
+                "%GameDir%\\build.ps1",
+                "-Rom",
+                "%ROM%",
+                "-NoPrompt"
+              ],
+              "unless": "build\\RugratsParis.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "build\\states",
+      "notes": "ROM: Rugrats in Paris - The Movie (USA) for Game Boy Color, SHA-1 f4cdc771299e9e6539443a9c9d62d3842877e618 (game ID BRPE, 1 MB). ONE-TIME SETUP: the first Play runs build.ps1 hidden, handed your ROM: it downloads its own pinned tools into .tools\\ (llvm-mingw clang, SDL2, Ninja, a portable CMake and the python.org embeddable Python, about 310 MB, every file SHA-256-checked, nothing installed system-wide, no admin), traces the ROM headless, recompiles its SM83 code to C and compiles it. It takes about 2 minutes the first time; then press Play again. The generated code and the game stay on your PC (build\\). What it is: a static recompilation (100% of traced ROM code, checked frame by frame against SameBoy's interpreter) driving the SameBoy core for picture, sound, timers and the mapper. Saves: the cartridge has none (the game uses passwords); save states (F5/F7, slots 1-9) go to build\\states, screenshots (F12) to build\\screenshots. Extras: hold R to rewind, Tab fast-forward, F8 collision overlay, F2 level/tile viewer, F3 sprite boxes, F6 GameShark cheats from build\\cheats.txt, F1 lists every key. Network: none in the game; only the one-time setup downloads its tools from their official hosts. Release built by GitHub Actions; the kit contains no game data. Your own project (MIT)."
     }
   ]
 }
