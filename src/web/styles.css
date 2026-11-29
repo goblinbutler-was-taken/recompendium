@@ -2199,8 +2199,8 @@ html:has(.sync-panel:not(.compact)) {
 /* ---------- Library folders: one folder per console ---------- */
 .folder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1.6rem 1.2rem;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 2.2rem 1.6rem;
   padding-top: 0.8rem;
 }
 
@@ -2232,9 +2232,9 @@ html:has(.sync-panel:not(.compact)) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: 4px;
+  gap: 6px;
   aspect-ratio: 5 / 4;
-  padding: 6px;
+  padding: 8px;
   border-radius: 4px 14px 14px 14px;
   background: linear-gradient(160deg, hsl(var(--hue) 45% 34%), hsl(var(--hue) 45% 16%));
   box-shadow: 0 10px 26px rgb(0 0 0 / 0.4), inset 0 1px 0 hsl(var(--hue) 60% 60% / 0.35);
@@ -2285,11 +2285,11 @@ html:has(.sync-panel:not(.compact)) {
 
 .folder-name {
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: 1.2rem;
 }
 
 .folder-count {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 

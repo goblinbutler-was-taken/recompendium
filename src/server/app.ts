@@ -442,22 +442,34 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     };
   });
 
-  const sendImage = async (reply: FastifyReply, file: string) => {
+  /** `versioned`: the URL carries the art's stamp (?v=), which changes with the image, so the browser may keep it for good. */
+  const sendImage = async (reply: FastifyReply, file: string, versioned = false) => {
     const buf = await fs.readFile(file);
     // Fetched art keeps a .png name even when it's a JPEG/WebP (e.g. Wikipedia covers), so trust the bytes first.
     const ext = path.extname(file).toLowerCase();
     const type = imageType(buf) ?? { '.gif': 'image/gif' }[ext];
     if (!type) throw new HttpError(415, `Unsupported image type ${ext}`);
-    return reply.type(type).header('Cache-Control', 'no-cache').send(buf);
+    return reply.type(type).header('Cache-Control', versioned ? 'public, max-age=31536000, immutable' : 'no-cache').send(buf);
   };
 
-  app.get<{ Params: { slug: string; kind: string } }>('/api/games/:slug/art/:kind', async (req, reply) => {
-    const { game, paths } = await findGame(req.params.slug);
+  // Art requests come in dozens at a time (a page of tiles, a folder's collage): they share one library load for a few
+  // seconds instead of each reloading the catalog and rescanning the ROM folders.
+  let artLib: { at: number; lib: Promise<Library> } | null = null;
+  const libraryForArt = () => {
+    if (!artLib || Date.now() - artLib.at > 15_000) artLib = { at: Date.now(), lib: library() };
+    return artLib.lib;
+  };
+
+  app.get<{ Params: { slug: string; kind: string }; Querystring: { v?: string } }>('/api/games/:slug/art/:kind', async (req, reply) => {
+    const lib = await libraryForArt().catch(() => ((artLib = null), library()));
+    const game = lib.games.find((g) => g.slug === req.params.slug);
+    if (!game) throw new HttpError(404, `No game with slug "${req.params.slug}"`);
+    const paths = resolveAll(ctxOf(lib), game);
     const kind = req.params.kind;
     if (kind !== 'cover' && kind !== 'snap') throw new HttpError(404, 'Unknown art kind');
     const file = kind === 'cover' ? await coverFile(game, paths.cover?.path) : await existing(ArtFetcher.fileFor(artDir, game.slug, 'snap'));
     if (!file) throw new HttpError(404, `No ${kind} image`);
-    return sendImage(reply, file);
+    return sendImage(reply, file, !!req.query.v);
   });
 
   // Game packs: a .zip with one game's folder (see packs.ts), installed from a file the user picked or dropped.
