@@ -9,7 +9,7 @@ import { parseCatalog } from './library.js';
  * folder and used from then on; when the fetch fails or a newer catalog needs a newer app, the last good copy (or else
  * the catalog bundled with the app) stays in use.
  */
-export const CATALOG_URL = 'https://raw.githubusercontent.com/trevynmace/recompendium/main/catalog/games.json';
+export const CATALOG_URL = 'https://raw.githubusercontent.com/goblinbutler-was-taken/recompendium/main/catalog/games.json';
 export const onlineCatalogFile = (dataDir: string) => path.join(dataDir, 'catalog-online.json');
 const metaFile = (dataDir: string) => path.join(dataDir, 'catalog-online.meta.json');
 
