@@ -400,8 +400,10 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
     for (const g of rerun) await fs.writeFile(setupMarker(ctx, g), `${release.tag}\n`, 'utf8');
     const verb = exeExists ? 'Updated' : 'Installed';
     let message = `${verb} ${release.tag} (${copied} files${kept ? `, kept ${kept} of yours` : ''}).`;
-    if (!(await exists(paths.exe.path))) message += ` Warning: ${paths.exe.path} still doesn't exist; check exePath.`;
-    if (game.afterUpdate) message += ` ${game.afterUpdate}`;
+    // A game whose one-time setup builds the exe (from your dump) has none yet: that's expected, Play runs the setup.
+    const builtBySetup = !!game.setup || game.roms.some((r) => r.provide?.setup);
+    if (!(await exists(paths.exe.path))) message += builtBySetup ? ' Press Play to run its one-time setup.' : ` Warning: ${paths.exe.path} still doesn't exist; check exePath.`;
+    if (game.afterUpdate && exeExists) message += ` ${game.afterUpdate}`;
     return result(exeExists ? 'updated' : 'installed', message, { version: release.tag, archiveTag });
   } catch (e) {
     // Real-time protection often acts a moment after the download, so a failed extract may really be a block.
