@@ -245,6 +245,22 @@
       ]
     },
     {
+      "console": "Xbox",
+      "emulator": "xemu",
+      "folders": [
+        "xbox"
+      ],
+      "ext": [
+        "iso",
+        "xiso"
+      ],
+      "args": [
+        "-full-screen",
+        "-dvd_path",
+        "%ROM%"
+      ]
+    },
+    {
       "console": "PSP",
       "emulator": "ppsspp",
       "folders": [
@@ -4757,6 +4773,73 @@
       "logsDir": "user\\logs",
       "notes": "PCSX2 is the PlayStation 2 emulator (GPL-3.0), a large team project: 20 authors made the last 100 commits in one month. This tile tracks the stable channel (v2.8.2, 2026-09-04). Nightlies (v2.9.x) come out several times a day as GitHub prereleases. Set prerelease to true to follow them; the asset regex matches both.\nThe first Play only writes portable.txt containing \"user\". That makes PCSX2 portable, with all its data in user\\ next to pcsx2-qt.exe. Press Play again. Without portable.txt, PCSX2 uses Documents\\PCSX2.\nBIOS: put your scph39001.bin (the PS2 BIOS from your own collection) in user\\bios, then pick it in the setup wizard (or Settings > BIOS). SCPH1001.BIN is a PS1 BIOS: PCSX2 doesn't use it.\nThe first-run wizard also asks for game folders (Settings > Game List). It opens .iso, .bin, .img, .mdf, .chd, .cso, .zso, .gz and .elf files. It does not open .cue: point it at the .bin, or convert to CHD.\nThere is no telemetry. Discord presence and RetroAchievements are off by default. The update check runs at every start and asks before installing: set CheckAtStartup = false under [AutoUpdater] in PCSX2.ini (or untick it in Settings > Interface).\nTo boot one game directly: pcsx2-qt.exe -nogui -fullscreen -- \"<file>\". -nogui hides the main window and quits when the game stops. -batch alone keeps the main window. Needs the VC++ 2015-2022 x64 runtime.",
       "pitch": "The long-running, actively developed PlayStation 2 emulator, with a large team behind it and broad game support."
+    },
+    {
+      "slug": "xemu",
+      "title": "xemu (Xbox emulator)",
+      "console": "Xbox",
+      "kind": "emulator",
+      "artName": "Xbox",
+      "exePath": "xemu.exe",
+      "args": [],
+      "repo": "xemu-project/xemu",
+      "asset": "^xemu-[\\d.]+-windows-x86_64\\.zip$",
+      "setup": {
+        "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "$ErrorActionPreference='Stop'; $g='%GameDir%'; $f=Join-Path $g 'files'; New-Item -ItemType Directory -Force $f | Out-Null; $hdd=Join-Path $f 'xbox_hdd.qcow2'; if (-not (Test-Path $hdd)) { Write-Host 'Downloading the blank Xbox hard disk image (xemu-dashboard, 1.6 MB)...'; $tmp=$hdd+'.part'; [Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/xemu-project/xemu-dashboard/releases/download/v20260516-0955/xbox_hdd.qcow2' -OutFile $tmp; if ((Get-FileHash $tmp -Algorithm SHA256).Hash -ne '00D7DF7A2BC235F8801764F00B7F40E194D1E392F7A9619D6B2396C89770F6DD') { Remove-Item $tmp; throw 'The hard disk image does not match its pinned SHA-256.' }; Move-Item $tmp $hdd }; $q=[char]39; [IO.File]::WriteAllLines((Join-Path $g 'xemu.toml'), [string[]]@('[general]','show_welcome = false','skip_boot_anim = true','[general.updates]','check = false','[sys.files]',('bootrom_path = '+$q+$f+'\\mcpx_1.0.bin'+$q),('flashrom_path = '+$q+$f+'\\bios.bin'+$q),('hdd_path = '+$q+$hdd+$q))); Write-Host 'xemu is set up: portable, its settings are in xemu.toml next to xemu.exe.'"
+        ],
+        "unless": "xemu.toml"
+      },
+      "preserve": [
+        "files",
+        "xemu.toml",
+        "eeprom.bin"
+      ],
+      "afterUpdate": "xemu's own update check is turned off in xemu.toml (general.updates.check = false); let the launcher update it. Your hard disk image (saves) and BIOS copies in files\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Emulator settings",
+          "path": "xemu.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Xbox MCPX boot ROM (your own mcpx_1.0.bin, 512 bytes, MD5 d49c52a4102f6df7bcf8d0617ac475ed)",
+          "sha1": [
+            "5d270675b54eb8071b480e42d22a3015ac211cef"
+          ],
+          "names": [
+            "mcpx"
+          ],
+          "ext": [
+            "bin"
+          ],
+          "provide": {
+            "copyTo": "files\\mcpx_1.0.bin"
+          }
+        },
+        {
+          "label": "Xbox flash BIOS that boots unsigned discs (your own, e.g. a modded retail Complex_4627.bin, 1 MB)",
+          "names": [
+            "complex 4627"
+          ],
+          "ext": [
+            "bin"
+          ],
+          "provide": {
+            "copyTo": "files\\bios.bin"
+          }
+        }
+      ],
+      "savesDir": "files",
+      "notes": "xemu is the original Xbox emulator: a QEMU-based, low-level emulation of the whole console (GPL-2.0), by the xemu project with about a dozen contributors in the last three months. This tile tracks the stable releases (v0.8.139, 2026-10-21), built and uploaded by GitHub Actions; a rolling prerelease is rebuilt on every commit.\nFiles from your own Xbox: the MCPX boot ROM (mcpx_1.0.bin) and a flash BIOS. A retail BIOS cannot boot games in xemu; it needs a debug or modded retail one (xemu recommends Complex 4627). Put them anywhere in your ROM folders (e.g. bios\\xbox): Play copies them to files\\mcpx_1.0.bin and files\\bios.bin.\nThe first Play runs a one-time setup in a console window: it downloads the blank 8 GB Xbox hard disk image from xemu-project/xemu-dashboard (1.6 MB, MIT, SHA-256-pinned) to files\\xbox_hdd.qcow2 and writes xemu.toml next to xemu.exe, which makes xemu portable, points it at those three files and turns off its update check and welcome screen. Press Play again. Saves live inside that hard disk image (E: on the virtual drive), so files\\ is the saves folder here; xemu's own snapshots are stored there too.\nDiscs: xemu reads XISO images (.iso / .xiso). A full redump .iso (about 7 GB, with the video partition) does not load: repack it with xdvdfs (`xdvdfs pack game.iso`) or cut the first 387 MiB. CHD and other compressed images are not supported. Each disc in the Xbox ROM folder gets its own tile, except discs a recomp in the catalog already uses (add one of those yourself to play it here).\nNetwork: the update check (off here) asks GitHub for the newest release. The compatibility report form (Help > Report compatibility) only sends when you submit it. No telemetry.\nTo boot one disc directly: xemu.exe -full-screen -dvd_path \"<image>\".\nAudited 2026-11-29: low risk. Official GitHub release, SHA-256 matches the release digest, Defender clean; the zip holds only xemu.exe and LICENSE.txt.",
+      "pitch": "The original Xbox emulator: low-level, actively developed, and the way to play Xbox discs that have no recomp yet."
     },
     {
       "slug": "duckstation",
