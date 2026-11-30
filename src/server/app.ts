@@ -36,6 +36,8 @@ import { autoGames, romDirsOf } from './emulated.js';
 import { envTokens, looksLikeToken, type TokenStore } from './tokens.js';
 import { UserDataError, forgetInstalls, readSettings, recordInstall, upsertMyGame, writeSettings } from './userdata.js';
 import { planUninstall, runUninstall } from './uninstall.js';
+import { decideRadar, readRadar } from './radar.js';
+import type { RadarStatus } from '../shared/api.js';
 import { catalogInfo, refreshOnlineCatalog, usableOnlineCatalog } from './catalogOnline.js';
 import { inspectExe } from './wizard.js';
 
@@ -806,6 +808,19 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   app.post('/api/catalog/refresh', async () => {
     if (!opts.onlineCatalog) return { outcome: 'off', ...(await catalogNow()) };
     return { outcome: await refreshCatalog(), ...(await catalogNow()) };
+  });
+
+  // Recomp Radar (see radar.ts): the sweep's finds, and your Want / Pass.
+  app.get('/api/radar', async () => readRadar(opts.dataDir));
+  app.post<{ Body: { repo?: unknown; status?: unknown } | undefined }>('/api/radar/decide', async (req) => {
+    const { repo, status } = req.body ?? {};
+    if (typeof repo !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new HttpError(400, 'repo must look like owner/name');
+    try {
+      await decideRadar(opts.dataDir, repo, status as RadarStatus);
+    } catch (e) {
+      throw new HttpError(400, (e as Error).message);
+    }
+    return { ok: true };
   });
 
   app.get('/api/sync', async () => sync.get());

@@ -14,6 +14,7 @@ import { FirstRun, SettingsDialog } from './Setup';
 import { Store } from './Store';
 import { SyncPanel, isProblem } from './SyncPanel';
 import { Verify } from './Verify';
+import { Radar } from './Radar';
 import { Wizard } from './Wizard';
 
 /** Library pages hold what you installed; the Store holds everything else. */
@@ -61,7 +62,7 @@ function chosenVariant(g: GameView): string {
   return g.game.slug;
 }
 
-type Layer = { kind: 'config'; slug: string; index: number } | { kind: 'wizard' } | { kind: 'verify'; file?: File } | { kind: 'settings' };
+type Layer = { kind: 'config'; slug: string; index: number } | { kind: 'wizard' } | { kind: 'verify'; file?: File } | { kind: 'settings' } | { kind: 'radar' };
 
 interface Toast {
   id: number;
@@ -91,6 +92,14 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const [layers, setLayers] = useState<Layer[]>([]);
+  // How many Recomp Radar finds wait for a Want / Pass (shown in the More menu).
+  const [radarNew, setRadarNew] = useState(0);
+  useEffect(() => {
+    const check = () => api.radar().then((v) => setRadarNew(v.items.filter((i) => i.status === 'new').length), () => {});
+    void check();
+    const t = setInterval(check, 30 * 60_000);
+    return () => clearInterval(t);
+  }, []);
   const [query, setQuery] = useState('');
   // Library pages: only starred games when on (kept per browser).
   const [favoritesOnly, setFavoritesOnlyState] = useState(savedFavoritesOnly);
@@ -534,6 +543,7 @@ export function App() {
           }}
         />
       );
+    if (l.kind === 'radar') return <Radar onClose={pop} toast={toast} onCount={setRadarNew} />;
     return <Verify initialFile={l.file} onClose={pop} />;
   };
 
@@ -607,6 +617,7 @@ export function App() {
                 ? [{ label: addingPack ? `Adding ${addingPack}…` : 'Add game pack', disabled: !!addingPack, title: 'Add a game from a Recompendium game pack (.zip). You can also drop the zip onto this window.', onClick: () => void addPack() }]
                 : []),
               { label: 'Verify download', onClick: () => push({ kind: 'verify' }) },
+              { label: radarNew ? `Recomp Radar (${radarNew} new)` : 'Recomp Radar', title: 'New recomp projects the daily GitHub sweep found: Want or Pass', onClick: () => push({ kind: 'radar' }) },
             ]}
           />
           <button className="icon-btn" onClick={() => push({ kind: 'settings' })} title="Settings" aria-label="Settings">

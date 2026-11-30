@@ -94,6 +94,32 @@ export interface UninstallResult {
   error?: string;
 }
 
+/** Recomp Radar: a project the daily sweep found, and what you decided about it. */
+export type RadarStatus = 'new' | 'want' | 'pass' | 'added' | 'held';
+export interface RadarItem {
+  repo: string;
+  url: string;
+  stars?: number;
+  created?: string;
+  pushed?: string;
+  owner?: string;
+  license?: string | null;
+  desc?: string;
+  asset?: { tag?: string; name?: string; sizeMB?: number; prerelease?: boolean };
+  catalogMatch?: string[];
+  firstSeen?: string;
+  lastSeen?: string;
+  verdict?: 'ok' | 'caution' | 'risky';
+  auditNote?: string;
+  autoSkipped?: boolean;
+  status: RadarStatus;
+  decidedAt?: string;
+}
+export interface RadarView {
+  lastRun?: { date: string; scanned?: number | null; found?: number; note?: string; error?: string };
+  items: RadarItem[];
+}
+
 export interface GameView {
   game: Game;
   paths: {

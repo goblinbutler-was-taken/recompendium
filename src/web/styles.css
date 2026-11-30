@@ -2368,3 +2368,20 @@ html:has(.sync-panel:not(.compact)) {
   vertical-align: middle;
 }
 
+
+/* Recomp Radar */
+.radar-bar { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0 0.75rem; }
+.radar-tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.radar-tabs button.selected { background: var(--bg-hover); border-color: var(--accent-2); }
+.radar-bar input[type='search'] { flex: 1; min-width: 10rem; }
+.radar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; max-height: 65vh; overflow-y: auto; }
+.radar-item { border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px; padding: 0.6rem 0.8rem; }
+.radar-item.verdict-caution { border-left-color: var(--warn, #d9a13b); }
+.radar-item.verdict-risky { border-left-color: var(--danger); }
+.radar-item p { margin: 0.25rem 0; }
+.radar-head { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+.radar-name { color: var(--accent-2); font-weight: 600; word-break: break-all; }
+.radar-verdict { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 0.4rem; border-radius: 4px; border: 1px solid var(--line); }
+.radar-verdict.risky { color: var(--danger); border-color: var(--danger); }
+.radar-verdict.caution { color: var(--warn, #d9a13b); border-color: var(--warn, #d9a13b); }
+.radar-actions { display: flex; gap: 0.4rem; margin-top: 0.35rem; }

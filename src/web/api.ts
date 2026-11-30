@@ -4,6 +4,8 @@ import type {
   DiskInfo,
   GitHubStatus,
   LibraryResponse,
+  RadarStatus,
+  RadarView,
   SettingsPatch,
   SetupInfo,
   RunningInfo,
@@ -87,6 +89,8 @@ export const api = {
   syncResume: () => call<SyncStatus>('POST', '/api/sync/resume', {}),
   syncStop: () => call<SyncStatus>('POST', '/api/sync/stop', {}),
   syncSkip: (slug: string) => call<SyncStatus>('POST', '/api/sync/skip', { slug }),
+  radar: () => call<RadarView>('GET', '/api/radar'),
+  radarDecide: (repo: string, status: RadarStatus) => call<{ ok: true }>('POST', '/api/radar/decide', { repo, status }),
   art: (slugs?: string[], force?: boolean) =>
     call<{ slug: string; kind: string; outcome: string; source?: string; message?: string }[]>('POST', '/api/art', { slugs, force }),
 };
