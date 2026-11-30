@@ -5386,7 +5386,7 @@
       ],
       "roms": [
         {
-          "label": "Animal Crossing: New Horizons base game (XCI or NSP, title 01006F8002326000) + your prod.keys",
+          "label": "Animal Crossing: New Horizons (title 01006F8002326000) with update 3.0.3 applied: decrypted, extracted exefs + romfs folders",
           "ids": [
             "01006F8002326000"
           ],
@@ -5395,28 +5395,14 @@
             "acnh"
           ],
           "ext": [
-            "xci",
-            "nsp"
-          ]
-        },
-        {
-          "label": "Animal Crossing: New Horizons update 3.0.2 (NSP, title 01006F8002326800, v2162688; 3.0.3 also works)",
-          "ids": [
-            "01006F8002326800"
-          ],
-          "names": [
-            "animal crossing new horizons update",
-            "acnh update"
-          ],
-          "ext": [
-            "nsp"
+            "dir"
           ]
         }
       ],
       "savesDir": "game\\user",
       "modsDir": "game\\mods",
       "logsDir": "game",
-      "notes": "Dump: the base game (title 01006F8002326000) as XCI or NSP, plus the 3.0.2 update as NSP (title 01006F8002326800, v2162688; 3.0.3 also works), and your prod.keys. It is one worldwide title, so a US cart fits. 3.0.2/3.0.3 get every fix (60 FPS, wide screens, the mouse); 2.0.7 and 1.0.0 play with fewer. Any other update builds without the fixes and the picture stays black. NSZ/XCZ and plain exefs/romfs folders are refused.\nYour XCI is fine as the base, but the update on it is 1.8.0, which is not supported. Dump the 3.0.2 or 3.0.3 update from your Switch as an NSP.\nThe release zip is only the launcher and player. The game code is built by ACNH-Recomp-Importer, a separate download from github.com/Nycolazs/ACNHRecomp-Importer-Releases (Windows exe, about 100 MB, version 1.0.6 or newer). Run it once: pick the base, the update and prod.keys, and set the output to the game\\ folder inside this game's folder. It needs about 14 GB and takes a while; it extracts the game and compiles it with a bundled zig. Then press Play and pick that game\\ folder once. The launcher's settings are kept in launcher.ini here instead of %APPDATA%.\nSaves are in game\\user\\device_save (backups and save profiles also in game\\user). config.ini, mods\\ and nx_play.log are in game\\. The first start copies the bundled pt-BR translation and the 60 FPS SpeedFix files into game\\mods (game.mod_fetch = off stops it). F1 or Minus+Plus opens the settings. Needs Vulkan 1.3 and an AVX2 CPU. Shooting balloons at 60 FPS can crash; use 30 FPS for that.\nNetwork: the launcher checks GitHub for a newer release each time it opens and only shows a notice. Untick Settings > Look for new versions when the launcher opens; this launcher handles updates. Nintendo's servers are never contacted. Local Play between PCs is off until you turn it on under Online. When you host, it opens TCP port 39500 through UPnP; there is no server. Discord presence is off unless you set discord.client_id.\nAudited 2026-11-09 and re-checked 2026-11-10 (same release): low-medium risk. The launcher and player are byte-identical to their GitHub Actions build of the tag. The importer has no public source, despite the README calling it open source. It is hand-uploaded and unsigned, handles your keys, and makes the DLL the player loads. Static checks found no network code in it, and its zig equals the official 0.17.0. Mostly written with Claude (disclosed). The zip carries fan-modified game files (the bundled mods), hence archive: false. docs/audits/acnh.md, docs/audits/group-18.md.",
+      "notes": "Dump: since v0.11 the game is read only from its extracted ExeFS and RomFS (one folder holding exefs\\ and romfs\\, or the two folders) of the base game (title 01006F8002326000) with update 3.0.3 applied; ACNHRecomp never reads NSP, XCI or NCA files and never uses keys. Extract them with your emulator (Ryujinx: right-click > Extract Data > ExeFS, then RomFS; yuzu/Eden: Dump RomFS (Full) with Dump ExeFS on), or with LibHac from your NSPs and prod.keys. One worldwide title, so a US cart fits. 3.0.3 gets every fix (60 FPS, wide screens, the mouse).\nThe release zip is only the launcher and player. The game code is built by ACNH-Recomp-Importer, a separate download from github.com/Nycolazs/ACNHRecomp-Importer-Releases (Windows exe, about 100 MB, version 1.0.6 or newer). Run it once: pick the base, the update and prod.keys, and set the output to the game\\ folder inside this game's folder. It needs about 14 GB and takes a while; it extracts the game and compiles it with a bundled zig. Then press Play and pick that game\\ folder once. The launcher's settings are kept in launcher.ini here instead of %APPDATA%.\nSaves are in game\\user\\device_save (backups and save profiles also in game\\user). config.ini, mods\\ and nx_play.log are in game\\. The first start copies the bundled pt-BR translation and the 60 FPS SpeedFix files into game\\mods (game.mod_fetch = off stops it). F1 or Minus+Plus opens the settings. Needs Vulkan 1.3 and an AVX2 CPU. Shooting balloons at 60 FPS can crash; use 30 FPS for that.\nNetwork: the launcher checks GitHub for a newer release each time it opens and only shows a notice. Untick Settings > Look for new versions when the launcher opens; this launcher handles updates. Nintendo's servers are never contacted. Local Play between PCs is off until you turn it on under Online. When you host, it opens TCP port 39500 through UPnP; there is no server. Discord presence is off unless you set discord.client_id.\nAudited 2026-11-09 and re-checked 2026-11-10 (same release): low-medium risk. The launcher and player are byte-identical to their GitHub Actions build of the tag. The importer has no public source, despite the README calling it open source. It is hand-uploaded and unsigned, handles your keys, and makes the DLL the player loads. Static checks found no network code in it, and its zig equals the official 0.17.0. Mostly written with Claude (disclosed). The zip carries fan-modified game files (the bundled mods), hence archive: false. docs/audits/acnh.md, docs/audits/group-18.md.",
       "pitch": "Recompiled PC port of Animal Crossing: New Horizons for Switch, built to run natively instead of in an emulator."
     },
     {
