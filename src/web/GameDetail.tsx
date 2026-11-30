@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameView, UninstallPlan, UpdateStatus, Variant, VariantStats } from '../shared/api';
 import { api } from './api';
-import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration } from './ui';
+import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration, launchedMessage, setupEndedMessage } from './ui';
 
 interface Props {
   view: GameView;
@@ -165,8 +165,14 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
             {port && <p className="gd-port">{port}</p>}
             <div className="gd-play">
               {running ? (
-                <button className="primary big danger" data-autofocus disabled={busy} onClick={() => act(() => api.kill(game.slug), `Stopped ${game.title}`)}>
-                  ■ Stop · {formatClock(running.startedAt, now)}
+                <button
+                  className="primary big danger"
+                  data-autofocus
+                  disabled={busy}
+                  title={running.setup ? (running.windowed ? 'Its progress is in the console window it opened.' : 'Its own window shows how far it is.') : undefined}
+                  onClick={() => act(() => api.kill(game.slug), running.setup ? `Stopped ${game.title}'s setup` : `Stopped ${game.title}`)}
+                >
+                  ■ {running.setup ? 'Stop setup' : 'Stop'} · {formatClock(running.startedAt, now)}
                 </button>
               ) : needsInstall ? (
                 // Not downloaded yet: the big button installs it (only the project's files; your ROMs stay where they are).
@@ -188,8 +194,9 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
                   onClick={() =>
                     act(async () => {
                       const r = await api.launch(game.slug);
+                      toast(launchedMessage(game.title, r));
                       for (const n of r.notes ?? []) toast(n);
-                    }, `Launched ${game.title}`)
+                    })
                   }
                 >
                   ▶ {view.needsSetup ? 'Set up' : 'Play'}
@@ -218,6 +225,13 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
         </div>
       </header>
       <div className="detail gd-body">
+        {!running && view.lastSetup && view.lastSetup.code !== 0 && (
+          <ul className="problems">
+            <li>
+              {setupEndedMessage(game.title, view.lastSetup).msg} (ended {formatAgo(view.lastSetup.endedAt).replace(/^Played /, '')})
+            </li>
+          </ul>
+        )}
         {view.variants && <Versions variants={view.variants} selected={game.slug} disabled={!!running} onSwitch={onSwitch} />}
         {view.problems.length > 0 && (
           <ul className="problems">

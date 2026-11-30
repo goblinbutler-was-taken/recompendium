@@ -49,7 +49,9 @@ function monogram(title: string): string {
 
 /** A game's one-line status (dot colour + text), shared by list rows and grid tiles. */
 export function status(view: GameView, update: UpdateStatus | undefined, now: number): { dot: string; text: string } {
-  if (view.running) return { dot: 'running', text: `Running · ${formatClock(view.running.startedAt, now)}` };
+  if (view.running) return { dot: 'running', text: `${view.running.setup ? 'Setting up' : 'Running'} · ${formatClock(view.running.startedAt, now)}` };
+  const ls = view.lastSetup;
+  if (ls && ls.code !== 0 && view.needsSetup) return { dot: 'dump', text: ls.code === null ? 'Setup was closed early' : `Setup failed (exit ${ls.code})` };
   if (view.needsBuild) return { dot: 'setup', text: 'Installed · needs a build' };
   if (view.canSync && !view.installed && !view.sharedWith && !view.game.store) return { dot: 'missing', text: 'Not installed' };
   if (!view.paths.exe.exists && !view.needsSetup) return { dot: 'missing', text: view.game.store ? `Install it on ${view.game.store.steam ? 'Steam' : 'GOG'}` : 'Not installed' };

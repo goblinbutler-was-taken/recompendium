@@ -374,6 +374,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       problems,
       stats: state.stats(game.slug),
       running: procs.info(game.slug),
+      lastSetup: procs.lastSetup(game.slug),
       installed,
       favorite: state.isFavorite(game.slug),
     };
@@ -561,10 +562,12 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     };
     try {
       const info = plan.setup
-        ? await procs.launch(game.slug, plan.setup.exe, plan.setup.args, cwd, env)
+        ? await procs.launch(game.slug, plan.setup.exe, plan.setup.args, cwd, env, { title: game.title })
         : await procs.launch(game.slug, paths.exe.path, [...args, ...plan.args], cwd, env);
       if (plan.setup?.gameLevel) await fs.rm(setupMarker(ctxOf(lib), game), { force: true });
-      return { ...info, notes: [...setupNotes, ...plan.notes] };
+      // A setup run gets one clear message (the UI shows it) instead of "First run: … setup starts" notes.
+      const notes = plan.setup ? [...setupNotes, ...plan.notes.filter((n) => !n.startsWith('First run:'))] : [...setupNotes, ...plan.notes];
+      return { ...info, notes };
     } catch (e) {
       throw new HttpError(500, `Could not start ${game.title}: ${(e as Error).message}`);
     }

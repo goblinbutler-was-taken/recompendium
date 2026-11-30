@@ -12,6 +12,19 @@ export interface PathStatus {
 export interface RunningInfo {
   pid: number;
   startedAt: string;
+  /** It's the game's one-time setup step, not the game. */
+  setup?: boolean;
+  /** That setup shows its progress in a console window of its own. */
+  windowed?: boolean;
+}
+
+/** How a game's last setup run ended (kept while the app runs). */
+export interface SetupResult {
+  /** Its exit code; null when its window was closed (or it was stopped) before it finished. */
+  code: number | null;
+  startedAt: string;
+  endedAt: string;
+  windowed: boolean;
 }
 
 export interface PlayStats {
@@ -131,6 +144,8 @@ export interface GameView {
   problems: string[];
   stats: PlayStats;
   running?: RunningInfo;
+  /** How its last setup run ended, while the app has been open. */
+  lastSetup?: SetupResult;
   /** Its install is on this PC (same check installs and updates use). */
   installed: boolean;
   /** Starred by you; kept in state.json in the data folder. */

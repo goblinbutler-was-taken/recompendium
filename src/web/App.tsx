@@ -8,7 +8,7 @@ import { GameList, type SortMode } from './GameList';
 import { DUMP_FILTERS, matchesDump, owned, portsOf, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
 import { LayoutSwitch, LibraryGrid, saveLayout, savedLayout, type LibLayout } from './LibraryGrid';
 import { MoreMenu } from './MoreMenu';
-import { consoleHue, formatAgo } from './ui';
+import { consoleHue, formatAgo, launchedMessage, setupEndedMessage } from './ui';
 import { useNavigation } from './nav';
 import { FirstRun, SettingsDialog } from './Setup';
 import { Store } from './Store';
@@ -259,6 +259,22 @@ export function App() {
     return () => clearTimeout(t);
   }, [syncShown, syncRunning, syncHasProblems, sync?.finishedAt, hideSync]);
 
+  // A one-time setup that ends (finished, failed, or its window closed) says so, wherever you are in the app.
+  const setupsSeen = useRef<Map<string, string> | null>(null);
+  useEffect(() => {
+    if (!lib) return;
+    const first = !setupsSeen.current;
+    const seen = (setupsSeen.current ??= new Map());
+    for (const g of lib.games) {
+      const s = g.lastSetup;
+      if (!s || seen.get(g.game.slug) === s.endedAt) continue;
+      seen.set(g.game.slug, s.endedAt);
+      if (first) continue;
+      const { msg, kind } = setupEndedMessage(g.game.title, s);
+      toast(msg, kind);
+    }
+  }, [lib, toast]);
+
   // Poll so hand edits to your data files and game exits show up; tick the clock while something runs.
   const anyRunning = !!lib?.games.some((g) => g.running);
   useEffect(() => {
@@ -450,7 +466,7 @@ export function App() {
   const playTile = async (v: GameView) => {
     try {
       const r = await api.launch(v.game.slug);
-      toast(`Launched ${v.game.title}`);
+      toast(launchedMessage(v.game.title, r));
       for (const n of r.notes ?? []) toast(n);
     } catch (e) {
       toast((e as Error).message, 'error');

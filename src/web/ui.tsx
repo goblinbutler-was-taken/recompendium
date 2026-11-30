@@ -55,6 +55,22 @@ export function formatClock(sinceIso: string, now: number): string {
   return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
 
+/** The toast after Play: the game started, or its one-time setup did (and where to watch it). */
+export function launchedMessage(title: string, r: { setup?: boolean; windowed?: boolean }): string {
+  if (!r.setup) return `Launched ${title}`;
+  return `${title}: one-time setup started. ${r.windowed ? 'Its progress is in the console window that just opened' : 'Its own window shows how it goes'}; you'll get a message here when it ends.`;
+}
+
+/** The toast when a setup run ends: what happened and what to do next. */
+export function setupEndedMessage(title: string, s: { code: number | null; windowed: boolean }): { msg: string; kind: 'ok' | 'error' } {
+  if (s.code === 0) return { msg: `${title}: setup finished. Press Play to start the game.`, kind: 'ok' };
+  if (s.code === null) return { msg: `${title}: setup was closed before it finished. Press Play to run it again.`, kind: 'error' };
+  return {
+    msg: `${title}: setup failed (exit code ${s.code}).${s.windowed ? ' Its window stays open with the reason.' : ''} Press Play to try again once it's fixed.`,
+    kind: 'error',
+  };
+}
+
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} KB`;
