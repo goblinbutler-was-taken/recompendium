@@ -14,7 +14,7 @@ import { FirstRun, SettingsDialog } from './Setup';
 import { Store } from './Store';
 import { SyncPanel, isProblem } from './SyncPanel';
 import { Verify } from './Verify';
-import { Radar } from './Radar';
+import { Radar, radarNewCount } from './Radar';
 import { Wizard } from './Wizard';
 
 /** Library pages hold what you installed; the Store holds everything else. */
@@ -95,7 +95,7 @@ export function App() {
   // How many Recomp Radar finds wait for a Want / Pass (shown in the More menu).
   const [radarNew, setRadarNew] = useState(0);
   useEffect(() => {
-    const check = () => api.radar().then((v) => setRadarNew(v.items.filter((i) => i.status === 'new').length), () => {});
+    const check = () => api.radar().then((v) => setRadarNew(radarNewCount(v.items)), () => {});
     void check();
     const t = setInterval(check, 30 * 60_000);
     return () => clearInterval(t);

@@ -112,6 +112,8 @@ export interface RadarItem {
   verdict?: 'ok' | 'caution' | 'risky';
   auditNote?: string;
   autoSkipped?: boolean;
+  /** GTA VI port race cards (the ops repo's tools/gta-watch.mjs): PortWatch VI's score (0-100) and milestone. */
+  race?: { score: number; stage: string; fps: number; tier: string; private?: boolean; nuked?: boolean };
   status: RadarStatus;
   decidedAt?: string;
 }
