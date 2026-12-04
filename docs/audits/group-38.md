@@ -473,7 +473,7 @@ The entry passes `--rom %ROM%`. That skips the launch screen and reads the ROM i
 - **Hand-over:** `provide.setup` runs `tourline5.exe --recomplauncher-prepare --game %ROM%` until `%LOCALAPPDATA%\ProjectTourline5\setup.ini` exists. That is the non-interactive route the project built for RecompLauncher: no pickers, progress on stdout, and on failure it writes stderr plus `logs\setup.err` and keeps the previous setup. Play then starts `tourline5.exe`, which remembers the disc folder.
   - If storage is moved with Change storage.cmd, `setup.ini` moves too, and this preparation runs once more on the next Play (about 30 s).
   - The disc folder must stay in the ROM folder: the game reads GT.VOL from it during play. It is never written to.
-- **The owner:** has no PS3 folder in the ROM folders checked by name (`F:\roms` has no `ps3\`).
+- **The owner:** has no PS3 folder in the ROM folders checked by name (there is no `ps3` folder).
 
 **Couldn't verify:**
 - that the hand-built `gt5.exe`, `gt5_211.exe` and `tourline5.exe` match tag v0.3.4 (no CI build; a source build needs the decrypted ELF);
