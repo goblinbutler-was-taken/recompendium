@@ -12791,7 +12791,7 @@
       "artName": "Xenogears",
       "exePath": "Weltall.exe",
       "repo": "Roman215/Weltall",
-      "asset": "^Weltall-[\\d.]+-Windows\\.zip$",
+      "asset": "^Weltall-[\\d.]+-Windows(?:-x64)?\\.zip$",
       "preserve": [
         "Games",
         "Mods",
@@ -13320,7 +13320,7 @@
       "exePath": "Oracles.exe",
       "args": [],
       "repo": "kirby-letsgo/oracles-decomp",
-      "asset": "^Oracles-windows-x64\\.zip$",
+      "asset": "^Oracles-(?:v?\\d[\\w.-]*-)?windows-x64\\.zip$",
       "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
       "preserve": [
         "portable.txt",
