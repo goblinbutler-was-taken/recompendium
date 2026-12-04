@@ -13912,6 +13912,573 @@
       ],
       "savesDir": "build\\states",
       "notes": "ROM: Rugrats in Paris - The Movie (USA) for Game Boy Color, SHA-1 f4cdc771299e9e6539443a9c9d62d3842877e618 (game ID BRPE, 1 MB). ONE-TIME SETUP: the first Play runs build.ps1 hidden, handed your ROM: it downloads its own pinned tools into .tools\\ (llvm-mingw clang, SDL2, Ninja, a portable CMake and the python.org embeddable Python, about 310 MB, every file SHA-256-checked, nothing installed system-wide, no admin), traces the ROM headless, recompiles its SM83 code to C and compiles it. It takes about 2 minutes the first time and uses about 1.6 GB (mostly the tools); then press Play again. Another dump of the game still builds, but then runs in interpreter-only mode. The generated code and the game stay on your PC (build\\). What it is: a static recompilation (100% of traced ROM code, checked frame by frame against SameBoy's interpreter) driving the SameBoy core for picture, sound, timers and the mapper. Saves: the cartridge has none (the game uses passwords); save states (F5/F7, slots 1-9) go to build\\states, screenshots (F12) to build\\screenshots. Extras: hold R to rewind, Tab fast-forward, F8 collision overlay, F2 level/tile viewer, F3 sprite boxes, F6 GameShark cheats from build\\cheats.txt, F1 lists every key. Network: none in the game; only the one-time setup downloads its tools from their official hosts. Release built by GitHub Actions; the kit contains no game data. Your own project (MIT)."
+    },
+    {
+      "slug": "aladdin",
+      "title": "Disney's Aladdin (Aladdin Remastered)",
+      "console": "SNES",
+      "artName": "Aladdin",
+      "exePath": "Aladdin\\Aladdin.exe",
+      "repo": "jeff-strutb/aladdinsvhc",
+      "asset": "^AladdinBuilder-[\\d.]+-Windows\\.zip$",
+      "preserve": [
+        "Aladdin"
+      ],
+      "afterUpdate": "To play the new version, delete Aladdin\\Aladdin.exe (leave the Aladdin\\save folder) and start the game: the builder runs again and updates the game in place, keeping your saves.",
+      "roms": [
+        {
+          "label": "Aladdin (USA)",
+          "sha1": [
+            "bd5fea18ce7456cc0231a39473927d8ea9c6589b"
+          ],
+          "names": [
+            "aladdin"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "AladdinBuilder.exe",
+              "args": [
+                "--rom",
+                "%ROM%",
+                "--dest",
+                "%GameDir%",
+                "--build"
+              ],
+              "unless": "Aladdin\\Aladdin.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "Aladdin\\save",
+      "notes": "Aladdin Remastered: Capcom's SNES Aladdin as native C from a bit-exact decompilation, on the nativeshvc engine (Direct3D 12), not an emulator. Widescreen at any shape (more of the level, original distances kept), smooth motion at any refresh rate, runahead, 24 save slots with pictures, level select, a pause menu with key and controller remapping. The password and options screens are gone.\nROM: Aladdin (USA) SNES, No-Intro, 1,310,720 bytes headerless, SHA-1 BD5FEA18... (MD5 8E009103...; a .smc with a copier header is accepted). The European and Japanese cartridges are refused.\nONE-TIME SETUP: on first launch the launcher runs AladdinBuilder.exe --rom <your ROM> --dest <game folder> --build. Its window checks the ROM, takes the game's data from it (cart.dat), runs the game once without a window to make the level select's pictures (a few seconds; needs a D3D12 GPU), and writes the finished game to Aladdin\\ (Aladdin.exe, cart.dat, level_pictures.dat). The ROM isn't needed after that. builder-result.txt beside the builder says built or why it failed.\nAfter an update: delete Aladdin\\Aladdin.exe (not the save folder) and start it again to rebuild with the new code.\nNeeds 64-bit Windows 10+ with Direct3D 12. Full screen by default; Alt+Enter or F11 for a window; Start or Escape opens the pause menu.\nSaves, settings and progress: Aladdin\\save\\ (the engine falls back to %APPDATA% if that can't be written).\nNetwork: none (no socket or HTTP imports in the builder or the game).\nOne developer (Strut B, LLC), CC0; builds are made on the author's Mac (Windows cross-compiled) and uploaded by hand, no CI. The release holds no cartridge data (check_payload.py).\nAudited 2026-12-04: low-medium. docs/audits/group-38.md.",
+      "pitch": "Native C from a bit-exact decompilation: widescreen, smooth motion, save slots and level select."
+    },
+    {
+      "slug": "conker-reloaded",
+      "title": "Conker's Bad Fur Day (Reloaded)",
+      "console": "N64",
+      "artName": "Conker's Bad Fur Day",
+      "exePath": "ConkerBFDReloaded.exe",
+      "repo": "DahSidiAbdallah/ConkerBFDReloaded",
+      "asset": "^ConkerBFDReloaded-v[\\d.]+-Windows\\.zip$",
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Conker (Classic / Modern and its options)",
+          "path": "%LocalAppData%\\ConkerBFDReloaded\\conker.json",
+          "format": "json"
+        },
+        {
+          "label": "General",
+          "path": "%LocalAppData%\\ConkerBFDReloaded\\general.json",
+          "format": "json"
+        },
+        {
+          "label": "Graphics",
+          "path": "%LocalAppData%\\ConkerBFDReloaded\\graphics.json",
+          "format": "json"
+        },
+        {
+          "label": "Controls",
+          "path": "%LocalAppData%\\ConkerBFDReloaded\\controls.json",
+          "format": "json"
+        },
+        {
+          "label": "Sound",
+          "path": "%LocalAppData%\\ConkerBFDReloaded\\sound.json",
+          "format": "json"
+        },
+        {
+          "label": "Enabled mods",
+          "path": "%LocalAppData%\\ConkerBFDReloaded\\mods.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Conker's Bad Fur Day (USA)",
+          "sha1": [
+            "4cbadd3c4e0729dec46af64ad018050eada4f47a"
+          ],
+          "ids": [
+            "NFUE"
+          ],
+          "names": [
+            "conkers bad fur day",
+            "conker"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\ConkerBFDReloaded\\conker.n64.us.1.0.z64"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\ConkerBFDReloaded\\saves",
+      "modsDir": "%LocalAppData%\\ConkerBFDReloaded\\mods",
+      "notes": "Conker's Bad Fur Day: Reloaded, an N64Recomp + RT64 static recompilation built on CBFD-Recompiled: a Classic mode (4:3, 30 fps, the N64's camera) and a Modern mode (bar-free widescreen, display refresh rate, free camera, twin-stick aiming, crosshair, hold to skip cutscenes, ledge grab), plus photo mode (P) and accessibility options. Pick Classic or Modern on the Conker tab of the settings.\nROM: Conker's Bad Fur Day (USA), .z64, SHA-1 4cbadd3c... (XXH3 0x23FBBA2DBCF2FD8E); the European ROM is refused. The launcher copies it to %LocalAppData%\\ConkerBFDReloaded\\conker.n64.us.1.0.z64; otherwise pick it in its launcher on first start (or --rom <file>). ROM hacks that keep the code (uncensored, French, German, Russian) can be chosen with ROM in its launcher; apply patches to a .z64.\nNeeds 64-bit Windows 10/11, a D3D12 or Vulkan GPU and the VC++ 2015-2022 x64 runtime.\nSettings, saves (saves\\conker.n64.us.1.0.bin; an emulator .eep works renamed), mods, photos and the stored ROM: %LocalAppData%\\ConkerBFDReloaded (its own folder, not CBFD-Recompiled's). Mods: .nrm and RT64 .rtz packs through the Mods menu; each release has optional HD Icons .rtz packs (English and French). Save states only with a savestates_enabled file in that folder (F5/F7, F6 slot). Logs: crash.log beside the exe on a crash.\nNetwork: none (no socket or HTTP imports, no updater, no telemetry).\nHand-built and uploaded by the author (dahmedvall95), no CI; MIT code, GPL-3.0 release. The launcher posters use N64 screenshots of the game, hence archive: false.\nAudited 2026-12-04: low-medium. docs/audits/group-38.md.",
+      "alternativeTo": "conker",
+      "pitch": "Classic or Modern mode: bar-free widescreen, free camera, photo mode, translation ROMs."
+    },
+    {
+      "slug": "earthbound-companion",
+      "title": "EarthBound (EarthBound Companion)",
+      "console": "SNES",
+      "artName": "EarthBound",
+      "alternativeTo": "earthbound",
+      "pitch": "Stable 1.0 port that also plays MaternalBound Redux; MSU-1 soundtrack, Story Shuffle randomizer, RetroAchievements, widescreen to 4K.",
+      "exePath": "EarthBound Companion.exe",
+      "args": [],
+      "env": {
+        "RECOMPLAUNCHER": "1"
+      },
+      "repo": "rages4calm/earthbound-companion",
+      "asset": "^EarthBound-Companion-Windows-v?\\d[\\d.]*\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "archive": false,
+      "preserve": [
+        "UserData",
+        "msu",
+        "msu-sources.json",
+        "Profiles",
+        "Media",
+        "Game\\assets.pak",
+        "Game\\saves",
+        "Game\\screenshots",
+        "Game\\settings.dat",
+        "Game\\earthbound.ini"
+      ],
+      "configFiles": [
+        {
+          "label": "Launcher and game settings (video, audio, controls, conveniences)",
+          "path": "UserData\\settings.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "EarthBound (USA) SNES, clean; picked in the setup window",
+          "sha1": [
+            "d67a8ef36ef616bc39306aa1b486e1bd3047815a"
+          ],
+          "names": [
+            "earthbound"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ]
+        }
+      ],
+      "savesDir": "Game\\saves",
+      "logsDir": "UserData",
+      "notes": "ROM: EarthBound (USA) SNES, SHA-1 D67A8EF3... / SHA-256 A8FE2226... (a 512-byte copier header is fine; other revisions, hacks and translations are refused). The same dump the Phase Distorter entry uses.\nONE-TIME SETUP: the first start opens the Companion launcher's setup window. Pick the ROM there (Recompendium hands nothing over). It builds the native game data from the ROM on this PC (Game\\assets.pak), downloads the MaternalBound Redux source from GitHub at a pinned commit (SHA-256 checked) and builds the Redux edition beside it, and, if the soundtrack box stays ticked, downloads the 164-track MSU-1 fan soundtrack (about 1.3 GB) from the Internet Archive into msu\\, each file checked by size, MD5 and SHA-1. Untick it for the original music; a slow or failed music download does not block setup. Setup needs internet but no Python or Git.\nPlay: the launcher picks Original or MaternalBound Redux, Story Shuffle seeds and settings; the game itself is Game\\earthbound.exe. F1 settings, F6/F7 quick save/load, F11 fullscreen, Tab fast-forward.\nEverything stays in this game's folder: settings UserData\\settings.json, Original saves Game\\saves, Redux and seed saves under UserData\\ContentProfiles and UserData\\Seeds, backups UserData\\Backups, logs UserData\\*-setup.log and Game\\game.log.\nNetwork: the launcher checks GitHub for updates when it opens and installs only when you press Install (SHA-256 checked against GitHub's digest). This entry sets RECOMPLAUNCHER=1, which turns that off. RetroAchievements (Original edition only) logs in only when you sign in under Achievements; the token is kept in settings.json. No telemetry.\nProvenance: the launcher and package are built by GitHub Actions, but the native engine (earthbound.exe) and the two setup helpers (PyInstaller exes) are hand-built and passed into CI by SHA-256. The engine is a port of the ebsrc/BrianPugh EarthBound C code, whose redistribution rights the project itself calls unresolved (LEGAL.md), so builds are not archived. Written with AI agents (AGENTS.md).\nAudited 2026-12-04: low-medium. docs/audits/group-38.md."
+    },
+    {
+      "slug": "ffta-gbarecompx",
+      "title": "Final Fantasy Tactics Advance (ffta-recomp)",
+      "console": "GBA",
+      "artName": "Final Fantasy Tactics Advance",
+      "alternativeTo": "ffta",
+      "pitch": "Prebuilt static recompilation (no per-launch rebuild) with widescreen up to 448 px, LCD shaders, save states and cheats; USA ROM only.",
+      "exePath": "FFTARecomp.exe",
+      "args": [],
+      "repo": "james2doyle/ffta-recomp",
+      "asset": "^FFTARecomp-v?\\d[\\d.]*-windows-x64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "rom.cfg",
+        "saves"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (video, shaders, audio, assist, cheats)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Key bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Final Fantasy Tactics Advance (USA) GBA",
+          "sha1": [
+            "4ac05441f4de70a4ec3dd932116346c61b8783d9"
+          ],
+          "ids": [
+            "AFXE"
+          ],
+          "names": [
+            "final fantasy tactics advance",
+            "ffta"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "args": [
+              "--rom",
+              "%ROM%",
+              "--state-dir",
+              "%GameDir%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "notes": "ROM: Final Fantasy Tactics Advance (USA, AFXE) GBA, SHA-1 4AC05441... (16 MB). The game checks the hash at launch and refuses anything else, including the European ROM. The launcher passes it with --rom, which skips the game's own launch screen and starts the game at once; it is read in place, never copied. No Nintendo BIOS needed: the clean-room emibios build in bios\\ is bundled (LGPL-3.0, SHA-1 0C0D404D..., equal to upstream's pin).\nWhat it is: the GBA code was recompiled ahead of time into FFTARecomp.exe (gbarecompx, a fork of mstan's gbarecomp), so nothing is rebuilt on your PC. Widescreen up to 448 px (--view-width 448 or --resize-view), GBA screen simulation, MMPX/LCD shaders, frame interpolation, fast-forward (hold 2 or Tab), save states (Shift+F1-F9 save, F1-F9 load), a No Laws cheat. The in-game menu opens with Del or the controller's Guide/Y button.\nEverything stays in this game's folder: the cartridge save saves\\ffta_us.sav (a raw 64 KiB flash image; copy an old .sav there to import it), settings config.ini, keys keybinds.ini, rom.cfg, and save states <ROM name>.state1-9 (the entry passes --state-dir so they land here instead of beside your ROM).\nNetwork: none. The exe imports Winsock, but only for a developer debug server bound to 127.0.0.1 that starts with --tcp or a debug.ini file (neither is used); there is no outbound connection code, updater or telemetry. If the game ever hits code the author's build did not cover, the framework's self-heal tries to compile it with C:\\msys64\\mingw64\\bin\\g++.exe or a tcc on PATH into recomp_cache\\; neither ships with it, so that normally just fails.\nProvenance: GitHub Actions only creates an empty draft release; the author builds every binary on his own machine and uploads it with a SHA256SUMS file. Written with heavy AI assistance (AGENTS.md, the author's 'Recomp + AI' write-up). PolyForm Noncommercial licence. The exe holds the recompiled game code, and the zip carries retail box art for the launch screen, so builds are never archived.\nAudited 2026-12-04: low-medium. docs/audits/group-38.md."
+    },
+    {
+      "slug": "gt5",
+      "title": "Gran Turismo 5 (Project Tourline 5)",
+      "console": "PS3",
+      "artName": "Gran Turismo 5",
+      "pitch": "Native PC recompilation of the PS3 driving simulator, with Direct3D 12, DLSS, wheel force feedback and mods.",
+      "exePath": "tourline5.exe",
+      "args": [],
+      "repo": "mathewdouglas/Project-Tourline-5",
+      "asset": "^project-tourline-5-v?\\d[\\d.]*-windows-x64\\.zip$",
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Game settings (F1: video, shaders, controls, wheel, feedback)",
+          "path": "%LOCALAPPDATA%\\ProjectTourline5\\gt5p_settings.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Gran Turismo 5 (USA, BCUS98114, disc v02.00): an extracted, decrypted PS3 disc folder with PS3_GAME (INSDIR + USRDIR\\GT.VOL)",
+          "ids": [
+            "BCUS98114"
+          ],
+          "names": [
+            "gran turismo 5"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "tourline5.exe",
+              "args": [
+                "--recomplauncher-prepare",
+                "--game",
+                "%ROM%"
+              ],
+              "unless": "%LOCALAPPDATA%\\ProjectTourline5\\setup.ini"
+            }
+          }
+        }
+      ],
+      "savesDir": "%LOCALAPPDATA%\\ProjectTourline5\\gamedata\\dev_hdd0\\home",
+      "logsDir": "%LOCALAPPDATA%\\ProjectTourline5\\logs",
+      "notes": "Dump: Gran Turismo 5 USA disc BCUS98114, disc version 02.00 (Redump \"Gran Turismo 5 (USA) (En,Ja,Fr,Es,Pt) (v02.00)\"), as an extracted and DECRYPTED folder: the one holding PS3_GAME, with PS3_GAME\\INSDIR\\DATA000.PKG (the 01.04 update, SHA-256 cba10faf...) and the full USRDIR\\GT.VOL. An ISO must be extracted first; files pulled from an encrypted image keep their sizes but not their bytes and are refused. Setup checks GT.VOL and the movies (18.4 GiB) against the retail disc's SHA-256 list. Put the folder in the ROM folder; the launcher finds it by PS3_GAME\\PARAM.SFO. Keep it there: the game reads GT.VOL from it every time you play. Other regions, the disc's 01.00 executable and later updates (2.17) are refused.\nONE-TIME SETUP (about half a minute, needs internet): before the first Play the launcher runs tourline5.exe --recomplauncher-prepare --game <disc folder>. It downloads the official RPCS3 build (37 MB, from RPCS3's own GitHub releases, SHA-256 pinned), unpacks it with Windows' tar.exe (or a pinned official 7zr.exe), uses it only to install the 01.04 update from your disc and decrypt its executable (an RPCS3 window opens and is clicked through automatically; leave it alone), imports the verified files into storage and deletes RPCS3. Nothing is installed system-wide and RPCS3 is never used to play. If you relocate storage with Change storage.cmd, setup.ini moves and this setup runs once more. The first boot then runs the game's own install from GT.VOL, which can take several minutes.\nPlay: tourline5.exe starts the recompiled engine gt5.exe (Direct3D 12; Windows 10/11 x64). F1 settings, F2 game speed 1x/2x/3x, F3 profiler. Steering wheels with force feedback (emulated Logitech G27), optional DLSS/DLAA/Frame Generation on NVIDIA. Mods (e.g. GT5 Master Mod, 2.11 only) install from a ZIP under F1 > Game > Mods. The 2.11 engine (gt5_211.exe) is experimental and needs all 21 official update PKGs; not set up by this entry.\nStorage: %LOCALAPPDATA%\\ProjectTourline5 by default (installed game data, saves in gamedata\\dev_hdd0\\home, settings gt5p_settings.toml, shadercache\\, logs\\, the decrypted executable in input\\, backups\\). Change storage.cmd moves it to another drive (copied and verified, the old folder kept as a backup); Open storage.cmd opens it.\nNetwork: only the RPCS3/7zr downloads during setup. Online play is off: the runtime reports no network unless PS3_NET_ONLINE is set. After a crash it can save a report ZIP to logs\\reports and offer to open a GitHub issue page in your browser; nothing is sent by itself. No updater, no telemetry.\nProvenance: every release is built and uploaded by hand by the author (no CI build; the only workflow checks that no game files are committed). Written with AI coding agents (stated in the README). Built on sp00nznet's ps3recomp and his GT5 Prologue port. MIT. The engine exes hold the recompiled game code, so builds are never archived.\nAudited 2026-12-04: low-medium. docs/audits/group-38.md."
+    },
+    {
+      "slug": "halo3",
+      "title": "Halo 3 (Halo 3 PC Port)",
+      "console": "X360",
+      "artName": "Halo 3",
+      "exePath": "Halo3.exe",
+      "args": [],
+      "env": {
+        "HALO3_NO_UPDATE": "1"
+      },
+      "repo": "summers-aaron/halo-3",
+      "asset": "^Halo3-Windows-Portable\\.zip$",
+      "preserve": [
+        "data"
+      ],
+      "archive": false,
+      "afterUpdate": "If the launcher opens its setup screen after an update, let it rebuild the shader pack (it reuses data\\disc; the ISO isn't needed again).",
+      "configFiles": [
+        {
+          "label": "Settings (also the Guide's Settings page)",
+          "path": "data\\halo3.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Launcher (profile, skip launcher)",
+          "path": "data\\launcher.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Halo 3 (Xbox 360 USA/Europe disc image, title 4D5307E6)",
+          "names": [
+            "halo 3"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "--iso",
+              "%ROM%"
+            ],
+            "unless": "data\\default.pe"
+          }
+        }
+      ],
+      "savesDir": "data\\content",
+      "logsDir": "data",
+      "notes": "A native PC port built from a byte-matching decompilation of Halo 3's retail default.xex, with a clean-room Xbox 360 runtime and a Vulkan 1.3 renderer. Not an emulator.\nDump: Halo 3 for Xbox 360 (title 4D5307E6), the retail disc 'Halo 3 (USA, Europe)' (7,835,492,352 bytes, CRC32 3e97d574; default.xex SHA-256 98743335129649210f5ef8b1c11b20e9d68beb441e563b7f7369842a5a140899) as an .iso (raw XISO, XGD2/Redump or XGD3). No title update needed. Optional: the Halo 3: ODST disc 2 (Multiplayer) ISO for the 13 add-on maps, picked in the launcher. The launcher can't read an X360 ISO's title ID and matches by name, so keep an ODST ISO out of the ROM folder or it may be picked instead.\nONE-TIME SETUP: the launcher passes the ISO with --iso; Halo3.exe extracts it into data\\disc (about 7.8 GB), unpacks default.xex to data\\default.pe and compiles the Vulkan shader pack into data\\shaders. After that the ISO isn't needed. Needs a Vulkan 1.3 GPU.\nEverything stays in data\\ next to the exe (portable.txt): halo3.ini (Guide > Settings), launcher.ini, profiles\\, content\\ (saved games), cache0\\/cache1\\ (preferences, campaign saves), dlc\\, live_account.json and halo3.log.\nNetwork: Halo3.exe updates itself before every start through bin\\update.ps1 (PowerShell, GitHub API, checked only against the release's own .sha256) without asking; this entry sets HALO3_NO_UPDATE=1 so updates come from Recompendium. By default the game signs the first profile in to SlopBox Live (https://slopboxlive.com, a third-party online service; gamertag, heartbeats, UDP relay on 3075); set live_server = (empty) under [network] in data\\halo3.ini to stay offline. System Link LAN (UDP 3074) is on by default. No telemetry.\nReleases are built and uploaded by hand (no CI); the v0.9.1 tag points at an older commit and the matching source was pushed two days after the release. The exe contains decompiled Microsoft/Bungie game code, so it is never archived, and the repository may be taken down. Audited 2026-12-04: low-medium (provenance). docs/audits/group-38.md.",
+      "pitch": "Native PC port from a full decompilation, with 4K, high frame rates, split-screen, System Link and online play."
+    },
+    {
+      "slug": "killzonehd",
+      "title": "Killzone HD (Project Vekta)",
+      "console": "PS3",
+      "artName": "Killzone HD",
+      "exePath": "Project Vekta.exe",
+      "args": [],
+      "env": {
+        "KZ_VERSION_CHECK": "0"
+      },
+      "repo": "gustavomorinaga/project-vekta",
+      "asset": "^project-vekta-[\\d.]+-windows\\.zip$",
+      "releaseTag": "^v\\d+\\.\\d+\\.\\d+$",
+      "prerelease": true,
+      "preserve": [
+        "work\\vfs"
+      ],
+      "afterUpdate": "Press Play: Project Vekta.exe sees that the build was made by the older version and rebuilds it from the files it remembers (work\\paths.env) in a console window of its own, 5 to 30 minutes, then starts the game. Saves and settings in work\\vfs stay.",
+      "configFiles": [
+        {
+          "label": "Settings (also the game's PC menu)",
+          "path": "work\\vfs\\kz1hd_pc.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Key bindings",
+          "path": "work\\vfs\\kz1hd_keys.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Killzone Trilogy (PS3 USA disc, BCUS98116): a decrypted folder copy with PS3_GAME and PS3_EXTRA (Killzone HD's DATA000.PKG inside)",
+          "ids": [
+            "BCUS98116"
+          ],
+          "names": [
+            "killzone trilogy"
+          ],
+          "ext": [
+            "dir"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "work\\toolchain-cache\\python\\python.exe",
+              "args": [
+                "%GameDir%\\tools\\release\\launch.py",
+                "--root",
+                "%GameDir%",
+                "--prepare",
+                "--game",
+                "%ROM%",
+                "--dlss",
+                "decline"
+              ],
+              "unless": "work\\build-stamp.json"
+            }
+          }
+        }
+      ],
+      "savesDir": "work\\vfs\\gamedata",
+      "logsDir": "work\\logs",
+      "notes": "Unofficial native PC port of Killzone HD (the PS3 remaster of the first Killzone) by static recompilation with ps3recomp: the game's PPU and SPU code is lifted to C++ and compiled on your PC, the PS3 libraries are reimplemented and the RSX stream is replayed on Vulkan. Not an emulator. Whole campaign playable (pre-release); 60 fps by default, FSR 1/3.1, any resolution and aspect ratio, keyboard and mouse, split screen.\nDump: a decrypted folder copy of the US Killzone Trilogy disc (BCUS98116) with PS3_GAME and PS3_EXTRA; Killzone HD is the package PS3_EXTRA\\...\\DATA000.PKG (3,182,645,568 bytes, SHA-256 94E8DB93...). A raw encrypted .iso is refused: mount or extract a decrypted one to a folder. The build checks the result against the US Killzone HD (NPUA80856) EBOOT.elf (SHA-256 C81AA91E...) and data archive; other versions are refused. Without a matching folder here, the first Play opens the port's own first run in a console, which uses an RPCS3 that already has the game installed (a US PlayStation Store copy works this way) or asks for the files.\nONE-TIME SETUP: the first Play runs the bundled Python on tools\\release\\launch.py --prepare --game <disc folder> (headless, progress lines). It downloads the official RPCS3 0.0.43-20640 from RPCS3's GitHub (pinned by size and SHA-256; also 7-Zip's 7zr.exe, pinned, if Windows can't unpack it), installs the Killzone HD package into work\\prep\\disc and decrypts the EBOOT, then lifts and compiles the port with the bundled llvm-mingw in 5 to 30 minutes. About 10 GB free needed. Press Play again once work\\build-stamp.json exists. DLSS is declined (FSR 3.1 is used); to add it, run scripts\\run.cmd --dlss accept (downloads NVIDIA's SDK).\nNeeds an AVX2 (x86-64-v3) CPU and a Vulkan GPU. The game folder is only read.\nSaves, settings and bindings are in work\\vfs (gamedata\\, kz1hd_pc.ini, kz1hd_keys.ini); logs in work\\play.log and work\\logs, crash reports in work\\crash. scripts\\support.cmd makes a support zip on the Desktop (nothing is sent).\nNetwork: the game has none. The new-version check is off by default and KZ_VERSION_CHECK=0 (set here) keeps it off. Only the setup's RPCS3/7zr downloads (disc route) and an accepted DLSS download go online.\nMIT; one author working with AI coding agents (stated), modelled on undecuple's Project Pyrrhus/Helghast. Every release is a prerelease built by GitHub Actions with a verified build-provenance attestation; the zip's 442 source files equal tag v0.8.1 and the toolchain is pinned by SHA-256 (llvm-mingw and Ninja match upstream digests; the FFmpeg mirror was uploaded by hand). Unsigned stub exe. Audited 2026-12-04: low-medium. docs/audits/group-38.md.",
+      "pitch": "Native PC port of the PS3 Killzone HD by static recompilation, compiled on your PC from your own Killzone Trilogy disc."
+    },
+    {
+      "slug": "mk8dx",
+      "title": "Mario Kart 8 Deluxe (Racing 8 DX Recomp)",
+      "console": "Switch",
+      "artName": "Mario Kart 8 Deluxe",
+      "exePath": "kartrecomp.exe",
+      "args": [],
+      "env": {
+        "RECOMPLAUNCHER": "1"
+      },
+      "repo": "galarianpikachu2021-hue/Racing-8-DX-Recomp",
+      "asset": "^KartRecomp-windows-x64\\.zip$",
+      "preserve": [
+        "userdata"
+      ],
+      "afterUpdate": "If the game says it was built by another version (most updates change the engine), delete userdata\\data\\kartrecomp\\module\\module.json and press Play: the setup rebuilds the game from the same dump folder (5-15 minutes). Pressing Build on the launcher's Setup tab does the same. Saves and settings in userdata\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Graphics (the in-game F10 menu: resolution, upscaler, frame generation)",
+          "path": "userdata\\config\\kartrecomp\\kartrecomp_overlay.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Engine switches (KEY=value lines)",
+          "path": "userdata\\config\\kartrecomp\\launch.env",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mario Kart 8 Deluxe (title 0100152000022000) with update 4.0.1 (or 3.0.4) applied: decrypted, extracted exefs + romfs folders",
+          "names": [
+            "mario kart 8 deluxe",
+            "mk8dx",
+            "mk8 deluxe"
+          ],
+          "ext": [
+            "dir"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "kartrecomp-setup.exe",
+              "args": [
+                "--exefs",
+                "%ROM%\\exefs",
+                "--romfs",
+                "%ROM%\\romfs"
+              ],
+              "unless": "userdata\\data\\kartrecomp\\module\\module.json"
+            }
+          }
+        }
+      ],
+      "savesDir": "userdata\\data\\kartrecomp\\saves",
+      "modsDir": "userdata\\data\\kartrecomp\\mods",
+      "logsDir": "userdata\\data\\kartrecomp\\log",
+      "notes": "Mario Kart 8 Deluxe recompiled ahead of time (no JIT) from your own dump and run on a native Vulkan renderer built on suyu code: 720p to 4K output, render scale 33-200%, FSR 1/3/4 upscaling and FSR 3 frame generation, HDR10, ultrawide layouts, 1-4 player split screen, mods and CTGP Deluxe import. DLSS only if you build its plugin yourself. Alpha (0.2.x); the release calls the Linux AppImage the tested build, and the Windows zip was built on the maintainer's Windows PC.\nDump: decrypted, extracted exefs\\ and romfs\\ folders of Mario Kart 8 Deluxe (title 0100152000022000, one worldwide title, so a US cart fits) with update 4.0.1 applied (3.0.4 also works). exefs\\main's build ID must be 158c0c7399aabd7b (4.0.1) or 2452c49bc26ec159 (3.0.4); the 32-bit 3.0.3 and older updates (files named \"v4.0.0\" are often 3.0.3) are refused. 4.0.1 gets the shader preparation, the profile-guided build and Nextendo online. romfs\\ must be the full RomFS with the update applied (an emulator's Dump RomFS (Full) with the update installed). Put one folder holding exefs\\ and romfs\\ in the ROM folder under a name containing \"mario kart 8 deluxe\". It stays in use: the game reads its RomFS from there every launch. In this mode there is no DLC, and Miis have no faces unless you add prod.keys and firmware later on the launcher's Setup tab (Decrypted files mode).\nONE-TIME SETUP: Play runs kartrecomp-setup.exe --exefs <dump>\\exefs --romfs <dump>\\romfs in a console window until userdata\\data\\kartrecomp\\module\\module.json exists. It translates the game's code to C with the bundled exporter and compiles it with the bundled llvm-mingw clang: 5-15 minutes, about 2-3 GB free RAM, about 1.4 GB for the game plus about 5 GB of build files in userdata\\cache (the Setup tab's \"Delete the build files\" removes them). A test boot then checks the build. Press Play again when it is done.\nThe launcher's own Setup page in \"Game files (NSP)\" mode MOVES the base, update and DLC NSPs out of their folder into userdata (it asks first; answer Cancel for files in the ROM folder). Recompendium's setup above never moves or changes the dump.\nPlay opens the launcher (KartRecomp): Play button, graphics, controllers, mods, Miis and online tabs. kartrecomp.exe --play starts the game straight away. In the game, F10 or L3+R3 opens the settings and F11 switches fullscreen. Needs Windows 10/11 64-bit, a Vulkan 1.3 GPU and the VC++ 2015-2022 runtime (vc_redist.x64.exe is in the folder if it is missing). AVX2 is not required.\nEverything stays in userdata\\ beside kartrecomp.exe: saves in data\\kartrecomp\\saves, logs in data\\kartrecomp\\log (suyu_log.txt), mods in data\\kartrecomp\\mods, settings in config\\kartrecomp (kartrecomp_overlay.ini, launch.env). Don't use the Storage tab's \"keep the game on another drive\". Collect-Logs.cmd zips logs and settings for a bug report (never keys or game files).\nNetwork: the launcher's daily GitHub update check (it asks, and on Windows only opens the release page) is off because the entry sets RECOMPLAUNCHER=1. Online play is Off by default. Rooms plays Wireless Play over a suyu/yuzu-style relay room (UDP 24872 by default) that you host or join. Nextendo Network (4.0.1 builds and a Nextendo account only) signs in through your browser with a 127.0.0.1 callback, then sends presence heartbeats every 60 s while you play. The engine sends the game's traffic to Nextendo's servers with TLS checked; Nintendo's servers are never contacted. The setup has no network code. No telemetry.\nAudited 2026-12-04: low-medium (provenance). GPL-3.0, 377 commits (3 contributors), heavily written with Claude Code (disclosed in commits and docs). One maintainer account from 2025 with this one repo. Hand-built and hand-uploaded (CI runs by hand only, last 2026-11-06). The v0.2.5 Windows zip comes from branch windows-port commit d3337f5, made after the tag; its shipped text files equal that commit. The zip equals GitHub's digest and its .sha256. The project's exes are unsigned, but the bundled llvm-mingw 20261104 files equal the already verified official copies, and the AMD FidelityFX, Qt and Microsoft DLLs and vc_redist are vendor-signed. No game code in the zip, only addresses and hashes. docs/audits/group-38.md.",
+      "pitch": "Native Mario Kart 8 Deluxe recompilation with 4K, FSR 3/4 upscaling and frame generation, HDR, mods and CTGP DX."
+    },
+    {
+      "slug": "roguesquadron",
+      "title": "Star Wars: Rogue Squadron (Rogue Squadron 64 Recompiled)",
+      "console": "N64",
+      "artName": "Star Wars - Rogue Squadron",
+      "exePath": "RogueSquadron64Recomp.exe",
+      "repo": "MikeSemicolonD/RogueSquadron64Recomp",
+      "asset": "^RogueSquadron64Recomp-windows-x64-v[\\d.]+\\.zip$",
+      "preserve": [
+        "saves",
+        "logs",
+        "rs64.n64.us.1.0.z64",
+        "roguesq_video.json",
+        "roguesq_input.json",
+        "roguesq_net.json",
+        "roguesq_menu.json",
+        "roguesq_lights.json",
+        "roguesq_touch.json",
+        "roguesq_mod_medals.json",
+        "roguesq_env.txt"
+      ],
+      "configFiles": [
+        {
+          "label": "Video",
+          "path": "roguesq_video.json",
+          "format": "json"
+        },
+        {
+          "label": "Controls",
+          "path": "roguesq_input.json",
+          "format": "json"
+        },
+        {
+          "label": "Multiplayer",
+          "path": "roguesq_net.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Star Wars: Rogue Squadron (USA) v1.0",
+          "ids": [
+            "NRSE"
+          ],
+          "names": [
+            "rogue squadron"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "env": {
+              "ROGUESQ_ROM": "%ROM%"
+            }
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "logs",
+      "notes": "Rogue Squadron 64 Recompiled: an N64Recomp static recompilation of Star Wars: Rogue Squadron on a forked RT64 (Vulkan, D3D12, D3D11): widescreen, frame interpolation, ray-traced lights, draw distance, video presets (video-presets\\), bundled mods (F6) and two-player online co-op.\nROM: Star Wars: Rogue Squadron (USA) v1.0 (NRSE, 16 MB, xxHash3-64 0x6B66A44153594DEA; no SHA-1 published). Other regions and revisions are refused. The launcher passes it as ROGUESQ_ROM, which the game imports into its folder as rs64.n64.us.1.0.z64 the first time; otherwise put it beside the exe as rogue_squadron.z64 or pick it when asked.\nNeeds 64-bit Windows 10+ and the VC++ 2015-2022 x64 runtime.\nEverything lives in the game folder (portable): saves\\, logs\\, roguesq_*.json settings, mods\\.\nNetwork: the game exe has none besides Discord status over Discord's local pipe (discord-status mod). The Multiplayer mod (on by default) only acts from the MULTIPLAYER page: hosting listens on UDP 27064/27065, asks the router for a UPnP mapping (set ROGUESQ_MP_UPNP=0 in env to stop that) and, without a relay, opens a Wi-Fi Direct group DIRECT-RS-RogueSquadron64 with the fixed passphrase rs64coop; joining with no LAN host found can switch this PC's Wi-Fi to that group and back. No default relay server, no update check, no telemetry. Steam Relay is not in the Windows zip (bring your own steam_api64.dll).\nHeavily AI-assisted (Claude, per the README); hand-built and uploaded by the author, GPL-3.0.\nAudited 2026-12-04: low-medium. docs/audits/group-38.md.",
+      "pitch": "Native PC recompilation of the N64 flight shooter: widescreen, ray-traced lights, mods and online co-op."
+    },
+    {
+      "slug": "sotc",
+      "title": "Shadow of the Colossus (ShadowOfTheColossusPC)",
+      "console": "PS2",
+      "artName": "Shadow of the Colossus",
+      "exePath": "ShadowOfTheColossusPC.exe",
+      "args": [
+        "--no-update-check"
+      ],
+      "repo": "GenissonEmilio/ShadowOfTheColossusPC",
+      "asset": "^ShadowOfTheColossusPC-[\\d.]+-windows-x86_64\\.zip$",
+      "preserve": [
+        "data",
+        "portable.ini"
+      ],
+      "afterUpdate": "The first start after an update recompiles the game from the imported disc (a new build); let it finish.",
+      "configFiles": [
+        {
+          "label": "Game settings (F1 menu)",
+          "path": "%LocalAppData%\\ShadowOfTheColossusPC\\player\\celosia_settings.cfg",
+          "format": "ini"
+        },
+        {
+          "label": "Launcher settings",
+          "path": "%LocalAppData%\\ShadowOfTheColossusPC\\launcher-preferences.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Shadow of the Colossus (PS2 USA, SCUS-97472)",
+          "ids": [
+            "SCUS-97472"
+          ],
+          "names": [
+            "shadow of the colossus"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "--rom",
+              "%ROM%"
+            ],
+            "unless": "%LocalAppData%\\ShadowOfTheColossusPC\\launcher.json"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\ShadowOfTheColossusPC\\player\\memcards",
+      "logsDir": "%LocalAppData%\\ShadowOfTheColossusPC",
+      "notes": "A native PC port of the PS2 game built on Celosia and PS2Recomp: the launcher recompiles the game's code on your PC with the bundled clang toolchain. The release holds no game code.\nDump: Shadow of the Colossus, PS2 USA SCUS-97472, as an .iso (boot file SCUS_974.72 SHA-256 d16ad76ba8cdf87695d94b1316d51c1f248959ec0749814c31bb7a2d55d9a2e1; NICO.DAT 2,667,340,678 bytes). The PAL disc SCES-53326 also works; other editions are refused.\nONE-TIME SETUP: the launcher passes the ISO with --rom and the game's launcher starts preparing at once: it checks the disc, copies its files into %LocalAppData%\\ShadowOfTheColossusPC\\discs (about 2.7 GB) and compiles the game into builds\\ there. Keep 15 GB free and 8 GB of RAM; it can take a long time. Then press PLAY. After that launcher.json exists and the ISO isn't needed. Every new release compiles once more on its first start.\nFiles in %LocalAppData%\\ShadowOfTheColossusPC: player\\memcards\\Mcd001.ps2 (saves; My saves imports a memory card), player\\celosia_settings.cfg (F1 menu), launcher-preferences.json, texture-mods.json, last-launcher.log, last-prepare.log, last-game.log.\nNeeds Windows 10 1903+, an SSE4.1 CPU and an OpenGL 3.3 GPU.\nNetwork: the launcher checks GitHub for its own updates at start and every 30 minutes and installs one only when you click Update (SHA-256 checked); this entry passes --no-update-check so updates come from Recompendium. No telemetry, no online play.\nBuilt by GitHub Actions from the tagged commit, with a GitHub build attestation that verifies; unsigned. GPL-3.0, four contributors, AI-assisted (Codex). Audited 2026-12-04: low. docs/audits/group-38.md.",
+      "pitch": "PS2 recompilation of the colossus-slaying classic, compiled on your PC from your own disc, with widescreen and FSR."
     }
   ]
 }

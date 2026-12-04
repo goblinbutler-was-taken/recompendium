@@ -11,6 +11,27 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-04 batch (Radar Wants)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Conker's Bad Fur Day (ConkerBFDReloaded) | **Low–medium (provenance)** | add (`conker-reloaded`) | Hand-built, no network code. Classic/Modern modes, widescreen, free camera. Alternative to `conker`; `archive: false` (posters use game screenshots). [group-38](group-38.md) |
+| Star Wars: Rogue Squadron (RogueSquadron64Recomp) | **Low–medium (provenance)** | add (`roguesquadron`) | Heavily AI-assisted, hand-uploaded. Multiplayer only when hosting/joining: UPnP (`ROGUESQ_MP_UPNP=0` turns it off) and a Wi-Fi Direct group with a fixed passphrase. [group-38](group-38.md) |
+| Disney's Aladdin, SNES (aladdinsvhc) | **Low–medium (provenance)** | add (`aladdin`) | Bit-exact decompilation, CC0, hand-built. One-time build from your USA ROM; after an update delete `Aladdin\Aladdin.exe` to rebuild. [group-38](group-38.md) |
+| Mario Kart 8 Deluxe (Racing 8 DX Recomp) | **Low–medium (provenance)** | add (`mk8dx`) | Hand-built, heavily Claude-written, Windows build untested by its author. Uses extracted exefs + romfs with update 4.0.1; `RECOMPLAUNCHER=1` turns off its update check. [group-38](group-38.md) |
+| Halo 3 (summers-aaron/halo-3) | **Low–medium (provenance, privacy)** | add (`halo3`) | Hand-built from a byte-matching decompilation (`archive: false`, takedown risk). Silent self-updater turned off with `HALO3_NO_UPDATE=1`. Signs in to a third-party online service by default: empty `live_server` in `data\halo3.ini` to stay offline. [group-38](group-38.md) |
+| Shadow of the Colossus (ShadowOfTheColossusPC) | **Low** | add (`sotc`) | CI-built with a passing attestation, built on Celosia. Compiles the game from your SCUS-97472 disc on first start. [group-38](group-38.md) |
+| Killzone HD (Project Vekta) | **Low–medium** | add (`killzonehd`) | CI-built, attested, hash-pinned toolchain. A build kit: compiles from a decrypted US Killzone Trilogy folder (BCUS98116). [group-38](group-38.md) |
+| EarthBound Companion | **Low–medium (provenance)** | add (`earthbound-companion`) | CI-packaged, engine hand-built; hash-checked self-updater turned off. Alternative to `earthbound`: MaternalBound Redux, MSU-1, randomizer. `archive: false`. [group-38](group-38.md) |
+| Final Fantasy Tactics Advance (ffta-recomp) | **Low–medium (provenance)** | add (`ffta-gbarecompx`) | Hand-built with SHA256SUMS; no network. Alternative to `ffta`: ahead-of-time recompiled exe, widescreen, shaders. `archive: false`. [group-38](group-38.md) |
+| Gran Turismo 5 (Project Tourline 5) | **Low–medium (provenance)** | add (`gt5`) | Hand-built, 4 weeks old. Needs the decrypted BCUS98114 folder; first setup downloads hash-pinned RPCS3 to install the 1.04 update and decrypt the exe. `archive: false`. [group-38](group-38.md) |
+| Pokémon Alpha Sapphire (BlueOrb) | **Medium** | not added | Unchanged since groups 28/31/37: silent self-update on start, unpinned clones, no licence. [group-38](group-38.md) |
+| PMD: Explorers of Sky (SkyPC) | **Low–medium** | not added (held) | Accepts only the European dump; re-check when USA (C2SE) is supported. [group-38](group-38.md) |
+| Star Wars: Obi-Wan (obiwan-pc-port) | **Low–medium (provenance)** | not added (held) | Installer only, needs admin VS Build Tools. Re-check if a portable zip appears. [group-38](group-38.md) |
+| The Nimbus Recompilation Project | **Medium** | not added | No source, ships game content (save states, PSP executables), contacts its own servers at start, Terms of Use gate, drive-wide file scan; 5 of 16 games need non-US dumps. [group-38](group-38.md) |
+| VIctory-NVIDIA, VIctory_sm86 (GTA VI) | **-** | not added | DMCA'd by Take-Two (VIctory_sm86 is a fork of the same code); kept out of the catalog. [group-38](group-38.md) |
+| TuxBox | **-** | not added | Repository gone. [group-38](group-38.md) |
+
 ## 2026-11-07 batch
 
 | Game | Verdict | Key findings |
