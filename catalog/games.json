@@ -4052,7 +4052,7 @@
       "artName": "Pokemon Pokopia",
       "exePath": "PokopiaLauncher.exe",
       "repo": "Dittobyte/Recompia",
-      "asset": "^PokopiaRecomp-[\\d.]+-win64\\.zip$",
+      "asset": "^(?:PokopiaRecomp-[\\d.]+-win64|Recompia-[\\d.]+-windows-x64)\\.zip$",
       "preserve": [
         "save",
         "save-backups",
@@ -4674,7 +4674,8 @@
       "savesDir": "user\\nand\\user\\save",
       "logsDir": "user\\log",
       "notes": "Citron Neo is a revival of Citron, a yuzu fork, started in March 2026 after the original Citron went quiet. It is GPL-3.0 and hosted on GitHub (citron-neo/emulator). Nightly builds come from GitHub Actions in citron-neo/CI under a fixed 'nightly-windows' tag; the last tagged release in the main repo is 2026-04-27. It is heavily AI-assisted: 58 of the last 100 commits are co-authored by Claude. It is a fallback for games that misbehave on Eden, with a smaller community and a tiny compatibility list (76 titles).\nThis is the clang-cl (MSVC ABI) build. It needs the VC++ 2015-2022 x64 runtime and ships Qt 6 DLLs. Citron Neo has no self-updater.\nThe first Play only creates the portable user\\ folder. Press Play again. Without user\\, Citron Neo uses %APPDATA%\\citron.\nKeys and firmware come from your own Switch: dump prod.keys and title.keys with Lockpick_RCM, and the firmware with TegraExplorer or NXDumpTool. Install them from the Tools menu (Install Decryption Keys / Install Firmware). They go to user\\keys and user\\nand\\system. Nothing is downloaded for you.\nAdd your games folder by double-clicking the empty game list.\nOptional online features you can leave unused: a GameBanana mod browser, SteamGridDB cover art, and a compatibility list fetched from GitHub.\nTo boot one game directly: citron.exe -f -g \"<path to .xci/.nsp>\".",
-      "pitch": "Revived Switch emulator, a GPL-3.0 yuzu fork started in 2026 after the original Citron went quiet."
+      "pitch": "Revived Switch emulator, a GPL-3.0 yuzu fork started in 2026 after the original Citron went quiet.",
+      "discontinued": "2026-12-02: GitHub blocks the repository (HTTP 451, a takedown); the installed build stays"
     },
     {
       "slug": "dolphin",

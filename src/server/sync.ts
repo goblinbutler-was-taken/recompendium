@@ -185,6 +185,11 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
       // Upstream is there, its newest release just has no file our pattern knows: the project renamed or repackaged
       // its download. Say so instead of quietly reinstalling an archived build as "up to date".
       const files = release.assets.map((x) => x.name).join(', ') || 'none';
+      // A release with no Windows file at all (only Linux/Android/macOS builds) is a release we can't use, not a
+      // rename: an installed game keeps its build until a Windows one ships.
+      if (exeExists && !release.assets.some((x) => /(?:^|[^a-z])win|\.(?:exe|msi)$/i.test(x.name))) {
+        return result('skipped', `${release.tag} has no Windows build (its files: ${files}); ${game.installedVersion ?? 'the installed build'} stays until one is released.`);
+      }
       return result('error', `${release.tag} has no file matching /${game.asset}/ (its files: ${files}). The project probably renamed or repackaged its download; the catalog entry needs updating.`);
     }
     asset = a;

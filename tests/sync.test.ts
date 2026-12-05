@@ -427,6 +427,26 @@ describe('syncGame', () => {
     expect(r.message).toMatch(/no archived copy/);
   });
 
+  it('keeps the installed build when the newest release has no Windows file at all', async () => {
+    const s = await setup({ installedVersion: 'v1.0.0', exe: true });
+    s.release.assets = [
+      { name: 'Game-2.0.0-android-arm64.apk', size: 1, url: 'https://dl/a.apk' },
+      { name: 'Game-darwin.appimage', size: 1, url: 'https://dl/b' },
+    ];
+    const r = await s.run();
+    expect(r.outcome).toBe('skipped');
+    expect(r.message).toMatch(/no Windows build.*v1\.0\.0 stays/);
+    expect(await read(s.gameDir, 'game.exe')).toBe('v1');
+  });
+
+  it('still reports a renamed Windows download as an error', async () => {
+    const s = await setup({ installedVersion: 'v1.0.0', exe: true });
+    s.release.assets = [{ name: 'Game-2.0.0-win64.7z', size: 1, url: 'https://dl/g.7z' }];
+    const r = await s.run();
+    expect(r.outcome).toBe('error');
+    expect(r.message).toMatch(/renamed or repackaged/);
+  });
+
   it("doesn't reinstall a release whose setup hasn't built the exe yet", async () => {
     const s = await setup({ installedVersion: 'v2.0.0', setupExe: 'Setup.exe' });
     const r = await s.run();
