@@ -14479,6 +14479,197 @@
       "logsDir": "%LocalAppData%\\ShadowOfTheColossusPC",
       "notes": "A native PC port of the PS2 game built on Celosia and PS2Recomp: the launcher recompiles the game's code on your PC with the bundled clang toolchain. The release holds no game code.\nDump: Shadow of the Colossus, PS2 USA SCUS-97472, as an .iso (boot file SCUS_974.72 SHA-256 d16ad76ba8cdf87695d94b1316d51c1f248959ec0749814c31bb7a2d55d9a2e1; NICO.DAT 2,667,340,678 bytes). The PAL disc SCES-53326 also works; other editions are refused.\nONE-TIME SETUP: the launcher passes the ISO with --rom and the game's launcher starts preparing at once: it checks the disc, copies its files into %LocalAppData%\\ShadowOfTheColossusPC\\discs (about 2.7 GB) and compiles the game into builds\\ there. Keep 15 GB free and 8 GB of RAM; it can take a long time. Then press PLAY. After that launcher.json exists and the ISO isn't needed. Every new release compiles once more on its first start.\nFiles in %LocalAppData%\\ShadowOfTheColossusPC: player\\memcards\\Mcd001.ps2 (saves; My saves imports a memory card), player\\celosia_settings.cfg (F1 menu), launcher-preferences.json, texture-mods.json, last-launcher.log, last-prepare.log, last-game.log.\nNeeds Windows 10 1903+, an SSE4.1 CPU and an OpenGL 3.3 GPU.\nNetwork: the launcher checks GitHub for its own updates at start and every 30 minutes and installs one only when you click Update (SHA-256 checked); this entry passes --no-update-check so updates come from Recompendium. No telemetry, no online play.\nBuilt by GitHub Actions from the tagged commit, with a GitHub build attestation that verifies; unsigned. GPL-3.0, four contributors, AI-assisted (Codex). Audited 2026-12-04: low. docs/audits/group-38.md.",
       "pitch": "PS2 recompilation of the colossus-slaying classic, compiled on your PC from your own disc, with widescreen and FSR."
+    },
+    {
+      "slug": "aoc-recomp",
+      "title": "Hyrule Warriors: Age of Calamity (AoC Recomp)",
+      "console": "Switch",
+      "artName": "Hyrule Warriors: Age of Calamity",
+      "exePath": "dist\\windows\\AoC-Recomp.exe",
+      "env": {
+        "ACR_MSYS2": "%GameDir%\\msys64"
+      },
+      "repo": "Azzulin/EXCUUUUSE-ME-PRINCESS-",
+      "asset": "^(AoC-Recomp|AgeOfCalamityRecomp)-v?[\\d.]+-Windows\\.zip$",
+      "preserve": [
+        "dist",
+        "build",
+        "msys64",
+        "setup.ini"
+      ],
+      "afterUpdate": "Sync only replaced the setup kit. Delete dist\\windows\\AoC-Recomp.exe (only that file), then press Play: the setup runs again and rebuilds only what changed. Saves (dist\\windows\\profile) and settings.ini are kept.",
+      "alternativeTo": "aoc",
+      "pitch": "The project AgeOfCalamityRecomp started from, now rebased on it: same build from your NSPs, plus a Brazilian Portuguese menu and its own fixes.",
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings (graphics, frame rate, controls)",
+          "path": "dist\\windows\\settings.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Hyrule Warriors: Age of Calamity base game v0 (NSP, title 01002B00111A2000), in one folder with the 1.3.0 update NSP; prod.keys in the switch folder above it",
+          "ids": [
+            "01002B00111A2000"
+          ],
+          "names": [
+            "hyrule warriors age of calamity",
+            "age of calamity"
+          ],
+          "ext": [
+            "nsp"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "python\\python.exe",
+              "args": [
+                "-u",
+                "installer\\setup.py",
+                "--prepare",
+                "--game-dir",
+                "%ROM%\\..",
+                "--keys",
+                "%ROM%\\..\\..\\prod.keys"
+              ],
+              "unless": "dist\\windows\\AoC-Recomp.exe"
+            }
+          }
+        },
+        {
+          "label": "Hyrule Warriors: Age of Calamity update 1.3.0 (NSP, title 01002B00111A2800, v327680), beside the base NSP",
+          "ids": [
+            "01002B00111A2800"
+          ],
+          "revision": 327680,
+          "names": [
+            "age of calamity update"
+          ],
+          "ext": [
+            "nsp"
+          ]
+        }
+      ],
+      "savesDir": "dist\\windows\\profile\\save",
+      "modsDir": "dist\\windows\\mods",
+      "logsDir": "dist\\windows\\logs",
+      "notes": "AoC Recomp: the Age of Calamity recompilation that AgeOfCalamityRecomp (the main entry) started from at its 0.1.5. Since 2026-11-29 it is rebased on AgeOfCalamityRecomp's code, with a Brazilian Portuguese menu, its own dump-path handling and fixes on top. Native x86-64 with Vulkan: 60 fps (120-240 experimental), ultrawide, up to 4K, FSR 3.1 / DLSS, two-player co-op.\nDump: Hyrule Warriors: Age of Calamity (title 01002B00111A2000, one worldwide release) as NSPs in one folder: the base game (v0) and update 1.3.0 (title 01002B00111A2800, v327680), plus any DLC NSPs. Only 1.3.0 works; other updates are refused. Keep the folder as switch\\<game>\\ in a ROM folder: the setup is handed that folder and reads prod.keys from the switch folder above it (the key file's path is passed, never copied). NSPs are identified by their contents.\nONE-TIME BUILD: Play runs the package's own headless setup (python\\python.exe installer\\setup.py --prepare) until dist\\windows\\AoC-Recomp.exe exists. It unpacks installer\\sources.zip here, sets up MSYS2 (in this game's msys64\\ via ACR_MSYS2, not C:\\msys64), unpacks the game code and the 10.9 GiB RomFS with the bundled hactool, translates the game code to C, compiles it and prepares the shaders: 20-30 minutes and about 45 GB free the first time. Then press Play again. Build log: build\\logs\\.\nNeeds a Vulkan 1.3 GPU. F1 opens the menu, F10 the performance overlay, F11 full screen. Saves in dist\\windows\\profile\\save (backups in profile\\save-backup), settings in dist\\windows\\settings.ini, logs in dist\\windows\\logs, mods in dist\\windows\\mods.\nNetwork: only the build. The MSYS2 base installer from GitHub (pinned SHA-256), then pacman updates MSYS2 and installs clang, SDL3 and other packages from MSYS2's mirrors (signed, latest versions, not pinned); with an NVIDIA RTX card, nvngx_dlss.dll 310.9.1 from NVIDIA's DLSS repository (pinned SHA-256). The game has no network code: no update check, no telemetry. If its own MSYS2 copy fails, the build falls back to C:\\AoC-Recomp-tools\\msys64.\nProvenance: hand-built and uploaded by Azzulin with a .sha256 per zip; CI only checks for game content; no attestation. Setup launcher exe unsigned (a 30-line stub that starts the PSF-signed pythonw.exe); hactool and the shader translator inside sources.zip were not checked. archive is false: the package carries the game's official key art. Repo from 2026-11, GPL-3.0, agent-assisted (AGENTS.md/CLAUDE.md).\nAudited 2026-12-05: low-medium. docs/audits/group-39.md"
+    },
+    {
+      "slug": "odyssey-recomp",
+      "title": "Super Mario Odyssey (Odyssey Recomp)",
+      "console": "Switch",
+      "artName": "Super Mario Odyssey",
+      "alternativeTo": "smo",
+      "pitch": "Another native recomp of the 1.0.0 game on LAS Recomp: 540p to 8K, up to 240 fps, gyro (also over DSU), two-player Cappy and RomFS mods.",
+      "exePath": "OdysseyRecomp.exe",
+      "args": [],
+      "env": {
+        "ODYSSEY_UPDATE_CHECK": "0"
+      },
+      "repo": "rwwo8/OdysseyRecomp",
+      "asset": "^Odyssey[ .]Recomp-[\\d.]+-windows\\.zip$",
+      "preserve": [
+        "extracted",
+        "save",
+        "cache",
+        "mods",
+        "fonts",
+        "odyssey.ini",
+        "OdysseyRecomp.log"
+      ],
+      "afterUpdate": "If the new version builds the game code differently, the first start opens its setup page and rebuilds the game code from the copy already in extracted\\ (a few minutes), then prepares the shaders again. Game files, saves, settings and mods stay.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "odyssey.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Super Mario Odyssey 1.0.0, no update (decrypted exefs + romfs folders, exefs\\main build ID 3ca12dfaaf9c82da)",
+          "ids": [
+            "0100000000010000"
+          ],
+          "names": [
+            "super mario odyssey",
+            "mario odyssey",
+            "smo"
+          ],
+          "ext": [
+            "dir"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "OdysseyRecomp.exe",
+              "args": [
+                "--setup",
+                "--game=%ROM%"
+              ],
+              "unless": "extracted\\odyssey_game.dll"
+            }
+          }
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "mods",
+      "notes": "A native PC port of Super Mario Odyssey by static recompilation, built on LAS Recomp: the game's ARM64 code is turned into C and compiled on your PC from your own dump. The README says the whole game has been played through.\nDump: Super Mario Odyssey (title 0100000000010000), version 1.0.0 only (the base game, no update), as decrypted, extracted folders: exefs\\ (main, sdk, subsdk0, rtld, main.npdm) and romfs\\. exefs\\main must have build ID 3ca12dfaaf9c82da; an update's romfs is refused. One worldwide release, so a US dump fits.\nONE-TIME SETUP: the first Play runs OdysseyRecomp.exe --setup --game=<your folder> without a window. It checks the version, copies the game files into extracted\\ (about 6 GB), builds extracted\\romfs.bin and recompiles the game code into extracted\\odyssey_game.dll with the bundled Python generator and Zig (a few minutes, about 7 GB free). The first start then prepares the shaders (about a minute, 'Starting...' on the Play button). Later starts take seconds.\nEverything stays beside the exe: extracted\\ (your game data and the built code; never share it), save\\, cache\\ (shaders), odyssey.ini, OdysseyRecomp.log, mods\\ (RomFS mods only, mods\\<name>\\romfs\\...; code mods can't work) and fonts\\ (optional Switch system fonts). F1 or Esc opens the menu. Needs Windows 10/11 x64, an AVX2 CPU (older CPUs get a slower build) and a Vulkan 1.3 GPU. Unsigned, so SmartScreen may warn.\nNetwork: the start screen's updater asks GitHub's releases API for a new version, downloads the zip in the background without asking and with no hash check, and installs it when you press Restart. ODYSSEY_UPDATE_CHECK=0 (set here) turns it off. A DSU motion client sends UDP to 127.0.0.1:26760 (dsu = 0 in odyssey.ini turns it off). No telemetry.\nProvenance: MIT, one maintainer (account from 2024, repository from 2026-11-10), made with heavy help from Claude (README). Releases are uploaded by hand, with no CI and no attestation; the zip equals GitHub's digest. The bundled Python is PSF-signed; zig.exe, capstone, unicorn, SDL3, FFmpeg, shaderc and the exe are unsigned. No admin, no registry writes.\nAudited 2026-12-05: low-medium. docs/audits/group-39.md."
+    },
+    {
+      "slug": "panzerdragoonorta",
+      "title": "Panzer Dragoon Orta (Orta Recomp)",
+      "console": "Xbox",
+      "artName": "Panzer Dragoon Orta",
+      "exePath": "OrtaRecomp.exe",
+      "args": [],
+      "repo": "wootbeer/ortarecomp",
+      "asset": "^OrtaRecomp-v\\d+(\\.\\d+)*-windows-x64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "portable.txt",
+        "ortarecomp.ini",
+        "saves",
+        "game",
+        "shaders",
+        "pipelines.bin",
+        "pipelines.vkcache",
+        "lossless_scaling"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (resolution, aspect ratio, anti-aliasing, frame interpolation, sound, controls)",
+          "path": "ortarecomp.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Panzer Dragoon Orta (USA) (Xbox disc image, title 53450007)",
+          "names": [
+            "panzer dragoon orta"
+          ],
+          "ext": [
+            "iso",
+            "xiso"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "OrtaRecomp.exe",
+              "args": [
+                "--import-iso",
+                "%ROM%"
+              ],
+              "unless": "game\\default.xbe"
+            }
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "logsDir": "%GameDir%",
+      "pitch": "Native PC recompilation of the Xbox rail shooter: up to 8x resolution, 16:9 and 21:9, frame interpolation, and the original Panzer Dragoon included.",
+      "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), prebuilt: the exe contains the game's own code machine-translated to native code (Orta plus the original 1995 Panzer Dragoon from Pandora's Box), with no game data, so it is not archived.\nDump: Panzer Dragoon Orta (USA) for the original Xbox, title 53450007 (SE-007); default.xbe SHA-256 c1af4eaf... (or the same section layout). Other regions aren't supported. A full redump .iso or an XISO works, and so does an extracted folder (default.xbe with the rest of the disc).\nONE-TIME SETUP: the first Play runs OrtaRecomp.exe --import-iso with your image. It copies the disc's files into game\\ in this folder, then shows 'Imported ...' in a message box and exits. Click OK, then press Play again. After that it starts the port's launcher (pick save file 1, 2 or 3, then play). To use an extracted folder instead, copy it into the game folder as game\\ (default.xbe at game\\default.xbe).\nPortable: the first run writes portable.txt here, and everything stays in this folder: ortarecomp.ini (settings), saves\\E, E2 and E3 (three save slots), game\\, the shader cache (shaders\\, pipelines.bin, pipelines.vkcache), and ortarecomp.log, ortarecomp-previous.log and xbox_kernel.log. F1 (or Back + Start) opens the options; Alt+Enter toggles fullscreen. Needs a Vulkan driver; no Visual C++ runtime. Optional Lossless Scaling frame generation reads your own Lossless.dll (lossless_scaling\\ or Steam's folder).\nNetwork: none (no update check, no telemetry, no network DLLs). It restarts itself only to switch between Orta and the original Panzer Dragoon.\nReleases are built and uploaded by hand by a 2026 account, with no CI or attestation; unsigned. GPL-3.0; most commits are by Claude (declared in CLAUDE.md). Beta: the whole game plays through on Windows; frame interpolation can show odd frames.\nAudited 2026-12-05: low-medium. docs/audits/group-39.md."
     }
   ]
 }

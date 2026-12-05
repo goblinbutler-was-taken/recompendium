@@ -11,6 +11,15 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-05 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Hyrule Warriors: Age of Calamity (AoC Recomp) | **low-medium** | add (`aoc-recomp`) | Hand-built, no attestation; rebased on AgeOfCalamityRecomp with a pt-BR menu, same build from your 1.3.0 NSPs (hash-pinned MSYS2/DLSS, unpinned pacman packages), no network in the game. Alternative to `aoc`; `archive: false` (bundles official key art). [group-39](group-39.md) |
+| Grand Theft Auto VI (CGBJ) | **medium** | not added | Repository gone (GitHub 404), so there are no releases, files or source to audit. The Radar says it is a 'private' build of VIctory, which Take-Two DMCA'd, and its 'PortWatch-verified' and performance claims can't be checked. [group-39](group-39.md) |
+| Super Mario Odyssey (Odyssey Recomp) | **low-medium** | add (`odyssey-recomp`) | MIT LAS Recomp-based SMO 1.0.0 port with no game code shipped and a matching digest, but a young single-maintainer AI-assisted repo with hand-uploaded unsigned builds and an auto-downloading, unhashed updater (off via ODYSSEY_UPDATE_CHECK=0); added as an alternative to smo. [group-39](group-39.md) |
+| Panzer Dragoon Orta (Orta Recomp) | **low-medium** | add (`panzerdragoonorta`) | Prebuilt xboxrecomp port of the US Xbox disc (the exe holds the game's translated code, so it isn't archived), with no network code and portable data, but hand-uploaded and unsigned with no CI, from a young account, mostly written by Claude. [group-39](group-39.md) |
+
 ## 2026-12-04 batch (Radar Wants)
 
 | Game | Verdict | Decision | Key findings |
