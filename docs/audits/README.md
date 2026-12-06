@@ -11,6 +11,14 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-06 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| A Link to the Past (Relic of the Past) | **low-medium** | held | CI-built MIT Electron launcher around the zelda3 decompilation (WASM), but the latest release's only Windows asset is an unsigned, unattested web-bootstrapper setup exe (a portable zip appears only on occasional full releases), and its asks-first Velopack updater lives in a private package; held until every release has a Windows zip. [group-40](group-40.md) |
+| Need for Speed: Carbon (SpeedBreaker: Carbon) | **low-medium** | held | Clean GPL XenonRecomp source with no network code on Windows, but hand-uploaded with no CI, and the Windows zip lives only in separate -windows-beta prereleases that the audit script skipped, so no package was downloaded or scanned; re-run on that zip (USA Collector's Edition disc, archive: false). [group-40](group-40.md) |
+| The Binding of Isaac (IsaacRecomp) | **low-medium** | add (`bindingofisaac`) | Static recomp of the Flash game that reads everything from your Steam Isaac.exe; no network, updater or telemetry, but the account and repository are two months old, Windows builds are hand-uploaded and unsigned, and the exe embeds the game's translated code (archive: false). [group-40](group-40.md) |
+
 ## 2026-12-05 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |

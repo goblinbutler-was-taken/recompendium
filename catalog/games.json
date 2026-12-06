@@ -14671,6 +14671,46 @@
       "logsDir": "%GameDir%",
       "pitch": "Native PC recompilation of the Xbox rail shooter: up to 8x resolution, 16:9 and 21:9, frame interpolation, and the original Panzer Dragoon included.",
       "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), prebuilt: the exe contains the game's own code machine-translated to native code (Orta plus the original 1995 Panzer Dragoon from Pandora's Box), with no game data, so it is not archived.\nDump: Panzer Dragoon Orta (USA) for the original Xbox, title 53450007 (SE-007); default.xbe SHA-256 c1af4eaf... (or the same section layout). Other regions aren't supported. A full redump .iso or an XISO works, and so does an extracted folder (default.xbe with the rest of the disc).\nONE-TIME SETUP: the first Play runs OrtaRecomp.exe --import-iso with your image. It copies the disc's files into game\\ in this folder, then shows 'Imported ...' in a message box and exits. Click OK, then press Play again. After that it starts the port's launcher (pick save file 1, 2 or 3, then play). To use an extracted folder instead, copy it into the game folder as game\\ (default.xbe at game\\default.xbe).\nPortable: the first run writes portable.txt here, and everything stays in this folder: ortarecomp.ini (settings), saves\\E, E2 and E3 (three save slots), game\\, the shader cache (shaders\\, pipelines.bin, pipelines.vkcache), and ortarecomp.log, ortarecomp-previous.log and xbox_kernel.log. F1 (or Back + Start) opens the options; Alt+Enter toggles fullscreen. Needs a Vulkan driver; no Visual C++ runtime. Optional Lossless Scaling frame generation reads your own Lossless.dll (lossless_scaling\\ or Steam's folder).\nNetwork: none (no update check, no telemetry, no network DLLs). It restarts itself only to switch between Orta and the original Panzer Dragoon.\nReleases are built and uploaded by hand by a 2026 account, with no CI or attestation; unsigned. GPL-3.0; most commits are by Claude (declared in CLAUDE.md). Beta: the whole game plays through on Windows; frame interpolation can show odd frames.\nAudited 2026-12-05: low-medium. docs/audits/group-39.md."
+    },
+    {
+      "slug": "bindingofisaac",
+      "title": "The Binding of Isaac (IsaacRecomp)",
+      "console": "PC",
+      "artName": "The Binding of Isaac",
+      "store": {
+        "steam": 113200
+      },
+      "exePath": "IsaacRecomp.exe",
+      "args": [
+        "%GameInstall%\\Isaac.exe"
+      ],
+      "repo": "whylurking/IsaacRecomp",
+      "asset": "^IsaacRecomp_Win64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "saves",
+        "isaac.ini",
+        "mods/mods.txt",
+        "mods/customchallenges.txt"
+      ],
+      "configFiles": [
+        {
+          "label": "IsaacRecomp settings",
+          "path": "isaac.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Mods (on/off and options)",
+          "path": "mods\\mods.txt",
+          "format": "txt"
+        }
+      ],
+      "roms": [],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": ".",
+      "notes": "IsaacRecomp, a static recompilation of the 2011 Flash game The Binding of Isaac: the game's ActionScript is translated to C++ and runs on a native SDL2 + OpenGL 3.3 engine, with no Flash, Ruffle or emulator. The logic stays at 30 Hz, with frames interpolated to 60 fps or more, native 1080p/4K, controller support, rebinding and optional built-in mods (StatOn, GenesisConsole, WideSaac, Itemnomicon, The Gone, Bumba, Good Saac, Continuum, Flash Seed and others, all off by default).\nNo dump: it reads the code, graphics, sounds and music from Isaac.exe in your Steam copy of The Binding of Isaac (app 113200; Wrath of the Lamb is DLC 113204). The launcher passes %GameInstall%\\Isaac.exe and only reads it. Original, Wrath of the Lamb and Eternal Edition are each recognised by content. To keep several versions, copy each Isaac.exe beside IsaacRecomp.exe under its own name (Isaac-WotL.exe...) and remove the argument: it then asks which one to open. Binding_of_Isaac.exe is only Steam's launcher and doesn't work.\nFirst run: isaac.ini is created beside the exe. Fullscreen is the default (F11 or Alt+Enter switches); F3 shows the performance overlay. Needs OpenGL 3.3.\nEverything stays here: saves in saves\\ (one .sol per version, the same format as the Android and Switch builds; mod data in *_<game>.txt), settings in isaac.ini, the mod choices in mods\\mods.txt (edit it, or use tools\\mod_manager.html offline), log.txt beside the exe. tools\\save_converter.html converts the Flash game's so.sol in both directions.\nNetwork: none. No update check, no telemetry. Good Saac's Discord Rich Presence (on once that mod is on) only talks to the local Discord client over its named pipe.\nThe exe contains code translated from the game (gen\\ in the repository, excluded from its MIT licence), so its builds are never copied to an archive repo. No graphics or sounds are bundled.\nHand-built and hand-uploaded by whylurking (account and repository from 2026-10, sole contributor, made with AI assistance); Android only is CI-built. Unsigned. Defender found nothing in the exe.\nAudited 2026-12-06: low-medium. docs/audits/group-40.md.",
+      "pitch": "The Flash original recompiled to native C++: 60 fps, native 4K, controller support and built-in Rebirth-style mods."
     }
   ]
 }
