@@ -1,7 +1,7 @@
 {
   "name": "recompendium",
   "productName": "Recompendium",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "description": "A home for native PC ports and recompilations of console games. You bring your own games.",
   "author": "Recompendium",
