@@ -215,7 +215,7 @@ export interface SetupInfo {
   /** Suggested games folder: \Recompendium\Games on the drive the app runs from. */
   defaultGamesDir: string;
   dataDir: string;
-  settings: { gamesDir?: string; romDirs: string[]; autoUpdate: boolean };
+  settings: { gamesDir?: string; romDirs: string[]; autoUpdate: boolean; autoCheckAppUpdates: boolean };
   /** The games folder can't be changed here (a portable copy keeps its games in its own Games folder). */
   gamesDirFixed?: boolean;
   github: GitHubStatus;
@@ -226,7 +226,16 @@ export interface SettingsPatch {
   gamesDir?: string;
   romDirs?: string[];
   autoUpdate?: boolean;
+  autoCheckAppUpdates?: boolean;
 }
+
+export type UpdateBlocker = 'game' | 'setup' | 'sync' | 'launch' | 'settings';
+
+export type AppUpdateStatus =
+  | { phase: 'idle' | 'checking' | 'current' | 'installing' }
+  | { phase: 'error'; message: string }
+  | { phase: 'available' | 'downloading'; version: string; releaseUrl: string }
+  | { phase: 'ready'; version: string; releaseUrl: string; blockers: UpdateBlocker[]; message?: string };
 
 export interface DiskInfo {
   path: string;

@@ -241,6 +241,8 @@ export const UserSettings = z.object({
   romDirs: z.array(z.string().min(1)).optional(),
   /** Update installed games on start and every 6 hours (never installs anything new). Default on. */
   autoUpdate: z.boolean().optional(),
+  /** Check for updates to the launcher itself. Default on. */
+  autoCheckAppUpdates: z.boolean().optional(),
   /** Where save backups go (default <gamesDir>\_backups). */
   backupsDir: z.string().min(1).optional(),
   /** Optional: your own repo whose Releases keep a copy of every build you install (needs a token that can write to it). */

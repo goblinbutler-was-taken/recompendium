@@ -134,6 +134,7 @@ export function setupScript(exe: string, args: string[], title: string, rcFile: 
 export class ProcessManager {
   private running = new Map<string, Running>();
   private setups = new Map<string, SetupResult>();
+  private quickSetups = 0;
 
   constructor(
     private readonly state: StateStore,
@@ -142,6 +143,35 @@ export class ProcessManager {
 
   anyRunning(): boolean {
     return this.running.size > 0;
+  }
+
+  updateBlockers(): ('game' | 'setup')[] {
+    const kinds = this.state.liveProcesses();
+    for (const process of this.running.values()) kinds.add(process.setup ? 'setup' : 'game');
+    if (this.quickSetups) kinds.add('setup');
+    return [...kinds];
+  }
+
+  /** Give a normally quick one-liner time to finish, and keep tracking it if it takes longer. */
+  runQuickSetup(exe: string, args: string[], cwd: string, timeoutMs: number): Promise<'done' | 'running' | 'failed'> {
+    return new Promise((resolve) => {
+      const child = spawn(exe, args, { cwd, windowsHide: true, detached: true, stdio: 'ignore' });
+      this.quickSetups++;
+      const pid = child.pid;
+      if (pid) void this.state.trackProcess(pid, 'setup');
+      const timer = setTimeout(() => {
+        child.unref();
+        resolve('running');
+      }, timeoutMs);
+      const finish = (result: 'done' | 'failed') => {
+        clearTimeout(timer);
+        this.quickSetups--;
+        if (pid) void this.state.forgetProcess(pid);
+        resolve(result);
+      };
+      child.once('error', () => finish('failed'));
+      child.once('exit', (code) => finish(code === 0 ? 'done' : 'failed'));
+    });
   }
 
   info(slug: string): RunningInfo | undefined {
@@ -208,24 +238,31 @@ export class ProcessManager {
 
     const startedAt = new Date();
     this.running.set(slug, { child, startedAt, ...(setup && { setup: { windowed: !!script } }) });
-    if (!setup) await this.state.markStarted(slug, startedAt);
+    const info = this.info(slug)!;
+    const tracked = this.state.trackProcess(info.pid, setup ? 'setup' : 'game');
     child.once('exit', (code) => {
       void (async () => {
-        if (setup) {
-          let rc: number | null = code;
-          if (rcFile) {
-            const text = await fs.readFile(rcFile, 'utf8').catch(() => undefined);
-            rc = text !== undefined && /^-?\d+/.test(text.trim()) ? parseInt(text.trim(), 10) : null;
-            await fs.rm(rcFile, { force: true });
+        try {
+          if (setup) {
+            let rc: number | null = code;
+            if (rcFile) {
+              const text = await fs.readFile(rcFile, 'utf8').catch(() => undefined);
+              rc = text !== undefined && /^-?\d+/.test(text.trim()) ? parseInt(text.trim(), 10) : null;
+              await fs.rm(rcFile, { force: true });
+            }
+            if (script) await fs.rm(script, { force: true });
+            this.setups.set(slug, { code: rc, startedAt: startedAt.toISOString(), endedAt: new Date().toISOString(), windowed: !!script });
+          } else {
+            await this.state.recordSession(slug, startedAt, new Date());
           }
-          if (script) await fs.rm(script, { force: true });
-          this.setups.set(slug, { code: rc, startedAt: startedAt.toISOString(), endedAt: new Date().toISOString(), windowed: !!script });
+        } finally {
+          this.running.delete(slug);
+          await this.state.forgetProcess(info.pid);
         }
-        this.running.delete(slug);
-        if (!setup) await this.state.recordSession(slug, startedAt, new Date());
       })();
     });
-    return this.info(slug)!;
+    await Promise.all(setup ? [tracked] : [tracked, this.state.markStarted(slug, startedAt)]);
+    return info;
   }
 
   /** Kill the whole process tree (recomps sometimes spawn helpers). */

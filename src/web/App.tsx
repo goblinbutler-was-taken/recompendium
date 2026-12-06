@@ -16,6 +16,7 @@ import { SyncPanel, isProblem } from './SyncPanel';
 import { Verify } from './Verify';
 import { Radar, radarNewCount } from './Radar';
 import { Wizard } from './Wizard';
+import { useAppUpdate } from './AppUpdate';
 
 /** Library pages hold what you installed; the Store holds the whole catalog. */
 type Page = Section | 'store';
@@ -71,6 +72,7 @@ interface Toast {
 }
 
 export function App() {
+  const appUpdate = useAppUpdate();
   const [lib, setLib] = useState<LibraryResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [updates, setUpdates] = useState<Record<string, UpdateStatus>>({});
@@ -529,6 +531,7 @@ export function App() {
     if (l.kind === 'settings')
       return (
         <SettingsDialog
+          appUpdates={!!appUpdate.status}
           onClose={pop}
           onSaved={(notes) => {
             pop();
@@ -556,6 +559,7 @@ export function App() {
   if (lib?.needsSetup) {
     return (
       <div className="app">
+        {appUpdate.banner}
         <FirstRun
           onDone={(notes) => {
             for (const n of notes) toast(n);
@@ -606,7 +610,13 @@ export function App() {
           </button>
           <MoreMenu
             items={[
-              { label: checking ? 'Checking…' : 'Check for updates', disabled: checking, title: 'Ask for the newest release of every game you installed', onClick: () => void checkUpdates(true) },
+              ...(appUpdate.status ? [{
+                label: 'Check for updates',
+                disabled: ['checking', 'downloading', 'installing', 'ready'].includes(appUpdate.status.phase),
+                title: 'Check for a new version of Recompendium',
+                onClick: appUpdate.check,
+              }] : []),
+              { label: checking ? 'Checking games…' : 'Check for game updates', disabled: checking, title: 'Ask for the newest release of every game you installed', onClick: () => void checkUpdates(true) },
               { label: 'Back up all saves', onClick: () => void backupAll() },
               ...(bridge
                 ? [{ label: addingPack ? `Adding ${addingPack}…` : 'Add game pack', disabled: !!addingPack, title: 'Add a game from a Recompendium game pack (.zip). You can also drop the zip onto this window.', onClick: () => void addPack() }]
@@ -624,6 +634,7 @@ export function App() {
         </div>
       </header>
 
+      {appUpdate.banner}
       {loadError && <div className="banner error">Can’t reach Recompendium’s server: {loadError}</div>}
       {lib?.github.limited && (
         <div className="banner warn">

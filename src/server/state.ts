@@ -18,6 +18,7 @@ interface GameState {
 
 interface StateFile {
   games: Record<string, GameState>;
+  activeProcesses?: Record<string, 'game' | 'setup'>;
 }
 
 const MAX_SESSIONS = 100;
@@ -58,6 +59,34 @@ export class StateStore {
     const g = (this.data.games[slug] ??= { totalSeconds: 0, sessions: [] });
     g.lastPlayed = at.toISOString();
     return this.save();
+  }
+
+  trackProcess(pid: number, kind: 'game' | 'setup'): Promise<void> {
+    (this.data.activeProcesses ??= {})[pid] = kind;
+    return this.save();
+  }
+
+  forgetProcess(pid: number): Promise<void> {
+    delete this.data.activeProcesses?.[pid];
+    return this.save();
+  }
+
+  /** Games outlive the tray app. Keep conservatively waiting for recorded PIDs after a normal relaunch. */
+  liveProcesses(): Set<'game' | 'setup'> {
+    const live = new Set<'game' | 'setup'>();
+    for (const [key, kind] of Object.entries(this.data.activeProcesses ?? {})) {
+      const pid = Number(key);
+      if (!Number.isSafeInteger(pid) || pid <= 0 || pid === process.pid) continue;
+      if (kind !== 'game' && kind !== 'setup') continue;
+      try {
+        process.kill(pid, 0); // Existence check only, no signal is sent.
+        live.add(kind);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ESRCH') delete this.data.activeProcesses?.[key];
+        else live.add(kind);
+      }
+    }
+    return live;
   }
 
   recordSession(slug: string, start: Date, end: Date): Promise<void> {

@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
@@ -14,6 +13,7 @@ import type {
   Section,
   SetupInfo,
   SettingsPatch,
+  UpdateBlocker,
   UpdateStatus,
   VerifyResult,
 } from '../shared/api.js';
@@ -40,6 +40,13 @@ import { decideRadar, readRadar } from './radar.js';
 import type { RadarStatus } from '../shared/api.js';
 import { catalogInfo, refreshOnlineCatalog, usableOnlineCatalog } from './catalogOnline.js';
 import { inspectExe } from './wizard.js';
+import { UpdateActivity } from './updateActivity.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    updateActivity: UpdateActivity;
+  }
+}
 
 export interface AppOptions {
   /** The catalog (catalog/games.json): only ever read. */
@@ -86,19 +93,6 @@ class HttpError extends Error {
 
 const exists = (p: string) => fs.stat(p).then(() => true, () => false);
 
-/** Run a hidden helper and wait up to `timeoutMs`; past that it keeps running on its own ("running"). */
-function runQuick(exe: string, args: string[], cwd: string, timeoutMs: number): Promise<'done' | 'running' | 'failed'> {
-  return new Promise((resolve) => {
-    const child = spawn(exe, args, { cwd, windowsHide: true, detached: true, stdio: 'ignore' });
-    const timer = setTimeout(() => {
-      child.unref();
-      resolve('running');
-    }, timeoutMs);
-    child.once('error', () => (clearTimeout(timer), resolve('failed')));
-    child.once('exit', (code) => (clearTimeout(timer), resolve(code === 0 ? 'done' : 'failed')));
-  });
-}
-
 async function status(r: ResolvedPath): Promise<PathStatus> {
   return { path: r.path, exists: r.missingVars.length === 0 && (await exists(r.path)), missingVars: r.missingVars };
 }
@@ -131,6 +125,25 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     isRunning: (slug) => !!procs.info(slug),
     anyRunning: () => procs.anyRunning(),
   }, 2000, () => recordSyncFinished(opts.dataDir));
+  const updateActivity = new UpdateActivity(() => {
+    const active: UpdateBlocker[] = procs.updateBlockers();
+    if (sync.get().running) active.push('sync');
+    return active;
+  });
+  app.decorate('updateActivity', updateActivity);
+
+  const updateInProgress = () => new HttpError(409, 'Recompendium is restarting to install an update.');
+  function during<T, R>(task: Parameters<UpdateActivity['begin']>[0], handler: (req: T) => Promise<R>) {
+    return async (req: T): Promise<R> => {
+      const end = updateActivity.begin(task);
+      if (!end) throw updateInProgress();
+      try {
+        return await handler(req);
+      } finally {
+        end();
+      }
+    };
+  }
 
   // The catalog the library reads: the online copy once there is a good one, else the bundled (or hand-set) file.
   let onlineCatalog = opts.onlineCatalog ? await usableOnlineCatalog(opts.dataDir) : null;
@@ -192,7 +205,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       // A sync finished recently (an earlier start, or the CLI): nothing new to check yet.
       const last = await lastSyncAt(opts.dataDir);
       if (last && Date.now() - last.getTime() < CACHE_TTL_MS) return;
-      await sync.run();
+      if (!updateActivity.installing) await sync.run();
     };
     const first = setTimeout(tick, 15_000);
     const every = setInterval(tick, CACHE_TTL_MS);
@@ -410,7 +423,12 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       needsSetup: await needsSetup(),
       defaultGamesDir,
       dataDir: opts.dataDir,
-      settings: { gamesDir: opts.gamesDirOverride ?? s?.gamesDir, romDirs: s?.romDirs ?? [], autoUpdate: s?.autoUpdate ?? true },
+      settings: {
+        gamesDir: opts.gamesDirOverride ?? s?.gamesDir,
+        romDirs: s?.romDirs ?? [],
+        autoUpdate: s?.autoUpdate ?? true,
+        autoCheckAppUpdates: s?.autoCheckAppUpdates ?? true,
+      },
       gamesDirFixed: !!opts.gamesDirOverride,
       github: await githubStatus(),
       version,
@@ -418,7 +436,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   }
   app.get('/api/setup', setupInfo);
 
-  app.put<{ Body: SettingsPatch | undefined }>('/api/settings', async (req) => {
+  app.put<{ Body: SettingsPatch | undefined }>('/api/settings', during('settings', async (req) => {
     const body = req.body ?? {};
     const patch: Record<string, unknown> = {};
     // (A fixed games folder, portable or RECOMPENDIUM_GAMES_DIR, isn't stored: it would only mislead later.)
@@ -439,9 +457,13 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       if (typeof body.autoUpdate !== 'boolean') throw new HttpError(400, 'autoUpdate must be true or false');
       patch.autoUpdate = body.autoUpdate;
     }
+    if (body.autoCheckAppUpdates !== undefined) {
+      if (typeof body.autoCheckAppUpdates !== 'boolean') throw new HttpError(400, 'autoCheckAppUpdates must be true or false');
+      patch.autoCheckAppUpdates = body.autoCheckAppUpdates;
+    }
     await writeSettings(opts.dataDir, patch);
     return setupInfo();
-  });
+  }));
 
   app.put<{ Body: { token?: unknown } | undefined }>('/api/settings/token', async (req) => {
     const raw = req.body?.token;
@@ -512,7 +534,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   // Game packs: a .zip with one game's folder (see packs.ts), installed from a file the user picked or dropped.
-  app.post<{ Body: { path?: unknown } | undefined }>('/api/packs', async (req) => {
+  app.post<{ Body: { path?: unknown } | undefined }>('/api/packs', during('setup', async (req) => {
     const zip = req.body?.path;
     if (typeof zip !== 'string' || !path.win32.isAbsolute(zip)) throw new HttpError(400, 'path must be the full path of a .zip');
     if (!(await exists(zip))) throw new HttpError(404, `${zip} doesn't exist`);
@@ -525,7 +547,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       if (e instanceof NotAPackError) throw new HttpError(415, e.message);
       throw e;
     }
-  });
+  }));
 
   app.post<{ Body: { slugs?: string[]; force?: boolean } | undefined }>('/api/art', async (req) => {
     const lib = await library();
@@ -533,7 +555,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return art.fetchAll(games, req.body?.force);
   });
 
-  app.post<{ Params: { slug: string } }>('/api/games/:slug/launch', async (req) => {
+  app.post<{ Params: { slug: string } }>('/api/games/:slug/launch', during('launch', async (req) => {
     const { lib, game, paths } = await findGame(req.params.slug);
     const args = game.args.map((a) => expandForGame(ctxOf(lib), game, a).value);
     if (paths.exe.missingVars.length) throw new HttpError(400, `Unknown env var %${paths.exe.missingVars[0]}% in exePath`);
@@ -543,7 +565,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     // moment: wait for it and start the game in the same Play. Longer ones (installers) keep running on their own.
     const setupNotes: string[] = [];
     if (plan.setup?.gameLevel && path.basename(plan.setup.exe).toLowerCase() === 'cmd.exe') {
-      const outcome = await runQuick(plan.setup.exe, plan.setup.args, paths.game.path, 20_000);
+      const outcome = await procs.runQuickSetup(plan.setup.exe, plan.setup.args, paths.game.path, 20_000);
       if (outcome === 'done') {
         await fs.rm(setupMarker(ctxOf(lib), game), { force: true });
         setupNotes.push(`Ran ${game.title}'s one-time setup first.`);
@@ -574,7 +596,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     } catch (e) {
       throw new HttpError(500, `Could not start ${game.title}: ${(e as Error).message}`);
     }
-  });
+  }));
 
   app.get('/api/roms', async () => {
     const lib = await library();
@@ -834,6 +856,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   // Update button) are installed when missing; a sync of everything only updates what is installed.
   app.post<{ Body: { slugs?: string[]; force?: boolean; install?: boolean } | undefined }>('/api/sync', async (req) => {
     if (await needsSetup()) throw new HttpError(409, 'Choose a games folder first (Settings).');
+    if (updateActivity.installing) throw updateInProgress();
     void sync.run({ slugs: req.body?.slugs, force: req.body?.force, install: req.body?.install });
     return sync.get();
   });

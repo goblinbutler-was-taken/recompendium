@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@fastify/static": "^10.1.7",
+    "electron-updater": "6.8.12",
     "fastify": "^5.12.7",
     "ini": "^6.0.0",
     "smol-toml": "^1.9.1",
@@ -63,6 +64,12 @@
     ],
     "asar": true,
     "npmRebuild": false,
+    "publish": {
+      "provider": "github",
+      "owner": "goblinbutler-was-taken",
+      "repo": "recompendium",
+      "private": false
+    },
     "win": {
       "target": [
         {
@@ -82,6 +89,8 @@
       "artifactName": "${productName}-${version}-win-${arch}.${ext}"
     },
     "nsis": {
+      "guid": "151f87a2-3d8b-5b60-97b7-48564a8db7e6",
+      "include": "assets/installer.nsh",
       "oneClick": true,
       "perMachine": false,
       "allowElevation": false,

@@ -8,6 +8,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../server/app.js';
 import * as where from '../server/locations.js';
 import { safeStorageTokens } from './tokens.js';
+import type { AppUpdates } from './updates.js';
 
 const PREFERRED_PORT = 43170;
 const BACKGROUND = '#0d0e12'; // --bg in the UI, so the window is never white while it loads
@@ -84,6 +85,7 @@ let tray: Tray | null = null;
 let server: FastifyInstance | null = null;
 let origin = '';
 let quitting = false;
+let updates: AppUpdates | undefined;
 
 function showWindow(): void {
   if (!win || win.isDestroyed()) return;
@@ -256,6 +258,13 @@ function registerBridge(): void {
     return '';
   });
   ipcMain.handle('recompendium:version', (e) => (fromOurPage(e) ? app.getVersion() : ''));
+  ipcMain.handle('recompendium:app-update-status', (e) => (fromOurPage(e) ? updates?.status() : undefined));
+  ipcMain.handle('recompendium:check-app-update', (e) => {
+    if (fromOurPage(e)) void updates?.check();
+  });
+  ipcMain.handle('recompendium:install-app-update', (e) => {
+    if (fromOurPage(e)) void updates?.install();
+  });
 }
 
 async function start(): Promise<void> {
@@ -284,6 +293,15 @@ async function start(): Promise<void> {
   origin = `http://127.0.0.1:${port}`;
   log('info', `Recompendium ${app.getVersion()} serving ${origin} (data: ${dataDir})`);
 
+  if (app.isPackaged && !devUrl && process.platform === 'win32') {
+    try {
+      const { AppUpdates } = await import('./updates.js');
+      updates = new AppUpdates(dataDir, server.updateActivity, () => app.quit(), log);
+      updates.start();
+    } catch (error) {
+      log('error', 'Could not initialize app updates:', error);
+    }
+  }
   tray = createTray();
   win = createWindow();
   await win.loadURL(devUrl ?? `${origin}/`);
@@ -298,6 +316,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => {});
   app.on('before-quit', () => {
     quitting = true;
+    updates?.stop();
   });
   // Stop the server, then exit. Games keep running: they're started detached (see src/server/processes.ts).
   // The tray icon and window go first so Quit takes effect at once, and the page's open requests are cut instead of

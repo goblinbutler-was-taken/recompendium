@@ -1,6 +1,7 @@
-// The only bridge between the page and the app: a native folder picker, opening a folder in Explorer, and the version.
+// Native pickers, opening paths in Explorer, and app updates.
 // Everything else goes through the local server's API like in a browser. (CommonJS: sandboxed preloads can't be ESM.)
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import type { AppUpdateStatus } from '../shared/api.js';
 
 contextBridge.exposeInMainWorld('recompendium', {
   /** Native "choose a folder" dialog; resolves to the folder, or null when cancelled. */
@@ -12,4 +13,7 @@ contextBridge.exposeInMainWorld('recompendium', {
   /** Open a folder in Explorer (a file: its folder, with it selected). Resolves to an error message, or "". */
   openPath: (p: string): Promise<string> => ipcRenderer.invoke('recompendium:open-path', p),
   version: (): Promise<string> => ipcRenderer.invoke('recompendium:version'),
+  appUpdateStatus: (): Promise<AppUpdateStatus | undefined> => ipcRenderer.invoke('recompendium:app-update-status'),
+  checkAppUpdate: (): Promise<void> => ipcRenderer.invoke('recompendium:check-app-update'),
+  installAppUpdate: (): Promise<void> => ipcRenderer.invoke('recompendium:install-app-update'),
 });

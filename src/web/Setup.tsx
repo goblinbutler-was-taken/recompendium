@@ -24,15 +24,17 @@ function useDisk(dir: string): DiskInfo | null {
 interface FormProps {
   info: SetupInfo;
   mode: 'setup' | 'settings';
+  appUpdates?: boolean;
   onDone: (info: SetupInfo, notes: string[]) => void;
 }
 
 /** The three choices, shared by the first-run screen and Settings: games folder, ROM folders, GitHub token. */
-function SettingsForm({ info, mode, onDone }: FormProps) {
+function SettingsForm({ info, mode, appUpdates, onDone }: FormProps) {
   const [gamesDir, setGamesDir] = useState(info.settings.gamesDir ?? info.defaultGamesDir);
   const [romDirs, setRomDirs] = useState<string[]>(info.settings.romDirs);
   const [romInput, setRomInput] = useState('');
   const [autoUpdate, setAutoUpdate] = useState(info.settings.autoUpdate);
+  const [autoCheckAppUpdates, setAutoCheckAppUpdates] = useState(info.settings.autoCheckAppUpdates);
   const [token, setToken] = useState('');
   const [github, setGithub] = useState(info.github);
   const [busy, setBusy] = useState(false);
@@ -74,7 +76,12 @@ function SettingsForm({ info, mode, onDone }: FormProps) {
         setToken('');
       }
       const pending = romInput.trim() ? [...romDirs, romInput.trim()] : romDirs;
-      onDone(await api.saveSettings({ gamesDir: info.gamesDirFixed ? undefined : gamesDir.trim(), romDirs: pending, autoUpdate }), notes);
+      onDone(await api.saveSettings({
+        gamesDir: info.gamesDirFixed ? undefined : gamesDir.trim(),
+        romDirs: pending,
+        autoUpdate,
+        autoCheckAppUpdates: appUpdates ? autoCheckAppUpdates : undefined,
+      }), notes);
     } catch (e) {
       setError({ message: (e as Error).message, issues: e instanceof ApiError ? e.issues : [] });
     } finally {
@@ -240,6 +247,12 @@ function SettingsForm({ info, mode, onDone }: FormProps) {
       {mode === 'settings' && (
         <section className="setup-step">
           <h2>Automatic updates</h2>
+          {appUpdates && (
+            <label className="setup-check">
+              <input type="checkbox" checked={autoCheckAppUpdates} onChange={(e) => setAutoCheckAppUpdates(e.target.checked)} />
+              Automatically check for Recompendium updates
+            </label>
+          )}
           <label className="setup-check">
             <input type="checkbox" checked={autoUpdate} onChange={(e) => setAutoUpdate(e.target.checked)} />
             Update the games I installed when Recompendium starts and every 6 hours (nothing new is ever installed on its own)
@@ -297,7 +310,7 @@ export function FirstRun({ onDone }: { onDone: (notes: string[]) => void }) {
 }
 
 /** Settings, over the library. */
-export function SettingsDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (notes: string[]) => void }) {
+export function SettingsDialog({ appUpdates, onClose, onSaved }: { appUpdates: boolean; onClose: () => void; onSaved: (notes: string[]) => void }) {
   const [info, setInfo] = useState<SetupInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -306,7 +319,7 @@ export function SettingsDialog({ onClose, onSaved }: { onClose: () => void; onSa
   return (
     <Modal title="Settings" onClose={onClose} wide>
       {error && <p className="error-text">{error}</p>}
-      {info ? <SettingsForm info={info} mode="settings" onDone={(_i, notes) => onSaved(notes)} /> : !error && <p className="muted">Loading…</p>}
+      {info ? <SettingsForm info={info} mode="settings" appUpdates={appUpdates} onDone={(_i, notes) => onSaved(notes)} /> : !error && <p className="muted">Loading…</p>}
     </Modal>
   );
 }

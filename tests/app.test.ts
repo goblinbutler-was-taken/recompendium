@@ -26,6 +26,21 @@ const write = { ...host, 'x-recompendium': '1' };
 const game = (slug: string, extra: Record<string, unknown> = {}) => ({ slug, title: slug.toUpperCase(), console: 'N64', exePath: `${slug}.exe`, ...extra });
 
 describe('API', () => {
+  it('defaults to automatic app checks and saves the app preference independently of game updates', async () => {
+    const { app, dataDir } = await setup({ games: [] }, { settings: { autoUpdate: true } });
+    const initial = await app.inject({ url: '/api/setup', headers: host });
+    expect(initial.json().settings.autoCheckAppUpdates).toBe(true);
+    const saved = await app.inject({ method: 'PUT', url: '/api/settings', headers: write, payload: { autoCheckAppUpdates: false } });
+    expect(saved.json().settings).toMatchObject({ autoCheckAppUpdates: false, autoUpdate: true });
+    expect(JSON.parse(await fs.readFile(path.join(dataDir, 'settings.json'), 'utf8')).autoCheckAppUpdates).toBe(false);
+    expect(app.updateActivity.reserve()).toBe(true);
+    const launch = await app.inject({ method: 'POST', url: '/api/games/test/launch', headers: write });
+    const sync = await app.inject({ method: 'POST', url: '/api/sync', headers: write });
+    expect(launch.statusCode).toBe(409);
+    expect(sync.statusCode).toBe(409);
+    await app.close();
+  });
+
   it('reports validation errors instead of crashing', async () => {
     const { app } = await setup({ games: [{ slug: 'x' }] });
     const body = (await app.inject({ url: '/api/library', headers: host })).json();

@@ -17,7 +17,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-const state = { markStarted: async () => {}, recordSession: async () => {} } as never;
+const state = {
+  markStarted: async () => {},
+  recordSession: async () => {},
+  trackProcess: async () => {},
+  forgetProcess: async () => {},
+  liveProcesses: () => new Set(),
+} as never;
 
 describe('starting games', () => {
   it('spawns them detached and unreferenced, so quitting the app never stops a game', async () => {

@@ -45,7 +45,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = '${{ github.ref_name }}'
-          $assets = @(Get-ChildItem release -File | Where-Object { $_.Name -match '^Recompendium-.+\.(zip|exe)$' -or $_.Name -eq 'SHA256SUMS' } | ForEach-Object { $_.FullName })
+          $version = $tag.Substring(1)
+          $assets = @(
+            "release/Recompendium-$version-win-x64.zip"
+            "release/Recompendium-Setup-$version.exe"
+            "release/Recompendium-Setup-$version.exe.blockmap"
+            'release/latest.yml'
+            'release/SHA256SUMS'
+          )
+          foreach ($asset in $assets) {
+            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release artifact $asset" }
+          }
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { gh release upload $tag @assets --clobber }
           else { gh release create $tag @assets --title "Recompendium $tag" --generate-notes }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

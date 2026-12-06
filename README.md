@@ -20,7 +20,7 @@ Recompendium is a home for all of them. It's a catalog of 188 projects across 21
 
 ## Quick start
 
-1. **Download** the latest release: the installer `Recompendium-Setup-<version>.exe`, or the portable `Recompendium-<version>-win-x64.zip` (unzip anywhere, run `Recompendium.exe`).
+1. **Download** the latest release: the installer `Recompendium-Setup-<version>.exe`, or the `Recompendium-<version>-win-x64.zip` (unzip anywhere, run `Recompendium.exe`).
 2. **Run it.** The installer needs no admin rights and opens the app when it's done.
 3. **Pick your folders** on the welcome screen: where games go, where your own game files are, and (optional) a GitHub token for faster update checks.
 
@@ -42,6 +42,14 @@ Then star the games you care about, press **Install** on a game's page, and **Pl
 5. **Play.** Recompendium gives the game its file the way that game expects: as a launch argument, copied into place (converted to the right byte order or with a copier header stripped), through an environment variable, or by running the game's own one-time importer. **Local builders build on your PC:** ports that compile the game from your copy (Ocarina of Time on Switch 2, Super Mario Sunshine, Pokémon SoulSilver, …) run that build on the first Play, and each game's Notes say how long it takes and how much space it needs.
 
 Updates only ever touch what you installed: a check runs at start and every 6 hours (turn it off in Settings), and **Update all** or the tray's **Check for updates** run one on demand. Nothing new is ever installed on its own.
+
+## Updating
+
+If you use **v0.4.1 or earlier**, download and run the [first installer with in-app updates](https://github.com/goblinbutler-was-taken/recompendium/releases) by hand once. Quit Recompendium from the tray before running it.
+
+Installer copies check for new Recompendium versions on startup and every six hours. Use **More → Check for updates** anytime or turn off automatic app checks in **Settings**. Recompendium downloads the installer in the background and shows the version and release notes when it’s ready. **Restart to install** becomes available once games, setup and sync have finished. The update keeps your settings and games.
+
+ZIP copies and copies with `portable.txt` link to the release page for manual updates. For a portable copy, extract the new ZIP to a new folder and carry over `portable.txt`, `Data\` and `Games\`, plus `catalog.json` if you added one.
 
 ## Features
 
