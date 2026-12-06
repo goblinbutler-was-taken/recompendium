@@ -114,6 +114,7 @@ export async function loadResolvedLibrary(catalogFile: string, dataDir = default
   return {
     ...merged,
     games: withInstalls(merged.games, installs),
+    catalogSlugs: catalog.games.map((g) => g.slug),
     root: path.win32.resolve(root),
     romDirs: settings?.romDirs ?? [],
     autoUpdate: settings?.autoUpdate ?? true,

@@ -304,7 +304,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   /**
    * Recompendium can install it right now: it downloads from a release (its own, or the game whose install it shares),
    * isn't discontinued, isn't a tile made from a ROM in your folders, and, for a Steam/GOG game, the game itself is
-   * installed (only the mod comes from here). Anything else stays out of the Store.
+   * installed (only the mod comes from here). The Store lists the others too, with a badge that says why.
    */
   function installableHere(lib: Library, game: Game, storeMissing: boolean): boolean {
     if (game.discontinued || autoSlugs.has(game.slug) || storeMissing) return false;
@@ -372,6 +372,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       needsSetup,
       needsBuild,
       auto: autoSlugs.has(game.slug),
+      inCatalog: lib.catalogSlugs?.includes(game.slug) ?? false,
       section: sectionOf(lib, game),
       problems,
       stats: state.stats(game.slug),

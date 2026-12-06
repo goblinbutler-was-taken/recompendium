@@ -258,6 +258,8 @@ export type UserSettings = z.infer<typeof UserSettings>;
 /** The catalog merged with your settings and installs: what the server works with. */
 export interface Library extends Omit<Catalog, 'games'> {
   games: Game[];
+  /** Slugs in the catalog itself, as opposed to games you added (my-games.json). */
+  catalogSlugs?: string[];
   /** The games folder (absolute). */
   root: string;
   romDirs: string[];

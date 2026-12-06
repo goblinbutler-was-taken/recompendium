@@ -140,7 +140,7 @@ export interface GameView {
   artStamp: number;
   /** repo + asset are set, so the sync can install and update it */
   canSync: boolean;
-  /** Recompendium can install it now (a release to download, not discontinued, the store game present): Store shows only these. */
+  /** Recompendium can install it now (a release to download, not discontinued, the store game present). */
   installable: boolean;
   /** Every port of this game, the main entry first, when there is more than one (`alternativeTo`). */
   variants?: Variant[];
@@ -166,6 +166,8 @@ export interface GameView {
   needsBuild?: boolean;
   /** Added automatically from an emulated console's ROM folder (not in games.json) */
   auto: boolean;
+  /** In the catalog (not only a game you added, or a tile made from a ROM): the Store always lists it. */
+  inCatalog: boolean;
   /** The launcher page it belongs on */
   section: Section;
   /** Human-readable problems: missing exe, unknown env var, ... */

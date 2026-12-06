@@ -5,7 +5,7 @@ import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { DUMP_FILTERS, matchesDump, matchesSearch, owned, portsOf, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
+import { DUMP_FILTERS, inStore, matchesDump, matchesSearch, owned, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
 import { LayoutSwitch, LibraryGrid, saveLayout, savedLayout, type LibLayout } from './LibraryGrid';
 import { MoreMenu } from './MoreMenu';
 import { consoleHue, formatAgo, launchedMessage, setupEndedMessage } from './ui';
@@ -17,7 +17,7 @@ import { Verify } from './Verify';
 import { Radar, radarNewCount } from './Radar';
 import { Wizard } from './Wizard';
 
-/** Library pages hold what you installed; the Store holds everything else. */
+/** Library pages hold what you installed; the Store holds the whole catalog. */
 type Page = Section | 'store';
 const PAGES: { id: Page; label: string; empty: string }[] = [
   { id: 'recomps', label: 'Recomps', empty: 'No recomps installed yet.' },
@@ -296,13 +296,9 @@ export function App() {
   }, [refresh, anyRunning]);
 
   // Another port of a game (variantOf) has no tile of its own: the main entry's page switches between them.
-  // Library pages hold the tiles you installed (a port of them); the Store holds the rest.
+  // Library pages hold the tiles you installed (a port of them); the Store holds every game in the catalog.
   const tiles = useMemo(() => lib?.games.filter((g) => !g.variantOf) ?? [], [lib]);
-  // The Store: what you don't have yet and Recompendium can actually install (a port of it, at least).
-  const storeTiles = useMemo(
-    () => tiles.filter((g) => !owned(g, lib?.games ?? []) && portsOf(g, lib?.games ?? []).some((p) => p.installable)),
-    [tiles, lib],
-  );
+  const storeTiles = useMemo(() => tiles.filter((g) => inStore(g, lib?.games ?? [])), [tiles, lib]);
   const onPage = useMemo(() => (page === 'store' ? [] : tiles.filter((g) => g.section === page && owned(g, lib?.games ?? []))), [tiles, page, lib]);
   const shows = useCallback((g: GameView, all: GameView[]) => !favoritesOnly || starred(g, all), [favoritesOnly]);
   const inViewOnPage = useMemo(() => onPage.filter((g) => shows(g, lib?.games ?? [])), [onPage, shows, lib]);

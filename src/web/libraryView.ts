@@ -1,7 +1,7 @@
 import type { GameView } from '../shared/api';
 
 /**
- * Library pages (Recomps, PC + mods, Emulation) hold what you installed; everything else is in the Store.
+ * Library pages (Recomps, PC + mods, Emulation) hold what you installed; the Store holds the whole catalog.
  * A tile stands for every port of its game (`variants`), so installing or starring any of them counts for the tile.
  */
 
@@ -26,6 +26,24 @@ export function portsOf(v: GameView, all: GameView[]): GameView[] {
 /** In your library: a port of it is installed (or a store-bought PC game you own). */
 export function owned(v: GameView, all: GameView[]): boolean {
   return portsOf(v, all).some((g) => g.installed);
+}
+
+/**
+ * On the Store page: every game in the catalog, installed or not and installable or not (a badge says which), plus games
+ * you added that Recompendium can install. Nothing about your PC may hide a catalog game here; only the filters do.
+ */
+export function inStore(v: GameView, all: GameView[]): boolean {
+  return !v.variantOf && !v.auto && portsOf(v, all).some((g) => g.inCatalog || g.installable);
+}
+
+/** The Store badge for a game you have or can't install from here; null for one that just needs its Install button. */
+export function storeBadge(v: GameView, all: GameView[]): { text: string; kind: '' | 'ok' | 'warn' } | null {
+  const ports = portsOf(v, all);
+  if (ports.some((g) => g.installed)) return { text: 'Installed', kind: 'ok' };
+  if (ports.some((g) => g.installable)) return null;
+  if (ports.every((g) => g.game.discontinued)) return { text: 'Discontinued', kind: 'warn' };
+  const shop = ports.find((g) => g.game.store)?.game.store;
+  return shop ? { text: `Needs the ${shop.steam ? 'Steam' : 'GOG'} game`, kind: 'warn' } : { text: 'Manual install', kind: 'warn' };
 }
 
 export function starred(v: GameView, all: GameView[]): boolean {

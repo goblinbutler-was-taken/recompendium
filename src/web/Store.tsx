@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { GameView, Section } from '../shared/api';
-import { DUMP_BADGE, DUMP_FILTERS, dumpState, matchesDump, matchesSearch, starred, type DumpFilter } from './libraryView';
+import { DUMP_BADGE, DUMP_FILTERS, dumpState, matchesDump, matchesSearch, owned, portsOf, starred, storeBadge, type DumpFilter } from './libraryView';
 import { artUrl, consoleHue } from './ui';
 
-/** The Store: every game you haven't installed yet, as cards to browse. Picking one opens its page to install it. */
+/** The Store: every game in the catalog, as cards to browse. Picking one opens its page to install (or play) it. */
 interface Props {
-  /** Store tiles: main entries with no installed port. */
+  /** Store tiles: the main entry of every catalog game (see inStore). */
   games: GameView[];
   all: GameView[];
   /** The port a tile shows (your pick, else the recommended one). */
@@ -53,6 +53,7 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
   const [category, setCategory] = useState<Section | 'all'>('all');
   const [consoleFilter, setConsoleFilter] = useState('All');
   const [onlyStarred, setOnlyStarred] = useState(false);
+  const [hideInstalled, setHideInstalled] = useState(false);
   const [dump, setDump] = useState<DumpFilter>('any');
   const [sort, setSort] = useState<Sort>('az');
 
@@ -60,16 +61,19 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
   const inCategory = games.filter((g) => category === 'all' || g.section === category);
   const consoles = useMemo(() => {
     const n = new Map<string, number>();
-    for (const g of inCategory) n.set(face(g).game.console, (n.get(face(g).game.console) ?? 0) + 1);
+    // Every console a game has a port for, not only the one its card shows.
+    for (const g of inCategory) for (const c of new Set(portsOf(g, all).map((p) => p.game.console))) n.set(c, (n.get(c) ?? 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [inCategory, face]);
+  }, [inCategory, all]);
   const shown = inCategory
     .filter((g) => {
       const f = face(g);
-      if (consoleFilter !== 'All' && f.game.console !== consoleFilter) return false;
+      const ports = portsOf(g, all);
+      if (consoleFilter !== 'All' && !ports.some((p) => p.game.console === consoleFilter)) return false;
+      if (hideInstalled && owned(g, all)) return false;
       if (onlyStarred && !starred(g, all)) return false;
       if (!matchesDump(f, dump)) return false;
-      return matchesSearch(query, `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''} ${f.game.pitch ?? ''}`);
+      return matchesSearch(query, ports.map((p) => `${p.game.title} ${p.game.console} ${p.game.repo ?? ''} ${p.game.pitch ?? ''}`).join(' '));
     })
     .sort((a, b) => {
       const fa = face(a), fb = face(b);
@@ -81,7 +85,7 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
   return (
     <section className="store" aria-label="Store">
       <div className="store-tools">
-        <input type="search" placeholder={`Search ${games.length} games you don't have yet`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the store" />
+        <input type="search" placeholder={`Search all ${games.length} games`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the store" />
         <div className="seg" role="group" aria-label="Category">
           {CATEGORIES.map((c) => (
             <button key={c.id} className={category === c.id ? 'selected' : ''} aria-pressed={category === c.id} onClick={() => (setCategory(c.id), setConsoleFilter('All'))}>
@@ -91,6 +95,9 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
         </div>
         <button className={`chip${onlyStarred ? ' selected' : ''}`} aria-pressed={onlyStarred} onClick={() => setOnlyStarred(!onlyStarred)} title="Only games you starred">
           ★ Starred
+        </button>
+        <button className={`chip${hideInstalled ? ' selected' : ''}`} aria-pressed={hideInstalled} onClick={() => setHideInstalled(!hideInstalled)} title="Hide the games you already installed">
+          Not installed
         </button>
         <select value={dump} onChange={(e) => setDump(e.target.value as DumpFilter)} aria-label="Dump" title="Whether your ROM folders already hold the dump each game needs">
           {DUMP_FILTERS.map((d) => (
@@ -119,12 +126,13 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="empty">{games.length ? 'Nothing matches.' : 'You have everything in the catalog installed.'}</p>
+        <p className="empty">{games.length ? 'Nothing matches. Clear the search or the filters to see every game.' : 'The catalog is empty.'}</p>
       ) : (
         <div className="store-grid">
           {shown.map((g) => {
             const f = face(g);
             const { name, port } = split(f.game.title);
+            const state = storeBadge(g, all);
             return (
               <button
                 key={g.game.slug}
@@ -151,9 +159,10 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
                   {port && <span className="store-port">{port}</span>}
                   <span className="store-blurb">{blurb(f)}</span>
                   <span className="store-badges">
+                    {state && <span className={`badge ${state.kind}`}>{state.text}</span>}
                     {DUMP_BADGE[dumpState(f)] && <span className={`badge ${DUMP_BADGE[dumpState(f)]!.kind}`}>{DUMP_BADGE[dumpState(f)]!.text}</span>}
                     {g.variants && <span className="badge">{g.variants.length} versions</span>}
-                    {f.game.discontinued && <span className="badge warn">Discontinued</span>}
+                    {f.game.discontinued && state?.text !== 'Discontinued' && <span className="badge warn">Discontinued</span>}
                   </span>
                 </span>
               </button>

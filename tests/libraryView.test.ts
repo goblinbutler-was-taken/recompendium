@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameView } from '../src/shared/api.js';
-import { dumpState, matchesDump, matchesSearch, owned, portsOf, starred } from '../src/web/libraryView.js';
+import { dumpState, inStore, matchesDump, matchesSearch, owned, portsOf, starred, storeBadge } from '../src/web/libraryView.js';
 
 describe('dump status', () => {
   type Rom = { label: string; match?: object; imported?: boolean; wrong?: object };
@@ -27,7 +27,7 @@ describe('library vs store', () => {
   const games = [v('installed', true, false), v('starred', false, true), v('neither', false, false), v('both', true, true)];
   const names = (f: (g: GameView, all: GameView[]) => boolean) => games.filter((g) => f(g, games)).map((g) => g.game.slug);
 
-  it('the library holds installed games (the Store has the rest); the star filter keeps starred ones', () => {
+  it('the library holds installed games; the star filter keeps starred ones', () => {
     expect(names(owned)).toEqual(['installed', 'both']);
     expect(games.filter((g) => !owned(g, games)).map((g) => g.game.slug)).toEqual(['starred', 'neither']);
     expect(names(starred)).toEqual(['starred', 'both']);
@@ -54,5 +54,27 @@ describe('matchesSearch', () => {
   });
   it("finds apostrophes typed or not", () => {
     for (const q of ["luigi's mansion", 'luigis mansion', 'luigi mansion']) expect(matchesSearch(q, "Luigi's Mansion 3"), q).toBe(true);
+  });
+});
+
+describe('the Store lists the whole catalog', () => {
+  const s = (slug: string, o: Partial<GameView> & { discontinued?: string; store?: object } = {}) =>
+    ({ installed: false, installable: true, inCatalog: true, auto: false, ...o, game: { slug, discontinued: o.discontinued, store: o.store } }) as unknown as GameView;
+
+  it('whatever is installed, discontinued, missing its Steam game or has no release', () => {
+    const games = [
+      s('plain'),
+      s('installed', { installed: true }),
+      s('gone', { installable: false, discontinued: '2026-12-02: taken down' }),
+      s('steam', { installable: false, store: { steam: 1 } }),
+      s('manual', { installable: false }),
+    ];
+    expect(games.filter((g) => inStore(g, games))).toHaveLength(games.length);
+    expect(games.map((g) => storeBadge(g, games)?.text)).toEqual([undefined, 'Installed', 'Discontinued', 'Needs the Steam game', 'Manual install']);
+  });
+
+  it('but not ROM tiles, other ports of a listed game, or games you added that it cannot install', () => {
+    const games = [s('rom', { auto: true }), s('port', { variantOf: 'main' }), s('mine', { inCatalog: false, installable: false }), s('mine2', { inCatalog: false })];
+    expect(games.filter((g) => inStore(g, games)).map((g) => g.game.slug)).toEqual(['mine2']);
   });
 });
