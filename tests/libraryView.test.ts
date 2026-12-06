@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameView } from '../src/shared/api.js';
-import { dumpState, matchesDump, owned, portsOf, starred } from '../src/web/libraryView.js';
+import { dumpState, matchesDump, matchesSearch, owned, portsOf, starred } from '../src/web/libraryView.js';
 
 describe('dump status', () => {
   type Rom = { label: string; match?: object; imported?: boolean; wrong?: object };
@@ -40,5 +40,19 @@ describe('library vs store', () => {
     expect(owned(main, [main, navi])).toBe(true);
     expect(starred(main, [main, navi])).toBe(true);
     expect(owned(main, [main])).toBe(false);
+  });
+});
+
+describe('matchesSearch', () => {
+  const za = 'Pokémon Legends: Z-A (ZA Recomp) Switch Hexveil404/PokeZ-ARecomp';
+  it('ignores accents, punctuation and word order', () => {
+    for (const q of ['', '  ', 'pokemon', 'Pokémon', 'pokemon legends', 'legends z-a', 'legends za', 'za legends', 'LEGENDS: Z-A']) expect(matchesSearch(q, za), q).toBe(true);
+  });
+  it('needs every word', () => {
+    expect(matchesSearch('pokemon arceus', za)).toBe(false);
+    expect(matchesSearch('zelda', za)).toBe(false);
+  });
+  it("finds apostrophes typed or not", () => {
+    for (const q of ["luigi's mansion", 'luigis mansion', 'luigi mansion']) expect(matchesSearch(q, "Luigi's Mansion 3"), q).toBe(true);
   });
 });

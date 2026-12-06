@@ -5435,7 +5435,7 @@
       ],
       "roms": [
         {
-          "label": "Legends: Z-A base (XCI or NSP, title 0100F43008C44000) + your prod.keys, or extracted exefs + romfs folders",
+          "label": "Legends: Z-A base (Switch 2 Edition .nup, no keys needed; or XCI/NSP, title 0100F43008C44000, + your prod.keys; or extracted exefs + romfs folders)",
           "ids": [
             "0100F43008C44000"
           ],
@@ -5445,6 +5445,7 @@
             "pokemon z-a"
           ],
           "ext": [
+            "nup",
             "xci",
             "nsp",
             "dir"
@@ -5467,8 +5468,8 @@
       "savesDir": "save\\save_0",
       "modsDir": "mods",
       "logsDir": "logs",
-      "notes": "Dump: Pokémon Legends: Z-A (title 0100F43008C44000) at 1.0.0, 2.0.0 or 2.0.2. Either the base XCI/NSP with the optional update and Mega Dimension DLC NSPs plus prod.keys (title.keys if asked) in one folder, or extracted exefs\\ + romfs\\ folders (no keys, but no DLC). .nup and NSZ files are not read. Run it, pick the folder and press Set up the game: it compiles with the bundled Zig in 10-30 minutes and needs about 12 GB.\nNeeds an AVX2 CPU (SSE4.2 runs slower), Vulkan 1.2+ (a DX12 option helps AMD crashes) and 8-16 GB RAM. F1 opens the menu. Saves are in the Switch's own format (JKSV).\nNetwork: the start screen checks GitHub releases at each launch. Its Update now button installs without a hash check, so update through this launcher instead. Link Play on the LAN uses UDP 47810-47817. Internet play is opt-in under F1 > Online (Google/Cloudflare STUN, public NTP, then peer-to-peer; signed but not encrypted).\nAudited 2026-11-10: low-medium risk. Zips are uploaded by hand and unsigned, from an account created minutes before the repo. Zig is byte-identical to the official 0.17.0 and the shipped sources equal the tag. A fork of LAS Recomp, mostly AI-written. docs/audits/group-18.md.",
-      "pitch": "Native PC recompilation of the Switch Pokemon sequel, supporting its Mega Dimension DLC and optional online play."
+      "notes": "Dump: Pokémon Legends: Z-A (title 0100F43008C44000) at 1.0.0, 2.0.0 or 2.0.2. Either a Switch 2 Edition .nup whose update is one of those versions (no keys needed; since v0.1.22), or the base XCI/NSP with the optional update and Mega Dimension DLC NSPs plus prod.keys (title.keys if asked) in one folder, or extracted exefs\\ + romfs\\ folders (no keys, but no DLC). With a .nup the DLC is still a separate NSP and needs prod.keys. NSZ files are not read. Run it, pick the folder and press Set up the game: it compiles with the bundled Zig in 10-30 minutes and needs about 12 GB.\nNeeds an AVX2 CPU (SSE4.2 runs slower), Vulkan 1.2+ (a DX12 option helps AMD crashes) and 8-16 GB RAM. F1 opens the menu. Saves are in the Switch's own format (JKSV).\nNetwork: the start screen checks GitHub releases at each launch. Its Update now button installs without a hash check, so update through this launcher instead. Link Play on the LAN uses UDP 47810-47817. Internet play is opt-in under F1 > Online (Google/Cloudflare STUN, public NTP, then peer-to-peer; signed but not encrypted).\nAudited 2026-11-10: low-medium risk. Zips are uploaded by hand and unsigned, from an account created minutes before the repo. Zig is byte-identical to the official 0.17.0 and the shipped sources equal the tag. A fork of LAS Recomp, mostly AI-written. docs/audits/group-18.md.",
+      "pitch": "Native PC recompilation of Pokemon Legends: Z-A, from a Switch or Switch 2 Edition dump, with Mega Dimension DLC and optional online play."
     },
     {
       "slug": "pbd",

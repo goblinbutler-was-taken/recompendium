@@ -5,6 +5,19 @@ import type { GameView } from '../shared/api';
  * A tile stands for every port of its game (`variants`), so installing or starring any of them counts for the tile.
  */
 
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/**
+ * Whether every word of a search is in the text, whatever the accents and punctuation: "pokemon legends za" and
+ * "legends z-a" both find "Pokémon Legends: Z-A". An empty search matches everything.
+ */
+export function matchesSearch(query: string, text: string): boolean {
+  const t = plain(text);
+  // Punctuation both as a gap ("z-a" -> "z a") and dropped ("z-a" -> "za").
+  const hay = `${t.replace(/[^\p{L}\p{N}]+/gu, ' ')} ${t.replace(/[^\p{L}\p{N}\s]+/gu, '')}`;
+  return plain(query).replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ').every((w) => hay.includes(w));
+}
+
 /** The ports a tile stands for (`variants`), or just the game itself. */
 export function portsOf(v: GameView, all: GameView[]): GameView[] {
   return v.variants ? all.filter((g) => v.variants!.some((p) => p.slug === g.game.slug)) : [v];

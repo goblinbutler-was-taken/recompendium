@@ -5,7 +5,7 @@ import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { DUMP_FILTERS, matchesDump, owned, portsOf, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
+import { DUMP_FILTERS, matchesDump, matchesSearch, owned, portsOf, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
 import { LayoutSwitch, LibraryGrid, saveLayout, savedLayout, type LibLayout } from './LibraryGrid';
 import { MoreMenu } from './MoreMenu';
 import { consoleHue, formatAgo, launchedMessage, setupEndedMessage } from './ui';
@@ -435,10 +435,9 @@ export function App() {
   const face = useCallback((g: GameView) => (g.variants && lib?.games.find((x) => x.game.slug === chosenVariant(g))) || g,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lib, variantTick]);
-  const q = query.trim().toLowerCase();
   const shown = inViewOnPage.filter((g) => {
     const f = face(g);
-    return (filter === 'All' || f.game.console === filter) && matchesDump(f, dumpFilter) && (!q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`.toLowerCase().includes(q));
+    return (filter === 'All' || f.game.console === filter) && matchesDump(f, dumpFilter) && matchesSearch(query, `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`);
   });
   const order = sort === 'recent' ? byRecent : (a: GameView, b: GameView) => face(a).game.title.localeCompare(face(b).game.title);
   const groups = useMemo(() => {

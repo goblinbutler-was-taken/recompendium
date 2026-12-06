@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { GameView, Section } from '../shared/api';
-import { DUMP_BADGE, DUMP_FILTERS, dumpState, matchesDump, starred, type DumpFilter } from './libraryView';
+import { DUMP_BADGE, DUMP_FILTERS, dumpState, matchesDump, matchesSearch, starred, type DumpFilter } from './libraryView';
 import { artUrl, consoleHue } from './ui';
 
 /** The Store: every game you haven't installed yet, as cards to browse. Picking one opens its page to install it. */
@@ -63,14 +63,13 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
     for (const g of inCategory) n.set(face(g).game.console, (n.get(face(g).game.console) ?? 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [inCategory, face]);
-  const q = query.trim().toLowerCase();
   const shown = inCategory
     .filter((g) => {
       const f = face(g);
       if (consoleFilter !== 'All' && f.game.console !== consoleFilter) return false;
       if (onlyStarred && !starred(g, all)) return false;
       if (!matchesDump(f, dump)) return false;
-      return !q || `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''} ${f.game.pitch ?? ''}`.toLowerCase().includes(q);
+      return matchesSearch(query, `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''} ${f.game.pitch ?? ''}`);
     })
     .sort((a, b) => {
       const fa = face(a), fb = face(b);
