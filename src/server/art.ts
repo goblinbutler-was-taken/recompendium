@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { primaryConsole } from '../shared/consoles.js';
 import type { Game } from '../shared/schema.js';
 import { envToken } from './archive.js';
 import { GitHubBudget, RateLimitError } from './github.js';
@@ -234,7 +235,8 @@ export class ArtFetcher {
     let hit = (await query(`titles=${encodeURIComponent(name)}`)).find((p) => p.thumbnail?.source);
     // 2. A search that includes the platform, so remakes resolve to the right edition.
     if (!hit) {
-      const platform = PLATFORM_NAMES[game.console.trim().toLowerCase()] ?? game.console;
+      const console = primaryConsole(game.console);
+      const platform = PLATFORM_NAMES[console.toLowerCase()] ?? console;
       hit = (await query(`generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(`${name} ${platform} video game`)}`)).find(fits);
     }
     return hit ? { url: hit.thumbnail!.source, page: hit.title } : undefined;
@@ -247,7 +249,8 @@ export class ArtFetcher {
     const wanted = game.artName ?? game.title;
     const notes: string[] = [];
     try {
-      const system = systemFor(game.console);
+      const console = primaryConsole(game.console);
+      const system = systemFor(console);
       // A missing or empty set (e.g. the Switch one) just means "try the project's repo instead".
       const match = system ? bestMatch(await this.list(system, kind).catch(() => []), wanted) : undefined;
       if (system && match) {
@@ -255,7 +258,7 @@ export class ArtFetcher {
         await this.download(url, dest, match);
         return { slug: game.slug, kind, outcome: 'downloaded', source: `${system}/${FOLDERS[kind]}/${match}` };
       }
-      notes.push(system ? `nothing in ${system}/${FOLDERS[kind]} matches "${wanted}"` : `no libretro-thumbnails set for "${game.console}"`);
+      notes.push(system ? `nothing in ${system}/${FOLDERS[kind]} matches "${wanted}"` : `no libretro-thumbnails set for "${console}"`);
 
       if (kind === 'boxart' && this.useWikipedia) {
         const wiki = await this.wikipediaImage(game).catch(() => undefined);

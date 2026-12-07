@@ -1,4 +1,5 @@
 import type { GameView } from '../shared/api';
+import { consoleNames } from '../shared/consoles';
 
 /**
  * Library pages (Recomps, PC + mods, Emulation) hold what you installed; the Store holds the whole catalog.
@@ -21,6 +22,11 @@ export function matchesSearch(query: string, text: string): boolean {
 /** The ports a tile stands for (`variants`), or just the game itself. */
 export function portsOf(v: GameView, all: GameView[]): GameView[] {
   return v.variants ? all.filter((g) => v.variants!.some((p) => p.slug === g.game.slug)) : [v];
+}
+
+/** Count each console once per tile, including every console supported by a shared port. */
+export function consolesOf(ports: GameView[]): string[] {
+  return [...new Set(ports.flatMap((port) => consoleNames(port.game.console)))];
 }
 
 /** In your library: a port of it is installed (or a store-bought PC game you own). */

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CatalogInfo, GameView, LibraryResponse, Section, SyncStatus, UpdateStatus } from '../shared/api';
+import { consoleNames, primaryConsole } from '../shared/consoles';
 import { ApiError, api } from './api';
 import { bridge } from './bridge';
 import { ConfigEditor } from './ConfigEditor';
 import { GameDetail } from './GameDetail';
 import { GameList, type SortMode } from './GameList';
-import { DUMP_FILTERS, inStore, matchesDump, matchesSearch, owned, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
+import { DUMP_FILTERS, consolesOf, inStore, matchesDump, matchesSearch, owned, portsOf, saveFavoritesOnly, savedFavoritesOnly, starred, type DumpFilter } from './libraryView';
 import { LayoutSwitch, LibraryGrid, saveLayout, savedLayout, type LibLayout } from './LibraryGrid';
 import { MoreMenu } from './MoreMenu';
 import { consoleHue, formatAgo, launchedMessage, setupEndedMessage } from './ui';
@@ -322,7 +323,7 @@ export function App() {
     if (!lib.games.some((g) => g.installed)) setPage('store');
   }, [lib, setPage]);
   const consoles = useMemo(
-    () => ['All', ...[...new Set(inViewOnPage.flatMap((g) => [g.game.console, ...(g.variants ?? []).map((v) => lib?.games.find((x) => x.game.slug === v.slug)?.game.console ?? g.game.console)]))].sort()],
+    () => ['All', ...[...new Set(inViewOnPage.flatMap((g) => consolesOf(portsOf(g, lib?.games ?? []))))].sort()],
     [inViewOnPage, lib],
   );
   // A console filter from another view that has no games in this one falls back to all consoles.
@@ -437,21 +438,24 @@ export function App() {
     [lib, variantTick]);
   const shown = inViewOnPage.filter((g) => {
     const f = face(g);
-    return (filter === 'All' || f.game.console === filter) && matchesDump(f, dumpFilter) && matchesSearch(query, `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`);
+    const matchesConsole = layout === 'folders' || filter === 'All' || consoleNames(f.game.console).includes(filter);
+    return matchesConsole && matchesDump(f, dumpFilter) && matchesSearch(query, `${g.game.title} ${f.game.title} ${f.game.console} ${f.game.repo ?? ''}`);
   });
   const order = sort === 'recent' ? byRecent : (a: GameView, b: GameView) => face(a).game.title.localeCompare(face(b).game.title);
   const groups = useMemo(() => {
     const by = new Map<string, GameView[]>();
     for (const g of shown) {
       const f = face(g);
-      const key = f.game.kind === 'emulator' ? 'Emulators' : f.game.console;
-      by.set(key, [...(by.get(key) ?? []), g]);
+      const categories = f.game.kind === 'emulator' ? ['Emulators']
+        : layout === 'folders' ? consoleNames(f.game.console)
+        : [filter === 'All' ? primaryConsole(f.game.console) : filter];
+      for (const name of categories) by.set(name, [...(by.get(name) ?? []), g]);
     }
     return [...by.entries()]
       .map(([title, games]) => ({ title, games: games.toSorted(order) }))
       .sort((a, b) => Number(b.title === 'Emulators') - Number(a.title === 'Emulators') || b.games.length - a.games.length || a.title.localeCompare(b.title));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown.map((g) => g.game.slug).join(), sort, lib]);
+  }, [shown.map((g) => g.game.slug).join(), sort, filter, layout, face, lib]);
   const flat = groups.flatMap((g) => g.games);
   // In the Store nothing is picked until you open a card (it then shows in a panel beside the grid).
   const mainSlug =

@@ -72,6 +72,7 @@ export const CatalogGame = z.strictObject({
     .string()
     .regex(/^[a-z0-9][a-z0-9-]*$/, 'slug must be lowercase letters, digits and dashes (it is also the folder name)'),
   title: z.string().min(1),
+  /** List every applicable console separated by " / ", with the primary console first. */
   console: z.string().min(1),
   /**
    * Which page the tile is on. Usually derived: "emulator" for emulators (and games launched through one), "pc" for

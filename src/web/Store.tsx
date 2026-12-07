@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { GameView, Section } from '../shared/api';
-import { DUMP_BADGE, DUMP_FILTERS, dumpState, matchesDump, matchesSearch, owned, portsOf, starred, storeBadge, type DumpFilter } from './libraryView';
+import { primaryConsole } from '../shared/consoles';
+import { DUMP_BADGE, DUMP_FILTERS, consolesOf, dumpState, matchesDump, matchesSearch, owned, portsOf, starred, storeBadge, type DumpFilter } from './libraryView';
 import { artUrl, consoleHue } from './ui';
 
 /** The Store: every game in the catalog, as cards to browse. Picking one opens its page to install (or play) it. */
@@ -62,14 +63,14 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
   const consoles = useMemo(() => {
     const n = new Map<string, number>();
     // Every console a game has a port for, not only the one its card shows.
-    for (const g of inCategory) for (const c of new Set(portsOf(g, all).map((p) => p.game.console))) n.set(c, (n.get(c) ?? 0) + 1);
+    for (const g of inCategory) for (const c of consolesOf(portsOf(g, all))) n.set(c, (n.get(c) ?? 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [inCategory, all]);
   const shown = inCategory
     .filter((g) => {
       const f = face(g);
       const ports = portsOf(g, all);
-      if (consoleFilter !== 'All' && !ports.some((p) => p.game.console === consoleFilter)) return false;
+      if (consoleFilter !== 'All' && !consolesOf(ports).includes(consoleFilter)) return false;
       if (hideInstalled && owned(g, all)) return false;
       if (onlyStarred && !starred(g, all)) return false;
       if (!matchesDump(f, dump)) return false;
@@ -78,7 +79,7 @@ export function Store({ games, all, face, selected, onOpen }: Props) {
     .sort((a, b) => {
       const fa = face(a), fb = face(b);
       if (sort === 'new') return (order.get(b.game.slug) ?? 0) - (order.get(a.game.slug) ?? 0);
-      if (sort === 'console') return fa.game.console.localeCompare(fb.game.console) || fa.game.title.localeCompare(fb.game.title);
+      if (sort === 'console') return primaryConsole(fa.game.console).localeCompare(primaryConsole(fb.game.console)) || fa.game.title.localeCompare(fb.game.title);
       return split(fa.game.title).name.localeCompare(split(fb.game.title).name);
     });
 

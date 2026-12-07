@@ -1,6 +1,8 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { GameView } from '../src/shared/api.js';
-import { dumpState, inStore, matchesDump, matchesSearch, owned, portsOf, starred, storeBadge } from '../src/web/libraryView.js';
+import { primaryConsole } from '../src/shared/consoles.js';
+import { consolesOf, dumpState, inStore, matchesDump, matchesSearch, owned, portsOf, starred, storeBadge } from '../src/web/libraryView.js';
 
 describe('dump status', () => {
   type Rom = { label: string; match?: object; imported?: boolean; wrong?: object };
@@ -54,6 +56,24 @@ describe('matchesSearch', () => {
   });
   it("finds apostrophes typed or not", () => {
     for (const q of ["luigi's mansion", 'luigis mansion', 'luigi mansion']) expect(matchesSearch(q, "Luigi's Mansion 3"), q).toBe(true);
+  });
+});
+
+describe('console filters', () => {
+  it('finds the same Z-A entry for either concrete console', () => {
+    const { games } = JSON.parse(fs.readFileSync(new URL('../catalog/games.json', import.meta.url), 'utf8'));
+    const entries = games.filter((game: GameView['game']) => game.slug === 'plza');
+    expect(entries).toHaveLength(1);
+    const game = entries[0] as GameView['game'];
+    const tile = { game } as GameView;
+    expect(consolesOf(portsOf(tile, [tile]))).toEqual(['Switch', 'Switch 2']);
+    expect(primaryConsole(game.console)).toBe('Switch');
+    expect(matchesSearch('za', game.title)).toBe(true);
+  });
+
+  it('counts a console once even when several versions of a port support it', () => {
+    const port = (console: string) => ({ game: { console } }) as GameView;
+    expect(consolesOf([port('Switch / Switch 2'), port('Switch 2'), port('PC')])).toEqual(['Switch', 'Switch 2', 'PC']);
   });
 });
 

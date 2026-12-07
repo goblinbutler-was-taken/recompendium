@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { primaryConsole } from '../shared/consoles';
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -79,6 +80,7 @@ export function formatBytes(n: number): string {
 }
 
 const CONSOLE_HUES: Record<string, number> = { N64: 140, GCN: 265, PS2: 220, X360: 100, GBA: 300, PS1: 0, SNES: 30, PC: 190 };
-export function consoleHue(c: string): number {
+export function consoleHue(value: string): number {
+  const c = primaryConsole(value);
   return CONSOLE_HUES[c.toUpperCase()] ?? [...c].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
 }

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { consoleNames } from '../shared/consoles.js';
 import { Game, type Library } from '../shared/schema.js';
 import { words } from './art.js';
 import { matchRom, type RomFile } from './roms.js';
@@ -65,7 +66,11 @@ export function autoGames(lib: Pick<Library, 'games' | 'emulated'>, files: RomFi
     const matches = g.roms.map((spec) => matchRom(spec, files));
     if (!matches.every(Boolean)) continue;
     for (const m of matches) claimed.add(m!.file.path.toLowerCase());
-    for (const t of [g.artName, g.title]) if (t) portTitles.set(`${titleKey(t)}|${g.console.toLowerCase()}`, { title: g.title, console: g.console });
+    for (const name of consoleNames(g.console)) {
+      for (const title of [g.artName, g.title]) {
+        if (title) portTitles.set(`${titleKey(title)}|${name.toLowerCase()}`, { title: g.title, console: name });
+      }
+    }
   }
   const portOf = (key: string, console: string) => portTitles.get(`${key}|${console.toLowerCase()}`) ?? portTitles.get(`${key}|pc`);
 

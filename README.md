@@ -139,6 +139,8 @@ assets/              the app icon
 
 Add an entry to [`catalog/games.json`](catalog/games.json). The fields are defined, with comments, by `CatalogGame` in [`src/shared/schema.ts`](src/shared/schema.ts): at least a `slug`, `title`, `console` and `exePath`; `repo` and `asset` (a regex picking the Windows build) to make it installable; `roms` for the dumps it needs and how they're handed over; `notes` for what a player should know. `npm test` validates the whole catalog. Every new entry should come with an audit in `docs/audits` and its verdict at the end of its notes.
 
+For a port that supports multiple consoles, use a single entry with a `console` value such as `"Switch / Switch 2"`. The first console is the primary category when browsing all games.
+
 Just want a game in your own library? **+ Add game** in the app writes it to `my-games.json` in your data folder instead.
 
 ## FAQ
