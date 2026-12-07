@@ -195,7 +195,7 @@ export function App() {
   const [syncShown, setSyncShown] = useState(false);
   const watching = useRef(false);
   const syncPanelRef = useRef<HTMLElement>(null);
-  const syncAllRef = useRef<HTMLButtonElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const syncRunning = !!sync?.running;
 
   // startedAt of the newest run we know about; undefined until the first status arrives.
@@ -206,7 +206,7 @@ export function App() {
       setSync(s);
       const run = s.startedAt ?? null;
       if (lastRun.current !== undefined && run && run !== lastRun.current) {
-        // A run we didn't start (auto-update), possibly already finished between polls.
+        // A run started by another window or client, possibly already finished between polls.
         watching.current = true;
         setSyncShown(true);
       }
@@ -226,9 +226,9 @@ export function App() {
   );
 
   const startSync = useCallback(
-    async (slugs?: string[], force?: boolean) => {
+    async (slug: string) => {
       try {
-        onSyncStatus(await api.sync(slugs, force));
+        onSyncStatus(await api.sync([slug], true));
         setSyncShown(true);
       } catch (e) {
         toast(`Couldn’t start sync: ${(e as Error).message}`, 'error');
@@ -239,14 +239,14 @@ export function App() {
 
   const hideSync = useCallback(() => {
     // Don't strand keyboard / gamepad focus on a control that's about to disappear.
-    if (syncPanelRef.current?.contains(document.activeElement)) syncAllRef.current?.focus();
+    if (syncPanelRef.current?.contains(document.activeElement)) actionsRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
     setSyncShown(false);
   }, []);
 
   useEffect(() => {
     void refresh();
     void checkUpdates();
-    // Auto-update may already be running (the server starts it on launch when autoUpdate is on).
+    // Another window or client may already have started a game install or update.
     api.syncStatus().then(
       (s) => {
         onSyncStatus(s);
@@ -256,8 +256,10 @@ export function App() {
     );
   }, [refresh, checkUpdates, onSyncStatus]);
 
+  useEffect(() => bridge?.onCheckGameUpdates(() => void checkUpdates(true)), [checkUpdates]);
+
   useEffect(() => {
-    // Fast while a sync runs; slow otherwise so scheduled auto-updates still show up.
+    // Poll faster while an install or update is running.
     const t = setInterval(() => api.syncStatus().then(onSyncStatus, () => {}), syncRunning ? 1500 : 10_000);
     return () => clearInterval(t);
   }, [syncRunning, onSyncStatus]);
@@ -487,11 +489,10 @@ export function App() {
       update={updates[dv.game.slug]}
       now={now}
       archiveRepo={lib?.archiveRepo}
-      autoUpdate={lib?.autoUpdate}
       syncRunning={syncRunning}
       syncingThis={syncRunning && sync?.currentSlug === dv.game.slug}
       queuedThis={syncRunning && !!sync?.queue?.includes(dv.game.slug)}
-      onSync={() => startSync([dv.game.slug], true)}
+      onSync={() => startSync(dv.game.slug)}
       onSwitch={(slug) => {
         rememberVariant(dv.variantOf ?? dv.game.slug, slug);
         setVariantTick((n) => n + 1);
@@ -599,15 +600,8 @@ export function App() {
           ))}
           <kbd className="hint">RT</kbd>
         </nav>
-        <div className="actions">
-          {/* While a sync runs this re-opens its status panel instead of starting another. */}
-          <button
-            ref={syncAllRef}
-            onClick={() => (syncRunning ? setSyncShown(true) : startSync(undefined, true))}
-            title="Download, verify and apply the newest build of every installed game. Nothing new is installed: use a game's own Install button for that."
-          >
-            {syncRunning ? 'Updating…' : 'Update all'}
-          </button>
+        <div className="actions" ref={actionsRef}>
+          {syncRunning && <button onClick={() => setSyncShown(true)}>Sync progress</button>}
           <MoreMenu
             items={[
               ...(appUpdate.status ? [{

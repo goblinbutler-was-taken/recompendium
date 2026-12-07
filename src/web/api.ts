@@ -83,7 +83,7 @@ export const api = {
   /** Adds a game to my-games.json; installedVersion (when you already have it installed) goes to installs.json. */
   addGame: (game: GameInput & { installedVersion?: string }) => call<{ ok: true; count: number }>('POST', '/api/games', game),
   /** Starts a sync (or joins the one already running) and returns its status right away. */
-  sync: (slugs?: string[], force?: boolean) => call<SyncStatus>('POST', '/api/sync', { slugs, force }),
+  sync: (slugs: string[], force?: boolean) => call<SyncStatus>('POST', '/api/sync', { slugs, force }),
   syncStatus: () => call<SyncStatus>('GET', '/api/sync'),
   syncPause: () => call<SyncStatus>('POST', '/api/sync/pause', {}),
   syncResume: () => call<SyncStatus>('POST', '/api/sync/resume', {}),

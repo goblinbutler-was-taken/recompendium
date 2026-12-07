@@ -510,17 +510,18 @@ describe('SyncRunner queue', () => {
   }
   const tick = () => new Promise((r) => setTimeout(r, 30));
 
-  it('runs every game in order', async () => {
+  it('runs the selected games in order', async () => {
     const r = await runner();
-    const results = await r.run();
-    expect(results.map((x) => x.slug)).toEqual(['a', 'b', 'c']);
+    const results = await r.run({ slugs: ['a', 'c'] });
+    expect(results.map((x) => x.slug)).toEqual(['a', 'c']);
     expect(r.get().running).toBe(false);
   });
 
-  it('a full sync skips games that are not installed; picking a game installs it', async () => {
+  it('keeps builds pinned without an explicit selection', async () => {
     const r = await runner();
     const all = await r.run();
-    expect(all.map((x) => [x.outcome, x.message])).toEqual(Array(3).fill(['skipped', 'Not installed; press Install to add it.']));
+    expect(all).toEqual([]);
+    expect(r.get().running).toBe(false);
     // (upstream is offline in this runner, so an attempted install ends in an error)
     const picked = await r.run({ slugs: ['b'] });
     expect(picked.map((x) => [x.slug, x.outcome])).toEqual([['b', 'error']]);
@@ -529,7 +530,7 @@ describe('SyncRunner queue', () => {
 
   it('holds while paused, and continues on resume', async () => {
     const r = await runner();
-    r.run();
+    r.run({ slugs: ['a', 'b', 'c'] });
     r.pause();
     await tick();
     expect(r.get().waiting).toBe('paused');
@@ -542,7 +543,7 @@ describe('SyncRunner queue', () => {
   it('waits while a game or setup is running', async () => {
     let busy = true;
     const r = await runner(() => busy);
-    const done = r.run();
+    const done = r.run({ slugs: ['a', 'b', 'c'] });
     await tick();
     expect(r.get().waiting).toBe('game-running');
     expect(r.get().results).toHaveLength(0);
@@ -564,13 +565,11 @@ describe('SyncRunner queue', () => {
     expect((await done).map((x) => [x.slug, x.outcome])).toEqual([['a', 'error'], ['c', 'error']]);
   });
 
-  it('a game picked into a full sync is installed, not skipped as "not installed"', async () => {
+  it('keeps each queued game’s install options', async () => {
     let busy = true;
     const r = await runner(() => busy);
-    const done = r.run();
+    const done = r.run({ slugs: ['a'], install: false });
     await tick();
-    r.skip('b');
-    r.skip('c');
     r.run({ slugs: ['c'] });
     busy = false;
     expect((await done).map((x) => [x.slug, x.outcome])).toEqual([['a', 'skipped'], ['c', 'error']]);
@@ -587,7 +586,7 @@ describe('SyncRunner queue', () => {
   it('skips a queued game, and stop drops the rest', async () => {
     let busy = true;
     const r = await runner(() => busy);
-    const done = r.run();
+    const done = r.run({ slugs: ['a', 'b', 'c'] });
     await tick();
     r.skip('b');
     expect(r.get().queue).toEqual(['a', 'c']);

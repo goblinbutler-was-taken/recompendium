@@ -33,7 +33,6 @@ function SettingsForm({ info, mode, appUpdates, onDone }: FormProps) {
   const [gamesDir, setGamesDir] = useState(info.settings.gamesDir ?? info.defaultGamesDir);
   const [romDirs, setRomDirs] = useState<string[]>(info.settings.romDirs);
   const [romInput, setRomInput] = useState('');
-  const [autoUpdate, setAutoUpdate] = useState(info.settings.autoUpdate);
   const [autoCheckAppUpdates, setAutoCheckAppUpdates] = useState(info.settings.autoCheckAppUpdates);
   const [token, setToken] = useState('');
   const [github, setGithub] = useState(info.github);
@@ -79,7 +78,6 @@ function SettingsForm({ info, mode, appUpdates, onDone }: FormProps) {
       onDone(await api.saveSettings({
         gamesDir: info.gamesDirFixed ? undefined : gamesDir.trim(),
         romDirs: pending,
-        autoUpdate,
         autoCheckAppUpdates: appUpdates ? autoCheckAppUpdates : undefined,
       }), notes);
     } catch (e) {
@@ -253,10 +251,7 @@ function SettingsForm({ info, mode, appUpdates, onDone }: FormProps) {
               Automatically check for Recompendium updates
             </label>
           )}
-          <label className="setup-check">
-            <input type="checkbox" checked={autoUpdate} onChange={(e) => setAutoUpdate(e.target.checked)} />
-            Update the games I installed when Recompendium starts and every 6 hours (nothing new is ever installed on its own)
-          </label>
+          <p className="small muted">Installed game builds stay pinned. Update a game from its own page.</p>
           <p className="small muted">
             Your data (settings, installs, play time, favorites, logs) is in <span className="mono">{info.dataDir}</span>
             {bridge && (

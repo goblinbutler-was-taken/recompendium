@@ -4116,17 +4116,22 @@
       "asset": "^DKB-Setup-[\\d.]+(\\+[0-9a-f]+)?-windows\\.zip$",
       "setup": {
         "exe": "DKB-Setup.exe",
-        "args": [],
+        "args": ["--dest", "%GameDir%\\game"],
         "unless": "game\\dkb.exe"
       },
       "preserve": [
         "game",
         "temp"
       ],
-      "afterUpdate": "The next Play reopens DKB-Setup: pick the same game\\\\ folder and it rebuilds dkb.exe from the new sources, keeping profile\\ and totk.ini.",
+      "afterUpdate": "After a manual update, Set up opens Bananza Setup with your existing game folder filled in. Let it finish verifying the build before pressing Play. Your profile stays in that folder.",
       "configFiles": [
         {
           "label": "Settings",
+          "path": "game\\dkb.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Legacy settings",
           "path": "game\\totk.ini",
           "format": "ini"
         }
@@ -4150,8 +4155,8 @@
       "savesDir": "game\\profile",
       "modsDir": "",
       "logsDir": "game\\logs",
-      "notes": "Switch 2 game, very early: one run reached the end of the first stage on an RTX 5060 Ti; it can crash, and AMD and Intel GPUs lose the device. Dump: Donkey Kong Bananza (title 040074A01BF12000), either base 1.0.0 or the 3.2.0 update (title version 458752; the newest, but nobody has played past the start on it). Give a .nup (the base with the update inside builds 3.2.0) or decrypted exefs\\ (main, sdk, rtld, main.npdm) plus romfs\\ folders. Each version is pinned by the SHA-256 of its ExeFS; other updates are refused. No keys. It is one worldwide title, so a US dump fits.\nThe first Play runs DKB-Setup.exe instead of the game. In its window pick the .nup or the two folders and set the install folder to the game\\ folder inside this game's folder. It packs the RomFS, recompiles the game and builds dkb.exe with the bundled llvm-mingw, then translates about 3 GB of shaders (the RomFS is about 19 GB; it needs roughly that plus 13 GB free, temp\\ is cleaned afterwards). Press Play again when it is done.\nNeeds an AVX2 CPU, a Vulkan 1.3 GPU (NVIDIA recommended) and 16 GB of RAM with a large page file: the game commits about 14 GB, and setup warns below a 24 GB commit limit. The log is game\\logs\\dkb.log; saves are in game\\profile; settings are game\\totk.ini (the name comes from TotK Recomp, which it is built on).\nNo network: no update check, no telemetry, no DLSS download. Built by GitHub Actions from the tag (the release zip is byte-identical to the run's artifact), with every downloaded tool pinned by SHA-256, and the shipped sources equal the tag. Mostly written with Claude Code; one main maintainer (account from 2024) plus TotK Recomp's history and contributors. Unsigned.",
-      "pitch": "Very early Switch 2 recompilation of Donkey Kong Bananza for PC; it can crash and only works on NVIDIA GPUs so far."
+      "notes": "DKB supports your own Donkey Kong Bananza base 1.0.0 or update 3.2.0. Use a supported .nup or .nx archive, or matching extracted ExeFS and RomFS folders. Other versions fail the input check.\nSet up opens Bananza Setup with the install folder filled in. Leave that folder selected so Recompendium can find the game. Setup can produce dkb.exe before its final self-test. Let it finish, then press Play in Recompendium. If interrupted, open Set up again with the same destination so it can resume completed steps.\nFor a launch failure, check game\\logs\\dkb.log or the most recent rotated log. For an interrupted build, look for the newest install-*.log and the failing step's log under build\\install-temp in the setup package. The workspace may have an additional folder level. Saves live in game\\profile. Current settings are in game\\dkb.ini, called totk.ini in older builds.\nThe port is experimental and uses a Vulkan 1.3 renderer. NVIDIA is recommended. Bananza Setup offers optional downloads for graphics and controller features.",
+      "pitch": "Experimental native PC recompilation of Donkey Kong Bananza for Switch 2."
     },
     {
       "slug": "mkw-s2",

@@ -189,27 +189,16 @@ function createWindow(): BrowserWindow {
   return w;
 }
 
-/** Tray: "Check for updates" updates the games you installed (it never installs anything new). */
-async function checkForUpdates(): Promise<void> {
-  if (!server) return;
-  const port = (server.server.address() as net.AddressInfo).port;
-  const res = await server.inject({
-    method: 'POST',
-    url: '/api/sync',
-    headers: { host: `127.0.0.1:${port}`, 'x-recompendium': '1', 'content-type': 'application/json' },
-    payload: { force: true },
-  });
-  showWindow(); // the window shows the progress (or, before setup, where to choose a games folder)
-  if (res.statusCode !== 200) log('warn', `Update check: ${res.statusCode} ${res.body}`);
-}
-
 function createTray(): Tray {
   const t = new Tray(asset('icon.ico'));
   t.setToolTip('Recompendium');
   t.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Open Recompendium', click: showWindow },
-      { label: 'Check for updates (installed games)', click: () => void checkForUpdates().catch((e) => log('error', e)) },
+      { label: 'Check for game updates', click: () => {
+        showWindow();
+        if (win && !win.isDestroyed()) win.webContents.send('recompendium:check-game-updates');
+      } },
       { type: 'separator' },
       {
         label: 'Quit',
@@ -281,7 +270,7 @@ async function start(): Promise<void> {
     port,
     gamesDirOverride: where.gamesDirOverride(),
     defaultGamesDir: where.defaultGamesDir(process.execPath),
-    scheduleAutoUpdate: true,
+    fetchArtOnStart: true,
     tokens: safeStorageTokens(path.join(dataDir, 'github-token.bin')),
     devServer: !!devUrl,
     logFile: path.join(logDir, 'server.log'),

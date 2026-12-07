@@ -23,8 +23,8 @@ import { ConfigValidationError, listBackups, parseConfig, restoreBackup, saveCon
 import { openInExplorer } from './explorer.js';
 import { ArtFetcher, imageType } from './art.js';
 import { CACHE_TTL_MS, GitHubBudget, GitHubClient, USER_AGENT, parseChecksums, releaseQuery, updateState } from './github.js';
-import { RomLibrary, gameSetupPending, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
-import { SyncRunner, defaultMirror, installProbe, lastSyncAt, recordSyncFinished, type SyncDeps } from './sync.js';
+import { RomLibrary, gameSetupPending, isDkbRecomp, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
+import { SyncRunner, defaultMirror, installProbe, type SyncDeps } from './sync.js';
 import { LibraryError, loadCatalog, loadResolvedLibrary, mergeMyGames } from './library.js';
 import { NotAPackError, installPack } from './packs.js';
 import { defaultGamesDir as suggestedGamesDir } from './locations.js';
@@ -62,8 +62,8 @@ export interface AppOptions {
   portable?: boolean;
   /** Suggested on first run and used until one is chosen. Default: \Recompendium\Games on this app's drive. */
   defaultGamesDir?: string;
-  /** Update installed games on start and every 6h when auto-update is on. Off in tests. */
-  scheduleAutoUpdate?: boolean;
+  /** Fill in missing artwork on startup. Off in tests. */
+  fetchArtOnStart?: boolean;
   /** The optional GitHub token (the app keeps it encrypted). Default: GITHUB_TOKEN only. */
   tokens?: TokenStore;
   /** Also accept requests through the Vite dev server (npm run dev). */
@@ -124,7 +124,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     mirror: opts.mirror ?? ((lib) => defaultMirror(lib, () => tokens.get())),
     isRunning: (slug) => !!procs.info(slug),
     anyRunning: () => procs.anyRunning(),
-  }, 2000, () => recordSyncFinished(opts.dataDir));
+  });
   const updateActivity = new UpdateActivity(() => {
     const active: UpdateBlocker[] = procs.updateBlockers();
     if (sync.get().running) active.push('sync');
@@ -195,23 +195,11 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     resetAt: budget.limited() ? budget.resetAt?.toISOString() : undefined,
   });
 
-  if (opts.scheduleAutoUpdate) {
+  if (opts.fetchArtOnStart) {
     // Fill in missing art once per start, starred games first; cheap when everything is already there.
-    setTimeout(() => void library().then((lib) => art.fetchAll(lib.games.toSorted((a, b) => Number(state.isFavorite(b.slug)) - Number(state.isFavorite(a.slug)))), () => {}), 2_000);
-    const tick = async () => {
-      if (await needsSetup()) return;
-      const lib = await library().catch(() => null);
-      if (!lib?.autoUpdate) return;
-      // A sync finished recently (an earlier start, or the CLI): nothing new to check yet.
-      const last = await lastSyncAt(opts.dataDir);
-      if (last && Date.now() - last.getTime() < CACHE_TTL_MS) return;
-      if (!updateActivity.installing) await sync.run();
-    };
-    const first = setTimeout(tick, 15_000);
-    const every = setInterval(tick, CACHE_TTL_MS);
+    const first = setTimeout(() => void library().then((lib) => art.fetchAll(lib.games.toSorted((a, b) => Number(state.isFavorite(b.slug)) - Number(state.isFavorite(a.slug)))), () => {}), 2_000);
     app.addHook('onClose', async () => {
       clearTimeout(first);
-      clearInterval(every);
     });
   }
 
@@ -589,7 +577,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       const info = plan.setup
         ? await procs.launch(game.slug, plan.setup.exe, plan.setup.args, cwd, env, { title: game.title })
         : await procs.launch(game.slug, paths.exe.path, [...args, ...plan.args], cwd, env);
-      if (plan.setup?.gameLevel) await fs.rm(setupMarker(ctxOf(lib), game), { force: true });
+      if (isDkbRecomp(game) ? !plan.setup : plan.setup?.gameLevel) {
+        await fs.rm(setupMarker(ctxOf(lib), game), { force: true });
+      }
       // A setup run gets one clear message (the UI shows it) instead of "First run: … setup starts" notes.
       const notes = plan.setup ? [...setupNotes, ...plan.notes.filter((n) => !n.startsWith('First run:'))] : [...setupNotes, ...plan.notes];
       return { ...info, notes };
@@ -852,12 +842,15 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   app.post('/api/sync/stop', async () => sync.stop());
   app.post<{ Body: { slug: string } }>('/api/sync/skip', async (req) => sync.skip(String(req.body?.slug ?? '')));
 
-  // Starts (or joins) a sync and returns immediately; poll GET /api/sync for progress. Named games (their Install /
-  // Update button) are installed when missing; a sync of everything only updates what is installed.
+  // Only install or update games explicitly selected by the user.
   app.post<{ Body: { slugs?: string[]; force?: boolean; install?: boolean } | undefined }>('/api/sync', async (req) => {
     if (await needsSetup()) throw new HttpError(409, 'Choose a games folder first (Settings).');
     if (updateActivity.installing) throw updateInProgress();
-    void sync.run({ slugs: req.body?.slugs, force: req.body?.force, install: req.body?.install });
+    const slugs = req.body?.slugs;
+    if (!Array.isArray(slugs) || !slugs.length || slugs.some((slug) => typeof slug !== 'string' || !slug.trim())) {
+      throw new HttpError(400, 'Choose a game to install or update from its page.');
+    }
+    void sync.run({ slugs, force: req.body?.force, install: req.body?.install });
     return sync.get();
   });
 

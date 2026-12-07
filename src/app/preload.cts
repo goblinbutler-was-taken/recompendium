@@ -16,4 +16,9 @@ contextBridge.exposeInMainWorld('recompendium', {
   appUpdateStatus: (): Promise<AppUpdateStatus | undefined> => ipcRenderer.invoke('recompendium:app-update-status'),
   checkAppUpdate: (): Promise<void> => ipcRenderer.invoke('recompendium:check-app-update'),
   installAppUpdate: (): Promise<void> => ipcRenderer.invoke('recompendium:install-app-update'),
+  onCheckGameUpdates: (callback: () => void): (() => void) => {
+    const listener = () => callback();
+    ipcRenderer.on('recompendium:check-game-updates', listener);
+    return () => { ipcRenderer.removeListener('recompendium:check-game-updates', listener); };
+  },
 });

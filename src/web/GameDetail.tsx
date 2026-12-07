@@ -11,7 +11,6 @@ interface Props {
   onChanged: () => void;
   toast: (msg: string, kind?: 'ok' | 'error') => void;
   archiveRepo?: string;
-  autoUpdate?: boolean;
   /** Any sync is running (only one runs at a time). */
   syncRunning: boolean;
   /** The running sync is on this game right now. */
@@ -444,14 +443,14 @@ function Uninstall({ view, disabled, onChanged, toast }: { view: GameView; disab
   );
 }
 
-type SyncProps =Pick<Props, 'archiveRepo' | 'autoUpdate' | 'syncRunning' | 'syncingThis' | 'queuedThis' | 'onSync'>;
+type SyncProps = Pick<Props, 'archiveRepo' | 'syncRunning' | 'syncingThis' | 'queuedThis' | 'onSync'>;
 
-function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, syncingThis, queuedThis, onSync }: { view: GameView; update?: UpdateStatus } & SyncProps) {
+function UpdateBlock({ view, update, archiveRepo, syncRunning, syncingThis, queuedThis, onSync }: { view: GameView; update?: UpdateStatus } & SyncProps) {
   const { canSync } = view;
   const latest = update?.latest;
   const missing = !view.installed && !view.needsBuild;
   const outdated = update?.state === 'update-available';
-  const label = missing ? `Install ${latest?.tag ?? 'the latest build'}` : outdated ? `Update to ${latest?.tag}` : archiveRepo ? 'Re-check & archive' : 'Re-check for updates';
+  const label = missing ? `Install ${latest?.tag ?? 'the latest build'}` : outdated ? `Update to ${latest?.tag}` : 'Update game';
   return (
     <section className="gd-card">
       <h3>Updates</h3>
@@ -515,11 +514,7 @@ function UpdateBlock({ view, update, archiveRepo, autoUpdate, syncRunning, synci
           <p className="muted small">
             Published {new Date(latest.publishedAt).toLocaleDateString()}
             {update.fetchedAt && ` · checked ${new Date(update.fetchedAt).toLocaleTimeString()}`}.
-            {canSync && autoUpdate
-              ? missing
-                ? ' Auto-update only updates installed games: press Install to add this one.'
-                : ' Auto-update is on: new builds install on start and every 6 hours.'
-              : ' Nothing is downloaded automatically.'}
+            {canSync && !missing && ' Your installed build stays pinned until you update this game.'}
           </p>
           {latest.checksumAsset ? (
             <details>

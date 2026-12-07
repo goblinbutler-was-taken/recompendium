@@ -10,7 +10,7 @@ const app = await buildApp({
   webDir: where.webDir(),
   port,
   gamesDirOverride: where.gamesDirOverride(),
-  scheduleAutoUpdate: true,
+  fetchArtOnStart: true,
   devServer: true,
 });
 

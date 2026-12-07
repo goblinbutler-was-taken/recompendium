@@ -442,10 +442,38 @@ export function setupMarker(ctx: PathContext, game: Game): string {
   return path.join(resolveGamePath(ctx, game, '.').path, `.setup-pending-${game.slug}`);
 }
 
-/** The game's own setup hasn't run yet (its `unless` is missing) or must run again after an update. */
+export function isDkbRecomp(game: Game): boolean {
+  return game.slug === 'dkb' && game.repo?.toLowerCase() === 'lucas-blip-png/dkb-pc-recomp';
+}
+
+/** The game's own setup hasn't finished or must run again after an update. */
 export async function gameSetupPending(ctx: PathContext, game: Game): Promise<boolean> {
   if (!game.setup) return false;
-  return !(await exists(resolveGamePath(ctx, game, game.setup.unless).path)) || (await exists(setupMarker(ctx, game)));
+  if (!(await exists(resolveGamePath(ctx, game, game.setup.unless).path))) return true;
+  const pending = setupMarker(ctx, game);
+  if (!isDkbRecomp(game)) return exists(pending);
+
+  // DKB writes the exe before its self-test. Its launcher requires verification
+  // of the current compile and translator before offering Play.
+  const checkpoint = resolveGamePath(ctx, game, 'game\\dkb-install.json').path;
+  try {
+    const { release, steps } = JSON.parse(await fs.readFile(checkpoint, 'utf8')) as {
+      release?: string;
+      steps?: Record<string, { finished?: string }>;
+    };
+    const verified = steps?.dkb_verify;
+    if (!verified || typeof verified !== 'object' || Array.isArray(verified)) return true;
+    const finished = verified.finished ?? '';
+    if (['compile', 'dkb_translator'].some((name) => (steps?.[name]?.finished ?? '') > finished)) return true;
+
+    // A cancelled GUI run can exit successfully. Keep an explicit update pending
+    // until setup records the requested release, including when run outside the app.
+    const target = (await fs.readFile(pending, 'utf8').catch(() => '')).trim();
+    const version = (tag: string) => tag.replace(/^v/i, '').split('+')[0];
+    return !!target && (typeof release !== 'string' || version(release) !== version(target));
+  } catch {
+    return true;
+  }
 }
 
 /** Work out what to hand the game at launch from the dumps it needs and what's in the ROM folder. */

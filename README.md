@@ -41,7 +41,7 @@ Then star the games you care about, press **Install** on a game's page, and **Pl
 4. **Supply your dump.** Point Recompendium at the folders holding your own ROMs, disc images and decrypted game folders. It identifies each file by its contents (exact SHA-1, the game ID inside the file, or as a last resort the file name), so names don't matter, and it tells you when a dump is the wrong version or region.
 5. **Play.** Recompendium gives the game its file the way that game expects: as a launch argument, copied into place (converted to the right byte order or with a copier header stripped), through an environment variable, or by running the game's own one-time importer. **Local builders build on your PC:** ports that compile the game from your copy (Ocarina of Time on Switch 2, Super Mario Sunshine, Pokémon SoulSilver, …) run that build on the first Play, and each game's Notes say how long it takes and how much space it needs.
 
-Updates only ever touch what you installed: a check runs at start and every 6 hours (turn it off in Settings), and **Update all** or the tray's **Check for updates** run one on demand. Nothing new is ever installed on its own.
+Installed game builds stay pinned. **More → Check for game updates** and the tray's **Check for game updates** show available releases. To install a newer build, open that game's own page and choose **Update game**. Check the project's notes for any new dump or setup requirements first.
 
 ## Updating
 

@@ -29,8 +29,7 @@ export interface SyncOptions {
   /** Bypass the 6h release cache */
   force?: boolean;
   /**
-   * Install the game when it isn't installed. Only the game's own Install button (or `npm run sync -- <slug>`) does
-   * that; automatic and bulk syncs only update what is already installed.
+   * Install the game when it's missing. The game's Install button and the named-game CLI set this.
    */
   install?: boolean;
 }
@@ -425,20 +424,6 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
   }
 }
 
-/** When a full sync last finished (the launcher's or the nightly CLI's), so opening the launcher can skip a fresh one. */
-export const lastSyncFile = (dataDir: string) => path.join(dataDir, 'last-sync.json');
-
-export async function recordSyncFinished(dataDir: string, at = new Date()): Promise<void> {
-  await fs.mkdir(dataDir, { recursive: true });
-  await fs.writeFile(lastSyncFile(dataDir), JSON.stringify({ finishedAt: at.toISOString() }), 'utf8');
-}
-
-export async function lastSyncAt(dataDir: string): Promise<Date | null> {
-  const raw = await fs.readFile(lastSyncFile(dataDir), 'utf8').catch(() => null);
-  const t = raw ? Date.parse((JSON.parse(raw) as { finishedAt?: string }).finishedAt ?? '') : NaN;
-  return Number.isFinite(t) ? new Date(t) : null;
-}
-
 /**
  * Runs one sync at a time as a queue of games, one at a time, and keeps a short log for the UI. The queue can be
  * paused, resumed, stopped (the game in progress finishes, the rest is dropped) and have games skipped. It also waits
@@ -448,17 +433,14 @@ export class SyncRunner {
   private status: SyncStatus = { running: false, log: [], results: [], queue: [], paused: false };
   private current: Promise<SyncResult[]> | null = null;
   private wake: (() => void) | null = null;
-  private stoppedEarly = false;
   /** The running sync still takes more games into its queue (false once its queue has run dry). */
   private accepting = false;
-  /** Games added to a running sync by their Install button: installed even when that sync only updates. */
-  private installSlugs = new Set<string>();
+  /** Each game keeps the options from the request that added it to the queue. */
+  private selections = new Map<string, SyncOptions>();
 
   constructor(
     private readonly deps: Omit<SyncDeps, 'log'>,
     private readonly pollMs = 2000,
-    /** Called after a full sync (all games, not a hand-picked few) runs to the end. */
-    private readonly onFullSyncDone?: () => Promise<void>,
   ) {}
 
   get(): SyncStatus {
@@ -478,7 +460,6 @@ export class SyncRunner {
 
   /** Drop everything still queued; the game being synced right now finishes. */
   stop(): SyncStatus {
-    if (this.status.running && this.status.queue?.length) this.stoppedEarly = true;
     this.status.queue = [];
     this.status.paused = false;
     this.wake?.();
@@ -498,25 +479,25 @@ export class SyncRunner {
   }
 
   run(opts: SyncOptions = {}): Promise<SyncResult[]> {
+    const slugs = [...new Set(opts.slugs ?? [])];
+    if (!slugs.length) return Promise.resolve([]);
     if (this.current) {
       // Games picked while a sync runs (another Install button) join its queue and are installed in turn; once the
       // queue has run dry they start a new sync after this one instead.
-      const add = (opts.slugs ?? []).filter((s) => s !== this.status.currentSlug && !this.status.queue?.includes(s));
+      const add = slugs.filter((s) => s !== this.status.currentSlug && !this.status.queue?.includes(s));
       if (!add.length) return this.current;
       if (!this.accepting) return this.current.then(() => this.run(opts));
       for (const s of add) {
         this.status.queue!.push(s);
-        if (opts.install ?? true) this.installSlugs.add(s);
+        this.selections.set(s, opts);
       }
-      // A sync of everything has no slugs (it covers every game); one of picked games lists them all.
-      if (this.status.slugs?.length) this.status.slugs = [...new Set([...this.status.slugs, ...add])];
+      this.status.slugs = [...new Set([...(this.status.slugs ?? []), ...add])];
       this.wake?.();
       return this.current;
     }
-    this.status = { running: true, startedAt: new Date().toISOString(), log: [], results: [], slugs: opts.slugs, queue: [], paused: false };
-    this.stoppedEarly = false;
+    this.status = { running: true, startedAt: new Date().toISOString(), log: [], results: [], slugs, queue: [...slugs], paused: false };
     this.accepting = true;
-    this.installSlugs = new Set();
+    this.selections = new Map(slugs.map((slug) => [slug, opts]));
     const deps: SyncDeps = {
       ...this.deps,
       log: (e) => {
@@ -524,18 +505,9 @@ export class SyncRunner {
         if (this.status.log.length > 300) this.status.log.shift();
       },
     };
-    // Picking games installs them (their Install button); a full sync only updates what is installed.
-    const install = opts.install ?? !!opts.slugs?.length;
     this.current = (async () => {
       try {
         const lib = await deps.library();
-        // Only games the launcher installs and updates (repo + asset); the rest (emulator tiles made from your ROM
-        // folders, store games without a mod, shared installs) have nothing to sync.
-        const first = lib.games
-          .filter((g) => (opts.slugs?.length ? opts.slugs.includes(g.slug) : g.repo && g.asset && !g.sharesInstall))
-          .map((g) => g.slug);
-        // (games picked while the library was loading are already waiting in the queue)
-        this.status.queue = [...first, ...this.status.queue!.filter((s) => !first.includes(s))];
         while (this.status.queue!.length) {
           // Hold while paused by you, or while something you started from the launcher is running.
           while (this.status.queue!.length && (this.status.paused || deps.anyRunning?.())) {
@@ -548,11 +520,11 @@ export class SyncRunner {
           const game = lib.games.find((g) => g.slug === slug);
           if (!game) continue;
           this.status.currentSlug = slug;
-          this.status.results.push(await syncGame(deps, lib, game, { ...opts, install: install || this.installSlugs.has(slug) }));
+          const selected = this.selections.get(slug)!;
+          this.status.results.push(await syncGame(deps, lib, game, { ...selected, install: selected.install ?? true }));
           this.status.currentSlug = undefined;
         }
         this.accepting = false;
-        if (!opts.slugs?.length && !this.stoppedEarly) await this.onFullSyncDone?.().catch(() => {});
       } catch (e) {
         deps.log({ level: 'error', message: (e as Error).message });
       } finally {

@@ -30,12 +30,17 @@ describe('API', () => {
     const { app, dataDir } = await setup({ games: [] }, { settings: { autoUpdate: true } });
     const initial = await app.inject({ url: '/api/setup', headers: host });
     expect(initial.json().settings.autoCheckAppUpdates).toBe(true);
+    for (const payload of [{}, { slugs: [] }, { slugs: 'test' }]) {
+      const bulk = await app.inject({ method: 'POST', url: '/api/sync', headers: write, payload });
+      expect(bulk.statusCode).toBe(400);
+      expect((await app.inject({ url: '/api/sync', headers: host })).json().running).toBe(false);
+    }
     const saved = await app.inject({ method: 'PUT', url: '/api/settings', headers: write, payload: { autoCheckAppUpdates: false } });
     expect(saved.json().settings).toMatchObject({ autoCheckAppUpdates: false, autoUpdate: true });
     expect(JSON.parse(await fs.readFile(path.join(dataDir, 'settings.json'), 'utf8')).autoCheckAppUpdates).toBe(false);
     expect(app.updateActivity.reserve()).toBe(true);
     const launch = await app.inject({ method: 'POST', url: '/api/games/test/launch', headers: write });
-    const sync = await app.inject({ method: 'POST', url: '/api/sync', headers: write });
+    const sync = await app.inject({ method: 'POST', url: '/api/sync', headers: write, payload: { slugs: ['test'] } });
     expect(launch.statusCode).toBe(409);
     expect(sync.statusCode).toBe(409);
     await app.close();

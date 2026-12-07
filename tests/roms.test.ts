@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Game } from '../src/shared/schema.js';
-import { RomLibrary, identifyFile, matchRom, planRoms, sfoTitleId, stripSnesHeader, toZ64, wrongDump, type RomFile } from '../src/server/roms.js';
+import { RomLibrary, gameSetupPending, identifyFile, matchRom, planRoms, setupMarker, sfoTitleId, stripSnesHeader, toZ64, wrongDump, type RomFile } from '../src/server/roms.js';
 
 let dir: string;
 beforeEach(async () => {
@@ -281,6 +281,36 @@ describe('matchRom', () => {
 });
 
 describe('planRoms + RomLibrary', () => {
+  it('resumes Bananza setup until the current build is verified', async () => {
+    const { games } = JSON.parse(await fs.readFile(new URL('../catalog/games.json', import.meta.url), 'utf8'));
+    const game = Game.parse(games.find((item: { slug: string }) => item.slug === 'dkb'));
+    const ctx = { root: dir };
+    const out = path.join(dir, 'dkb', 'game');
+    const checkpoint = path.join(out, 'dkb-install.json');
+    await fs.mkdir(out, { recursive: true });
+    await fs.writeFile(path.join(out, 'dkb.exe'), 'built before verification');
+    expect(await gameSetupPending(ctx, game)).toBe(true);
+    const plan = await planRoms(ctx, game, []);
+    expect(plan.setup?.args).toEqual(['--dest', out]);
+
+    const state = {
+      release: '0.5.7+old',
+      steps: { compile: { finished: '2026-12-06T10:30:00Z' }, dkb_verify: { finished: '2026-12-06T10:29:00Z' } },
+    };
+    await fs.writeFile(checkpoint, JSON.stringify(state));
+    expect(await gameSetupPending(ctx, game)).toBe(true);
+    state.steps.dkb_verify.finished = '2026-12-06T10:31:00Z';
+    await fs.writeFile(checkpoint, JSON.stringify(state));
+    expect(await gameSetupPending(ctx, game)).toBe(false);
+
+    await fs.writeFile(setupMarker(ctx, game), 'v0.6.0\n');
+    expect(await gameSetupPending(ctx, game)).toBe(true);
+    state.release = '0.6.0+3dacca73';
+    await fs.writeFile(checkpoint, JSON.stringify(state));
+    expect(await gameSetupPending(ctx, game)).toBe(false);
+    expect((await planRoms(ctx, game, [])).setup).toBeUndefined();
+  });
+
   it('copies, passes args and env, honours "unless", and runs setup first', async () => {
     const root = path.join(dir, 'recomps');
     const romDir = path.join(root, '_roms');

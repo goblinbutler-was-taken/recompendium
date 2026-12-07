@@ -10,6 +10,7 @@ export interface RecompendiumBridge {
   appUpdateStatus(): Promise<AppUpdateStatus | undefined>;
   checkAppUpdate(): Promise<void>;
   installAppUpdate(): Promise<void>;
+  onCheckGameUpdates(callback: () => void): () => void;
 }
 
 declare global {

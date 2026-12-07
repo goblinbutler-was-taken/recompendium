@@ -239,7 +239,7 @@ export const UserSettings = z.object({
   gamesDir: z.string().min(1).optional(),
   /** Folders scanned for your dumps besides <gamesDir>\_roms. Read only, never changed. */
   romDirs: z.array(z.string().min(1)).optional(),
-  /** Update installed games on start and every 6 hours (never installs anything new). Default on. */
+  /** Legacy preference preserved in settings.json for older app versions. Game updates now require a selection. */
   autoUpdate: z.boolean().optional(),
   /** Check for updates to the launcher itself. Default on. */
   autoCheckAppUpdates: z.boolean().optional(),
