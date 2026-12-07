@@ -14712,6 +14712,152 @@
       "logsDir": ".",
       "notes": "IsaacRecomp, a static recompilation of the 2011 Flash game The Binding of Isaac: the game's ActionScript is translated to C++ and runs on a native SDL2 + OpenGL 3.3 engine, with no Flash, Ruffle or emulator. The logic stays at 30 Hz, with frames interpolated to 60 fps or more, native 1080p/4K, controller support, rebinding and optional built-in mods (StatOn, GenesisConsole, WideSaac, Itemnomicon, The Gone, Bumba, Good Saac, Continuum, Flash Seed and others, all off by default).\nNo dump: it reads the code, graphics, sounds and music from Isaac.exe in your Steam copy of The Binding of Isaac (app 113200; Wrath of the Lamb is DLC 113204). The launcher passes %GameInstall%\\Isaac.exe and only reads it. Original, Wrath of the Lamb and Eternal Edition are each recognised by content. To keep several versions, copy each Isaac.exe beside IsaacRecomp.exe under its own name (Isaac-WotL.exe...) and remove the argument: it then asks which one to open. Binding_of_Isaac.exe is only Steam's launcher and doesn't work.\nFirst run: isaac.ini is created beside the exe. Fullscreen is the default (F11 or Alt+Enter switches); F3 shows the performance overlay. Needs OpenGL 3.3.\nEverything stays here: saves in saves\\ (one .sol per version, the same format as the Android and Switch builds; mod data in *_<game>.txt), settings in isaac.ini, the mod choices in mods\\mods.txt (edit it, or use tools\\mod_manager.html offline), log.txt beside the exe. tools\\save_converter.html converts the Flash game's so.sol in both directions.\nNetwork: none. No update check, no telemetry. Good Saac's Discord Rich Presence (on once that mod is on) only talks to the local Discord client over its named pipe.\nThe exe contains code translated from the game (gen\\ in the repository, excluded from its MIT licence), so its builds are never copied to an archive repo. No graphics or sounds are bundled.\nHand-built and hand-uploaded by whylurking (account and repository from 2026-10, sole contributor, made with AI assistance); Android only is CI-built. Unsigned. Defender found nothing in the exe.\nAudited 2026-12-06: low-medium. docs/audits/group-40.md.",
       "pitch": "The Flash original recompiled to native C++: 60 fps, native 4K, controller support and built-in Rebirth-style mods."
+    },
+    {
+      "slug": "mph",
+      "title": "Metroid Prime Hunters (MetroidPrimeHuntersRecomp)",
+      "console": "DS",
+      "artName": "Metroid Prime Hunters",
+      "exePath": "nds-recomp.exe",
+      "args": [],
+      "repo": "mstan/MetroidPrimeHuntersRecomp",
+      "asset": "^MetroidPrimeHuntersRecomp-windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "preserve": [],
+      "archive": false,
+      "roms": [
+        {
+          "label": "Metroid Prime Hunters (USA), game code AMHE, revision 0, .nds",
+          "sha1": [
+            "90164d1ac127ee5f9815ea4ae7de798c7b5fc629"
+          ],
+          "ids": [
+            "AMHE"
+          ],
+          "names": [
+            "metroid prime hunters"
+          ],
+          "ext": [
+            "nds"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "",
+      "logsDir": "",
+      "notes": "Static recompilation of the DS game on the shared ndsrecomp engine (beta; online play experimental). nds-recomp.exe is the engine's launcher (screen layouts, Prime Controls mouse aiming, HD rendering, widescreen, Mods page); it starts nds_runner.exe, the game.\nROM: Metroid Prime Hunters (USA) DS cartridge, AMHE revision 0, 64 MiB .nds, SHA-1 90164D1A... No BIOS or firmware dump is needed. The launcher doesn't pass it: on first run pick the cartridge in the game's own launcher (it is remembered), then press Play.\nThe game turns overlay code it hasn't seen before into native code on your PC with the bundled TinyCC and Python (overlay_toolchain\\) and caches it in live-shard-cache\\ beside the exe; the first visit to a new area is interpreted.\nSaves: the cartridge save (.sav) is written beside the selected ROM file, so it is not in the game folder; keep it when moving the ROM. Where the launcher keeps its settings and logs wasn't confirmed. Execution snapshots are build-specific.\nNetwork: Nintendo WFC online play goes through Wiimmfi (built-in slirp network stack), always available since v0.8.2 and used only when you pick Nintendo WFC in the game. The launcher can offer a 'portable cmake/clang pack' toolchain update from TechnicallyComputers/retcomm-toolchains; it asks first (Update now / keep current / offline zip); whether it hash-checks wasn't verified, and no off switch was found. No telemetry found.\nHand-uploaded by mstan with no CI or attestation, unsigned (the bundled Python is PSF-signed); part of the AI-assisted R.A.I.D. project. nds_runner.exe and the prebuilt shards contain the game's recompiled code and the package ships Nintendo box art, so its builds are never copied to an archive repo.\nAudited 2026-12-07: low-medium (provenance). docs/audits/group-41.md.",
+      "pitch": "Native PC recompilation of the DS shooter with mouse-and-keyboard Prime Controls, HD rendering, widescreen and Wiimmfi online play."
+    },
+    {
+      "slug": "minishcap-recomp",
+      "title": "The Minish Cap (MinishCapRecomp)",
+      "console": "GBA",
+      "artName": "The Legend of Zelda: The Minish Cap",
+      "alternativeTo": "minishcap",
+      "pitch": "Static recompilation (gbarecomp) of the USA cartridge: adaptive widescreen, Definitive Edition 1.4 mod, save states, Link Cable netplay.",
+      "exePath": "MinishCapRecomp.exe",
+      "args": [],
+      "repo": "mstan/MinishCapRecomp",
+      "asset": "^MinishCapRecomp-(?:usa-)?windows-x64(?:-v?\\d[\\w.-]*)?\\.zip$",
+      "archive": false,
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "rom.cfg",
+        "bios.cfg",
+        "runtime_prefs.ini",
+        "imgui.ini",
+        "mods\\state.toml",
+        "recomp_cache",
+        "saves",
+        "minishcap_usa.sav",
+        "minishcap_usa.definitive-1-4.sav"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (launcher, display, audio, hotkeys)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Player button bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "The Legend of Zelda: The Minish Cap (USA)",
+          "sha1": [
+            "b4bd50e4131b027c334547b4524e2dbbd4227130"
+          ],
+          "ids": [
+            "BZME"
+          ],
+          "names": [
+            "minish cap"
+          ],
+          "ext": [
+            "gba"
+          ],
+          "provide": {
+            "copyTo": "minishcap_usa.gba"
+          }
+        },
+        {
+          "label": "GBA BIOS (gba_bios.bin)",
+          "sha1": [
+            "300c20df6731a33952ded8c436f7f186d25d3492"
+          ],
+          "names": [
+            "gba bios"
+          ],
+          "ext": [
+            "bin"
+          ]
+        }
+      ],
+      "savesDir": "",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: The Legend of Zelda: The Minish Cap (USA) GBA, BZME, SHA-1 B4BD50E4...; the game refuses any other dump (trimmed or pre-patched ROMs too). A retail GBA BIOS (gba_bios.bin, SHA-1 300C20DF...) is also listed: the release runs HLE by default, but some features and netplay want the real BIOS. The launcher copies your ROM into this folder as minishcap_usa.gba; on first run pick that copy in the game's launcher and the BIOS under Settings > System (remembered in rom.cfg and bios.cfg). The cartridge save is written beside the ROM it was given, so picking the copy keeps minishcap_usa.sav (minishcap_usa.definitive-1-4.sav with the Definitive Edition mod) in this folder.\nMods page (before Play): Definitive Edition 1.4 by Zeldafangirl (the unchanged USA IPS ships in patches\\definitive14 and is applied in memory; off by default), Adaptive Widescreen (up to 480x160), Gameplay Diagnostics (on by default, records locally only). Shift+F1-F9 saves a state, F1-F9 loads. Settings in config.ini and keybinds.ini beside the exe. Code paths the build missed run through an interpreter once, then are JIT-compiled (or compiled with the bundled TinyCC in overlay_toolchain\\) and remembered in recomp_cache\\ (GBARECOMP_SELFHEAL_RECOMPILE=0 turns that off).\nNetwork: nothing at start (no update check, no telemetry). Two-player Link Cable netplay over LAN or Direct IP, or through a lobby server with Discord sign-in, only when you open it. A developer debug port on 127.0.0.1 starts only with --tcp.\nStatic recompilation (gbarecomp) made as part of the R.A.I.D. (Retro AI Development) project, i.e. written with AI; hand-built and hand-uploaded by mstan (no CI, no attestation), unsigned, PolyForm Noncommercial. The exe holds the recompiled game code and the zip carries the retail box art, so it isn't archived. Experimental preview.\nAudited 2026-12-07: low-medium. docs/audits/group-41.md."
+    },
+    {
+      "slug": "thp8",
+      "title": "Tony Hawk's Project 8 (Project8Native)",
+      "console": "X360",
+      "artName": "Tony Hawk's Project 8",
+      "exePath": "thps_p8_gui.exe",
+      "args": [],
+      "repo": "theokyr/Project8Native",
+      "asset": "^Project8Native-[\\d.]+(?:-[\\w.]+)?-windows-x86_64\\.zip$",
+      "preserve": [
+        "config"
+      ],
+      "archive": false,
+      "afterUpdate": "If Play is greyed out after an update, run Prepare graphics again in the launcher (the disc image isn't needed again; the copied game data is kept in %LOCALAPPDATA%\\project8native).",
+      "configFiles": [
+        {
+          "label": "Settings (default profile)",
+          "path": "%LOCALAPPDATA%\\project8native\\profiles\\default\\config\\settings.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Tony Hawk's Project 8 (Xbox 360 World/USA-Europe v1.0 disc image, title 415607DD)",
+          "names": [
+            "tony hawks project 8",
+            "project 8"
+          ],
+          "ext": [
+            "iso"
+          ]
+        }
+      ],
+      "savesDir": "%LOCALAPPDATA%\\project8native\\profiles\\default\\saves",
+      "logsDir": "%LOCALAPPDATA%\\project8native\\profiles\\default\\logs",
+      "notes": "A native PC port of Tony Hawk's Project 8 built by static recompilation on ReXGlue (Xenia-derived): the game's PowerPC code is translated to native code ahead of time, with a native Vulkan renderer. Not an emulator. Beta; the Windows build is a preview.\nDump: Tony Hawk's Project 8 for Xbox 360, the World v1.0 retail disc (USA/Europe, region-free; title 415607DD, media 2CB96AE4; default.xex SHA-256 cfc732340e55defda400e25f03231aa9bb65fd9545b618212f69a4952384a5dd, 8,237,056 bytes) as an .iso. Japan, Korea and the demo are refused. No title update needed.\nONE-TIME SETUP: the launcher has no command-line option for the image, so pick the ISO in its own file browser. It identifies the disc and copies the game (about 4.7 GB) into %LOCALAPPDATA%\\project8native\\game, then Prepare graphics translates the game's shaders and builds pipelines for your GPU. Play is enabled after that. Needs an AVX2 CPU and a Vulkan 1.3 GPU.\nEverything lives in %LOCALAPPDATA%\\project8native: game\\, cache\\ (prepared graphics) and profiles\\default\\ (saves\\, config\\settings.toml, logs\\). The install folder only keeps config\\install.toml (preserved). Saves from v0.x in Documents\\thps_p8 are copied in on first start.\nNetwork: none. No update check, no telemetry, no registry writes.\nReleases are built and uploaded by hand (CI only builds the launcher), unsigned, with no attestation; the tag was moved after the release. The exe contains the game's translated code and the package ships shaders translated from the game, so it is never archived, and the repository may be taken down.\nAudited 2026-12-07: low-medium (provenance). docs/audits/group-41.md.",
+      "pitch": "Native PC recompilation of the Xbox 360 skating game with a native Vulkan renderer and its own setup launcher."
     }
   ]
 }

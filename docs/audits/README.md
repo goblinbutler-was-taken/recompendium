@@ -11,6 +11,15 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-07 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| The Legend of Zelda: Phantom Hourglass (Phantom Hourglass Recomp) | **low-medium** | held | GPL-3.0, CI-built single unsigned exe that compiles the game from your own US dump with its bundled clang. No network on PC, only a bug-report link you click. No attestation; the sister SpiritTracks.exe was the file scanned, not PhantomHourglass.exe itself. not added automatically: asset regex doesn't match the release's file (SpiritTracks.exe). [group-41](group-41.md) |
+| Metroid Prime Hunters (MetroidPrimeHuntersRecomp) | **low-medium** | add (`mph`) | ndsrecomp port of the US DS cartridge (AMHE rev 0) by mstan, hand-uploaded and unsigned with no CI or attestation, AI-assisted; Wiimmfi online play only from the game's WFC menu and an asks-first toolchain download in the launcher (hash check unverified); the runner and prebuilt shards hold the recompiled game code and Nintendo box art ships, so archive: false. [group-41](group-41.md) |
+| The Legend of Zelda: The Minish Cap (MinishCapRecomp) | **low-medium** | add (`minishcap-recomp`) | gbarecomp static recomp of the USA cartridge by mstan (same layout as emerald): digest matches and no update check or telemetry, but it is AI-written, hand-uploaded and unsigned with no CI or attestation, has opt-in netplay (Discord sign-in for lobbies) and self-heal via a bundled TinyCC; alternative to minishcap, archive: false (recompiled code, retail box art). [group-41](group-41.md) |
+| Tony Hawk's Project 8 (Project8Native) | **low-medium** | add (`thp8`) | ReXGlue static recomp of the World/USA-Europe v1.0 disc with no network code, updater or telemetry, but the game, runtime and tools are hand-built and unsigned with no attestation (CI builds only the launcher), the tag moved after release, the Windows build is a Wine-tested preview, and the exe plus 14 bundled shaders are translated from the game despite the package's 'nothing derived' claim (archive: false). [group-41](group-41.md) |
+
 ## 2026-12-06 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |
