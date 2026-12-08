@@ -400,7 +400,8 @@ export async function syncGame(deps: SyncDeps, lib: Library, game: Game, opts: S
     });
     if (prior) await setBlocked(lib.root, slug, null);
     // Setups that copy or apply these files into a store game's folder must run again to pick up the update.
-    const rerun = exeExists ? [game, ...lib.games.filter((g) => g.sharesInstall === slug)].filter((g) => g.setup) : [];
+    // An emulator's only writes its first settings (see dropEmulatorMarkers): never again.
+    const rerun = exeExists && game.kind !== 'emulator' ? [game, ...lib.games.filter((g) => g.sharesInstall === slug)].filter((g) => g.setup) : [];
     for (const g of rerun) await fs.writeFile(setupMarker(ctx, g), `${release.tag}\n`, 'utf8');
     const verb = exeExists ? 'Updated' : 'Installed';
     let message = `${verb} ${release.tag} (${copied} files${kept ? `, kept ${kept} of yours` : ''}).`;

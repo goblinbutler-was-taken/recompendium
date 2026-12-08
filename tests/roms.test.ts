@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Game } from '../src/shared/schema.js';
-import { RomLibrary, gameSetupPending, identifyFile, matchRom, planRoms, setupMarker, sfoTitleId, stripSnesHeader, toZ64, wrongDump, type RomFile } from '../src/server/roms.js';
+import { RomLibrary, dropEmulatorMarkers, gameSetupPending, identifyFile, isQuickSetup, matchRom, planRoms, setupMarker, sfoTitleId, stripSnesHeader, toZ64, wrongDump, type RomFile } from '../src/server/roms.js';
 
 let dir: string;
 beforeEach(async () => {
@@ -281,6 +281,25 @@ describe('matchRom', () => {
 });
 
 describe('planRoms + RomLibrary', () => {
+  it("never asks for an emulator's settings step again after an update, for it or the games that share it", async () => {
+    const ctx = { root: dir };
+    const setup = { exe: '%SystemRoot%\\System32\\cmd.exe', args: ['/d', '/c', 'type nul > %GameDir%\\settings.json'], unless: 'settings.json' };
+    const emu = Game.parse({ slug: 'emu', title: 'Emu', console: 'NES', kind: 'emulator', exePath: 'emu.exe', setup });
+    const tile = Game.parse({ slug: 'nes-game', title: 'Game', console: 'NES', exePath: 'emu.exe', sharesInstall: 'emu', setup });
+    const port = Game.parse({ slug: 'port', title: 'Port', console: 'N64', exePath: 'port.exe', setup: { exe: 'Setup.exe', args: [], unless: 'port.exe' } });
+    for (const [d, f] of [['emu', 'settings.json'], ['port', 'port.exe']] as const) {
+      await fs.mkdir(path.join(dir, d), { recursive: true });
+      await fs.writeFile(path.join(dir, d, f), 'mine');
+    }
+    const all = [emu, tile, port];
+    for (const g of all) await fs.writeFile(setupMarker(ctx, g), 'v2\n');
+    expect(await Promise.all(all.map((g) => gameSetupPending(ctx, g)))).toEqual([true, true, true]);
+    expect(await dropEmulatorMarkers(ctx, all)).toBe(2);
+    expect(await Promise.all(all.map((g) => gameSetupPending(ctx, g)))).toEqual([false, false, true]);
+    expect(await fs.readFile(path.join(dir, 'emu', 'settings.json'), 'utf8')).toBe('mine');
+    expect(all.map(isQuickSetup)).toEqual([true, true, false]);
+  });
+
   it('resumes Bananza setup until the current build is verified', async () => {
     const { games } = JSON.parse(await fs.readFile(new URL('../catalog/games.json', import.meta.url), 'utf8'));
     const game = Game.parse(games.find((item: { slug: string }) => item.slug === 'dkb'));

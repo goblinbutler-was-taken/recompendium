@@ -442,6 +442,29 @@ export function setupMarker(ctx: PathContext, game: Game): string {
   return path.join(resolveGamePath(ctx, game, '.').path, `.setup-pending-${game.slug}`);
 }
 
+/** A setup that's a cmd one-liner (make a portable folder, copy a fix in): Play runs it and goes on to the game. */
+export function isQuickSetup(game: Game): boolean {
+  return !!game.setup && path.win32.basename(game.setup.exe).toLowerCase() === 'cmd.exe';
+}
+
+/**
+ * An emulator's setup only writes its first settings (a portable folder, a config file), which an update never undoes
+ * and running it again would overwrite with the defaults. So updates don't ask for it, and the markers older versions
+ * left for the emulator and every game that shares it are removed.
+ */
+export async function dropEmulatorMarkers(ctx: PathContext, games: Game[]): Promise<number> {
+  let n = 0;
+  for (const emu of games.filter((g) => g.kind === 'emulator')) {
+    const dir = resolveGamePath(ctx, emu, '.').path;
+    for (const name of await fs.readdir(dir).catch(() => [] as string[])) {
+      if (!name.startsWith('.setup-pending-')) continue;
+      await fs.rm(path.join(dir, name), { force: true });
+      n++;
+    }
+  }
+  return n;
+}
+
 export function isDkbRecomp(game: Game): boolean {
   return game.slug === 'dkb' && game.repo?.toLowerCase() === 'lucas-blip-png/dkb-pc-recomp';
 }

@@ -23,7 +23,7 @@ import { ConfigValidationError, listBackups, parseConfig, restoreBackup, saveCon
 import { openInExplorer } from './explorer.js';
 import { ArtFetcher, imageType } from './art.js';
 import { CACHE_TTL_MS, GitHubBudget, GitHubClient, USER_AGENT, parseChecksums, releaseQuery, updateState } from './github.js';
-import { RomLibrary, gameSetupPending, isDkbRecomp, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
+import { RomLibrary, dropEmulatorMarkers, gameSetupPending, isDkbRecomp, isQuickSetup, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
 import { SyncRunner, defaultMirror, installProbe, type SyncDeps } from './sync.js';
 import { LibraryError, loadCatalog, loadResolvedLibrary, mergeMyGames } from './library.js';
 import { NotAPackError, installPack } from './packs.js';
@@ -240,6 +240,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   // Where store-bought games are installed, per loaded library (for %GameInstall%).
   const installsOf = new WeakMap<Library, Installs>();
   const autoSlugs = new Set<string>();
+  let markersCleaned = false;
   async function library(): Promise<Library> {
     const lib = await loadResolvedLibrary(catalogPath(), opts.dataDir, { gamesDir: opts.gamesDirOverride, defaultGamesDir });
     installsOf.set(lib, await storeLocator.locate(lib.games));
@@ -248,6 +249,10 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       const auto = autoGames(lib, await roms.scan(romDirsOf(lib)));
       for (const g of auto.games) autoSlugs.add(g.slug);
       lib.games.push(...auto.games);
+    }
+    if (!markersCleaned) {
+      markersCleaned = true;
+      await dropEmulatorMarkers({ root: lib.root, installs: installsOf.get(lib) }, lib.games);
     }
     return lib;
   }
@@ -349,7 +354,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (missingVars.size) problems.push(`Unknown environment variable(s): ${[...missingVars].map((v) => `%${v}%`).join(', ')}`);
     // Games built on your PC (e.g. from your disc) have no exe until their one-time setup has run.
     const storeMissing = !!game.store && !installsOf.get(lib)?.[game.slug];
-    const needsSetup = !storeMissing && ((await gameSetupPending(ctxOf(lib), game)) || (!exe.exists && romStatus.some((s) => s.provide?.setup && !s.imported && !s.setupDone)));
+    // A quick step on a game that's there already isn't worth a "Set up": Play runs it and starts the game.
+    const pending = (await gameSetupPending(ctxOf(lib), game)) && !(exe.exists && isQuickSetup(game));
+    const needsSetup = !storeMissing && (pending || (!exe.exists && romStatus.some((s) => s.provide?.setup && !s.imported && !s.setupDone)));
     // A kit that builds the game by hand (no setup step the launcher can run): installed once its fingerprint file
     // is there, playable once the build has made the exe.
     const kitInstalled = !!game.fingerprintPath && !game.store && (await status(resolveGamePath(ctxOf(lib), game, game.fingerprintPath))).exists;
@@ -552,7 +559,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     // A game-level setup that's a hidden cmd one-liner (make a portable folder, copy a fix in) usually finishes in a
     // moment: wait for it and start the game in the same Play. Longer ones (installers) keep running on their own.
     const setupNotes: string[] = [];
-    if (plan.setup?.gameLevel && path.basename(plan.setup.exe).toLowerCase() === 'cmd.exe') {
+    if (plan.setup?.gameLevel && isQuickSetup(game)) {
       const outcome = await procs.runQuickSetup(plan.setup.exe, plan.setup.args, paths.game.path, 20_000);
       if (outcome === 'done') {
         await fs.rm(setupMarker(ctxOf(lib), game), { force: true });
