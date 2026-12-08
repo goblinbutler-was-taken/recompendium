@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { GameView, UninstallPlan, UpdateStatus, Variant, VariantStats } from '../shared/api';
 import { api } from './api';
-import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration, launchedMessage, setupEndedMessage } from './ui';
+import { bridge } from './bridge';
+import { artUrl, consoleHue, formatAgo, formatBytes, formatClock, formatDuration, launchedMessage, playLabel, setupEndedMessage } from './ui';
 
 interface Props {
   view: GameView;
@@ -198,7 +199,7 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
                     })
                   }
                 >
-                  ▶ {view.needsSetup ? 'Set up' : 'Play'}
+                  ▶ {playLabel(view)}
                 </button>
               )}
               <button
@@ -230,6 +231,40 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
               {setupEndedMessage(game.title, view.lastSetup).msg} (ended {formatAgo(view.lastSetup.endedAt).replace(/^Played /, '')})
             </li>
           </ul>
+        )}
+        {(view.linked || (view.locate && bridge && !needsInstall)) && !running && (
+          <section className="gd-card wide" aria-label="Game folder">
+            {view.linked ? (
+              <div className="row">
+                <button disabled={busy} title="Forget that folder. Its files stay exactly as they are." onClick={() => act(() => api.unlink(game.slug), `Unlinked ${view.linked!.target}. Its files weren't touched.`)}>
+                  Unlink
+                </button>
+                <span className="muted small">
+                  {view.locate ? 'Was linked to' : 'Uses the game in'} <code>{view.linked.target}</code>
+                  {view.locate && `, but ${view.locate} isn't there any more. Unlink it, then find the game again.`}
+                </span>
+              </div>
+            ) : (
+              <div className="row">
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    act(async () => {
+                      const picked = await bridge!.pickFolder({ title: `The folder with ${view.locate}` });
+                      if (!picked) return;
+                      const r = await api.locate(game.slug, picked);
+                      toast(`Found ${game.title} in ${r.target}.`);
+                    })
+                  }
+                >
+                  Find my game…
+                </button>
+                <span className="muted small">
+                  Already set it up in another folder? Pick the folder that has <code>{view.locate}</code>. Nothing is moved or copied.
+                </span>
+              </div>
+            )}
+          </section>
         )}
         {view.variants && <Versions variants={view.variants} selected={game.slug} disabled={!!running} onSwitch={onSwitch} />}
         {view.problems.length > 0 && (

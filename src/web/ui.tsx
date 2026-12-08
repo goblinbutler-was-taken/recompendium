@@ -56,6 +56,9 @@ export function formatClock(sinceIso: string, now: number): string {
   return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
 
+/** What the Play button says: a game that's built but has an update to apply isn't waiting for its first setup. */
+export const playLabel = (v: { needsSetup: boolean; setupAgain: boolean }) => (!v.needsSetup ? 'Play' : v.setupAgain ? 'Update build' : 'Set up');
+
 /** The toast after Play: the game started, or its one-time setup did (and where to watch it). */
 export function launchedMessage(title: string, r: { setup?: boolean; windowed?: boolean }): string {
   if (!r.setup) return `Launched ${title}`;

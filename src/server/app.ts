@@ -25,6 +25,7 @@ import { ArtFetcher, imageType } from './art.js';
 import { CACHE_TTL_MS, GitHubBudget, GitHubClient, USER_AGENT, parseChecksums, releaseQuery, updateState } from './github.js';
 import { RomLibrary, dropEmulatorMarkers, gameSetupPending, isDkbRecomp, isQuickSetup, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
 import { SyncRunner, defaultMirror, installProbe, type SyncDeps } from './sync.js';
+import { LocateError, buildFile, linkedBuild, locatable, locateBuild, unlinkBuild } from './locate.js';
 import { LibraryError, loadCatalog, loadResolvedLibrary, mergeMyGames } from './library.js';
 import { NotAPackError, installPack } from './packs.js';
 import { defaultGamesDir as suggestedGamesDir } from './locations.js';
@@ -357,6 +358,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     // A quick step on a game that's there already isn't worth a "Set up": Play runs it and starts the game.
     const pending = (await gameSetupPending(ctxOf(lib), game)) && !(exe.exists && isQuickSetup(game));
     const needsSetup = !storeMissing && (pending || (!exe.exists && romStatus.some((s) => s.provide?.setup && !s.imported && !s.setupDone)));
+    const built = buildFile(ctxOf(lib), game);
     // A kit that builds the game by hand (no setup step the launcher can run): installed once its fingerprint file
     // is there, playable once the build has made the exe.
     const kitInstalled = !!game.fingerprintPath && !game.store && (await status(resolveGamePath(ctxOf(lib), game, game.fingerprintPath))).exists;
@@ -378,6 +380,10 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       ...(await variantsOf(lib, game)),
       roms: romStatus,
       needsSetup,
+      setupAgain: needsSetup && !!built && (await exists(built)),
+      // Not for tiles made from a ROM, or a game that shares another one's install (that one's page has it).
+      locate: needsSetup && !game.sharesInstall ? await locatable(ctxOf(lib), game) : undefined,
+      linked: game.sharesInstall ? undefined : await linkedBuild(ctxOf(lib), game),
       needsBuild,
       auto: autoSlugs.has(game.slug),
       inCatalog: lib.catalogSlugs?.includes(game.slug) ?? false,
@@ -743,6 +749,25 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     });
     return { lib, plan };
   }
+  // "Find my game": link a build that's in another folder to where the catalog expects it (see locate.ts), or undo that.
+  const relink = async (slug: string, change: (lib: Library, game: Game) => Promise<{ link: string; target: string }>) => {
+    const { lib, game } = await findGame(slug);
+    if (procs.info(game.slug)) throw new HttpError(409, `${game.title} is running: close it first.`);
+    if (sync.get().running) throw new HttpError(409, 'An install or update is running: wait for it to finish.');
+    try {
+      return await change(lib, game);
+    } catch (e) {
+      if (e instanceof LocateError) throw new HttpError(400, e.message);
+      throw e;
+    }
+  };
+  app.post<{ Params: { slug: string }; Body: { path?: unknown } | undefined }>('/api/games/:slug/locate', during('setup', async (req) => {
+    const picked = req.body?.path;
+    if (typeof picked !== 'string' || !picked.trim()) throw new HttpError(400, 'path must be a folder');
+    return relink(req.params.slug, (lib, game) => locateBuild(ctxOf(lib), game, picked.trim()));
+  }));
+  app.post<{ Params: { slug: string } }>('/api/games/:slug/unlink', during('setup', async (req) => relink(req.params.slug, (lib, game) => unlinkBuild(ctxOf(lib), game))));
+
   app.get<{ Params: { slug: string } }>('/api/games/:slug/uninstall', async (req) => (await uninstallPlan(req.params.slug)).plan);
 
   // ...and doing it: saves and settings inside the folder are zipped to the backups folder, then the folder is deleted

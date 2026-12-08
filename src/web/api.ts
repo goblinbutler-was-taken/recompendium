@@ -67,6 +67,9 @@ export const api = {
   backupSaves: (slug: string) => call<{ zip: string; files: number; bytes: number }>('POST', `/api/games/${enc(slug)}/backup-saves`),
   catalog: () => call<CatalogInfo>('GET', '/api/catalog'),
   catalogRefresh: () => call<CatalogInfo & { outcome: 'updated' | 'unchanged' | 'rejected' | 'failed' | 'off' }>('POST', '/api/catalog/refresh'),
+  /** Use a build that's in another folder: links that folder to where the game is expected. */
+  locate: (slug: string, path: string) => call<{ link: string; target: string }>('POST', `/api/games/${enc(slug)}/locate`, { path }),
+  unlink: (slug: string) => call<{ link: string; target: string }>('POST', `/api/games/${enc(slug)}/unlink`),
   uninstallPlan: (slug: string) => call<UninstallPlan>('GET', `/api/games/${enc(slug)}/uninstall`),
   uninstall: (slug: string) => call<UninstallResult>('POST', `/api/games/${enc(slug)}/uninstall`),
   saveBackups: (slug: string) => call<{ name: string; path: string; size: number }[]>('GET', `/api/games/${enc(slug)}/save-backups`),

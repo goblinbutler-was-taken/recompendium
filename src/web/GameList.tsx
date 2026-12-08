@@ -60,7 +60,7 @@ export function status(view: GameView, update: UpdateStatus | undefined, now: nu
   if (d === 'partial') return { dot: 'dump', text: 'Some discs missing' };
   if (d === 'missing') return { dot: 'dump', text: 'Needs a dump' };
   if (update?.state === 'update-available') return { dot: 'update', text: `Update · ${update.latest?.tag ?? ''}` };
-  if (view.needsSetup) return { dot: 'setup', text: 'First Play runs setup' };
+  if (view.needsSetup) return { dot: 'setup', text: view.setupAgain ? 'Update needs a rebuild' : 'First Play runs setup' };
   return { dot: 'ok', text: formatAgo(view.stats.lastPlayed) };
 }
 

@@ -162,6 +162,12 @@ export interface GameView {
   }[];
   /** No exe yet, but Play runs the game's one-time setup, which creates it */
   needsSetup: boolean;
+  /** needsSetup, but for a game that's built already: an update wants its setup to run again. */
+  setupAgain: boolean;
+  /** Its build isn't where it's expected but may be in another folder: the file name to look for ("Find my game"). */
+  locate?: string;
+  /** Its build is in another folder, found through a folder link. */
+  linked?: { link: string; target: string };
   /** Installed (its fingerprintPath exists) but the exe is built by hand from the notes and isn't there yet. */
   needsBuild?: boolean;
   /** Added automatically from an emulated console's ROM folder (not in games.json) */

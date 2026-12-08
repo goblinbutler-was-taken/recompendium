@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { GameView, UpdateStatus } from '../shared/api';
 import { status } from './GameList';
 import { dumpState } from './libraryView';
-import { artUrl, consoleHue, formatClock } from './ui';
+import { artUrl, consoleHue, formatClock, playLabel } from './ui';
 
 /** How a library page shows its games: the list beside a game's page, cover tiles on console shelves, or a folder per console. */
 export type LibLayout = 'list' | 'grid' | 'folders';
@@ -123,7 +123,7 @@ export function LibraryGrid(p: Props) {
         </button>
         {playable && (
           <div className="tile-play-zone">
-          <button className="tile-play" title={`${f.needsSetup ? 'Set up' : 'Play'} ${f.game.title}`} aria-label={`${f.needsSetup ? 'Set up' : 'Play'} ${f.game.title}`} onClick={() => p.onPlay(f)}>
+          <button className="tile-play" title={`${playLabel(f)} ${f.game.title}`} aria-label={`${playLabel(f)} ${f.game.title}`} onClick={() => p.onPlay(f)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
             </svg>
