@@ -11,6 +11,12 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-08 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Skate 2 (Skate 2 Rust Port) | **low-medium** | add (`skate2`) | Seven-week-old, AI-assisted GPL Rust rebuild with hand-uploaded unsigned builds (no CI or attestation); it checks GitHub at every start with no off switch, but only installs an Ed25519-signed, SHA-256-checked update after asking, and goes online only when you choose Online. [group-42](group-42.md) |
+
 ## 2026-12-07 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |

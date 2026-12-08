@@ -4116,7 +4116,10 @@
       "asset": "^DKB-Setup-[\\d.]+(\\+[0-9a-f]+)?-windows\\.zip$",
       "setup": {
         "exe": "DKB-Setup.exe",
-        "args": ["--dest", "%GameDir%\\game"],
+        "args": [
+          "--dest",
+          "%GameDir%\\game"
+        ],
         "unless": "game\\dkb.exe"
       },
       "preserve": [
@@ -14863,6 +14866,62 @@
       "logsDir": "%LOCALAPPDATA%\\project8native\\profiles\\default\\logs",
       "notes": "A native PC port of Tony Hawk's Project 8 built by static recompilation on ReXGlue (Xenia-derived): the game's PowerPC code is translated to native code ahead of time, with a native Vulkan renderer. Not an emulator. Beta; the Windows build is a preview.\nDump: Tony Hawk's Project 8 for Xbox 360, the World v1.0 retail disc (USA/Europe, region-free; title 415607DD, media 2CB96AE4; default.xex SHA-256 cfc732340e55defda400e25f03231aa9bb65fd9545b618212f69a4952384a5dd, 8,237,056 bytes) as an .iso. Japan, Korea and the demo are refused. No title update needed.\nONE-TIME SETUP: the launcher has no command-line option for the image, so pick the ISO in its own file browser. It identifies the disc and copies the game (about 4.7 GB) into %LOCALAPPDATA%\\project8native\\game, then Prepare graphics translates the game's shaders and builds pipelines for your GPU. Play is enabled after that. Needs an AVX2 CPU and a Vulkan 1.3 GPU.\nEverything lives in %LOCALAPPDATA%\\project8native: game\\, cache\\ (prepared graphics) and profiles\\default\\ (saves\\, config\\settings.toml, logs\\). The install folder only keeps config\\install.toml (preserved). Saves from v0.x in Documents\\thps_p8 are copied in on first start.\nNetwork: none. No update check, no telemetry, no registry writes.\nReleases are built and uploaded by hand (CI only builds the launcher), unsigned, with no attestation; the tag was moved after the release. The exe contains the game's translated code and the package ships shaders translated from the game, so it is never archived, and the repository may be taken down.\nAudited 2026-12-07: low-medium (provenance). docs/audits/group-41.md.",
       "pitch": "Native PC recompilation of the Xbox 360 skating game with a native Vulkan renderer and its own setup launcher."
+    },
+    {
+      "slug": "skate2",
+      "title": "Skate 2 (Rust Port)",
+      "console": "X360",
+      "artName": "Skate 2",
+      "exePath": "skate2-pc.exe",
+      "args": [],
+      "env": {},
+      "repo": "skate6743/skate2-rust-port",
+      "asset": "^skate2-windows-x64\\.zip$",
+      "preserve": [
+        "config.json",
+        "online-config.json",
+        "controller_config.json",
+        "custom_songs.json",
+        "saves"
+      ],
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings and game path",
+          "path": "config.json",
+          "format": "json"
+        },
+        {
+          "label": "Online (nickname, server)",
+          "path": "online-config.json",
+          "format": "json"
+        },
+        {
+          "label": "Controller",
+          "path": "controller_config.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Skate 2 (Xbox 360 USA disc image)",
+          "names": [
+            "skate 2",
+            "skate2"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "env": {
+              "SKATE2_GAME_ROOT": "%ROM%"
+            }
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "notes": "Skate 2 rebuilt as native Rust (not an emulator or recompilation), reconstructed from the January 2009 Xbox 360 debug build. Free skate, Party Play and online play work; the career is mostly there but can't be finished yet. Needs a controller, an AVX2 CPU and a DX12/Vulkan GPU.\nDump: your own retail Skate 2 for Xbox 360, either an .iso (read in place, nothing is unpacked) or an extracted folder holding default.xex and data\\. The launcher hands the .iso over with SKATE2_GAME_ROOT. Without it, the first run asks you to pick default.xex or the .iso and saves the path to config.json (game_root). No region, title update or hash is stated; the reference build is North American.\nSaves and settings stay beside the exe: config.json, online-config.json, controller_config.json, custom_songs.json and saves\\ (skate_reel\\ replays and photos, crash_reports\\). There is no log file. MP4 export needs an ffmpeg.exe you put beside the game.\nNetwork: every start checks GitHub for a newer release (no switch turns it off). The update is only installed if you answer Yes on the main menu, and it is checked against an Ed25519-signed manifest and SHA-256. Answer No and update here instead. Online play connects to the project's server only when you choose Online (set \"server\" in online-config.json for another).\nHand-built and hand-uploaded by the author (no CI, no attestation), unsigned, GPL-3.0, AI-assisted. The exe is derived from the original's code and may embed a small game-derived data grid, so its builds are never copied to an archive repo.\nAudited 2026-12-08: low-medium. docs/audits/group-42.md",
+      "pitch": "Native Rust rebuild of the Xbox 360 skateboarding game, with online lobbies, Party Play and display and stick settings."
     }
   ]
 }
