@@ -11,6 +11,13 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-09 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Mega Man X2 (MMX2 Recomp) | **low-medium** | add (`mmx2`) | snesrecomp port of the USA cartridge by mstan (same design as mmx/smrpg). The zip matches GitHub's digest, Defender found nothing, and there's no update check or telemetry, but it is hand-uploaded and unsigned with no CI run on the tag or attestation, and the build commits in SOURCE.json differ from the tag. The shared launcher asks before downloading a toolchain (hash check not verified). The exe holds recompiled game code and box art ships, so archive: false. [group-43](group-43.md) |
+| Harvest Moon (HarvestMoonSnesDecomp) | **low-medium** | add (`harvestmoon-snes`) | C decompilation of SNES Harvest Moon built and uploaded by GitHub Actions on the tag, no ROM or assets in the zip (but the game's code rewritten in C, so not archived), unsigned and Defender clean, a read-only GitHub update check only when its menu opens with no off switch; young AI-assisted repo, PolyForm Noncommercial. [group-43](group-43.md) |
+
 ## 2026-12-08 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |

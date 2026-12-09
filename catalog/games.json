@@ -14922,6 +14922,128 @@
       "savesDir": "saves",
       "notes": "Skate 2 rebuilt as native Rust (not an emulator or recompilation), reconstructed from the January 2009 Xbox 360 debug build. Free skate, Party Play and online play work; the career is mostly there but can't be finished yet. Needs a controller, an AVX2 CPU and a DX12/Vulkan GPU.\nDump: your own retail Skate 2 for Xbox 360, either an .iso (read in place, nothing is unpacked) or an extracted folder holding default.xex and data\\. The launcher hands the .iso over with SKATE2_GAME_ROOT. Without it, the first run asks you to pick default.xex or the .iso and saves the path to config.json (game_root). No region, title update or hash is stated; the reference build is North American.\nSaves and settings stay beside the exe: config.json, online-config.json, controller_config.json, custom_songs.json and saves\\ (skate_reel\\ replays and photos, crash_reports\\). There is no log file. MP4 export needs an ffmpeg.exe you put beside the game.\nNetwork: every start checks GitHub for a newer release (no switch turns it off). The update is only installed if you answer Yes on the main menu, and it is checked against an Ed25519-signed manifest and SHA-256. Answer No and update here instead. Online play connects to the project's server only when you choose Online (set \"server\" in online-config.json for another).\nHand-built and hand-uploaded by the author (no CI, no attestation), unsigned, GPL-3.0, AI-assisted. The exe is derived from the original's code and may embed a small game-derived data grid, so its builds are never copied to an archive repo.\nAudited 2026-12-08: low-medium. docs/audits/group-42.md",
       "pitch": "Native Rust rebuild of the Xbox 360 skateboarding game, with online lobbies, Party Play and display and stick settings."
+    },
+    {
+      "slug": "mmx2",
+      "title": "Mega Man X2 (MMX2 Recomp)",
+      "console": "SNES",
+      "artName": "Mega Man X2",
+      "exePath": "MegaManX2SNESRecomp.exe",
+      "args": [],
+      "repo": "mstan/MegaManX2Recomp",
+      "asset": "^(?:x2-v?\\d[\\d.]*-windows-x64|MegaManX2SNESRecomp-windows-x64-v?\\d[\\d.]*)\\.zip$",
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "logging.ini",
+        "rom.cfg",
+        "mmx2.sfc",
+        "mods/preloaded/state.toml",
+        "saves",
+        "logs"
+      ],
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings (renderer, audio, gamepad, hotkeys)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Keyboard bindings",
+          "path": "keybinds.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Logging",
+          "path": "logging.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mega Man X2 (USA)",
+          "sha1": [
+            "637079014421563283cded6aeaa0604597b2e33c"
+          ],
+          "names": [
+            "mega man x2",
+            "megaman x2"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "copyTo": "mmx2.sfc"
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "",
+      "logsDir": "logs",
+      "notes": "Static recompilation of Mega Man X2 on mstan's snesrecomp engine, with the shared recomp-ui launcher. The Cx4 chip is emulated, and no firmware file is needed.\nROM: Mega Man X2 (USA) SNES, 1.5 MiB LoROM + Cx4, CRC32 947B0355 / SHA-256 F3246755... (SHA-1 63707901...). The launcher copies it next to the exe as mmx2.sfc (header stripped), which the game's own launcher finds; press Play there.\nMods page: widescreen (off by default) and Gameplay Diagnostics (on). Settings: config.ini, keybinds.ini, logging.ini. Saves in saves\\; session logs and auto-recorded replays in logs\\ (up to 1 hour / 256 MiB per launch, kept until deleted; MMX_REPLAY_RECORD=0 turns recording off). F7 save states, F8 rewind; host save states are build-specific.\nNetwork: no update check of its own and no telemetry. The launcher can offer a 'portable cmake/clang pack' toolchain update from TechnicallyComputers/retcomm-toolchains; it asks first (Update now / keep current / offline zip). Keep the current install, because the release doesn't need it; whether the download is hash-checked wasn't verified. It also has a cover-art fetch through curl/PowerShell that wasn't traced. No off switch was found for either.\nHand-uploaded by mstan with no CI run or attestation, unsigned; PolyForm Noncommercial licence. The exe contains the game's recompiled code and the package ships the box art, so its builds are never copied to an archive repo.\nAudited 2026-12-09: low-medium (provenance). docs/audits/group-43.md.",
+      "pitch": "Native PC recompilation of the SNES Mega Man X2 with an optional widescreen mod, save states and rewind."
+    },
+    {
+      "slug": "harvestmoon-snes",
+      "title": "Harvest Moon (HarvestMoonSnesDecomp)",
+      "console": "SNES",
+      "artName": "Harvest Moon",
+      "exePath": "HarvestMoonNative.exe",
+      "args": [
+        "--no-launcher",
+        "--saves",
+        "%GameDir%\\saves"
+      ],
+      "repo": "RodoLy/HarvestMoonSnesDecomp",
+      "asset": "^HarvestMoon-[\\d.]+(-beta)?-Windows\\.zip$",
+      "archive": false,
+      "preserve": [
+        "config.ini",
+        "keybinds.ini",
+        "saves",
+        "mods",
+        "harvestmoon.sfc"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (video, widescreen, improvements, cheats, mods)",
+          "path": "config.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Controls",
+          "path": "keybinds.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Harvest Moon (USA)",
+          "sha1": [
+            "a64a5634429a4f5341868a40c220d7be89fda70a"
+          ],
+          "names": [
+            "harvest moon"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "copyTo": "harvestmoon.sfc",
+            "args": [
+              "--game",
+              "%GameDir%\\harvestmoon.sfc"
+            ]
+          }
+        }
+      ],
+      "savesDir": "saves",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "ROM: Harvest Moon (USA) SNES, headerless, 2,097,152 bytes, SHA-1 A64A5634... (CRC32 F829129E). Europe and Japan (Bokujou Monogatari) also play but are not listed here; code-changing mods need the USA ROM. The launcher copies it beside the exe as harvestmoon.sfc (copier header stripped) and passes it with --game.\nNo one-time setup: --no-launcher starts straight into the game. Esc (or L3 / Guide) opens the game's own menu: options, controls, save states, mods.\nA decompilation: all 778 routines of the game rewritten in C and checked byte for byte against the original, playing on that C alone (SDL3). Everything is off by default; turn on widescreen 16:9, the Harvest Moon 64-style pause menu (M / R3) with crop bag, endless game, fast text, longer days, mouse controls, the Goddess and male suitors as spouses, cheats, and IPS/BPS mods in mods\\. Save states F1-F10 (Shift to save), fast forward Tab.\nEverything stays in this game's folder: settings config.ini and keybinds.ini, log HarvestMoonNative.log, battery save and save states in saves\\ (harvestmoon.srm, .st1-.st10, .bag).\nNetwork: when the game's own menu is opened it asks api.github.com once for the latest release and shows a notice if newer; picking it only opens the release page in your browser, nothing is downloaded. There is no switch to turn it off. The built-in Recomp Achievements client only talks to a local pipe named in RL_SESSION (not set here); no telemetry.\nEvery release since v1.5.0 is built from its tag and uploaded by GitHub Actions (mingw cross-build), with SHA256SUMS; no attestation. The exe is unsigned, Defender clean, and contains the game's code rewritten in C, so it is not archived. PolyForm Noncommercial licence; made with AI's help (stated in the README).\nAudited 2026-12-09: low-medium. docs/audits/group-43.md."
     }
   ]
 }
