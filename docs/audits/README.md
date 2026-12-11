@@ -11,6 +11,12 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-11 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Captain Toad: Treasure Tracker (SuperTreasure) | **low-medium** | add (`captaintoad`) | Six-day-old MIT Switch recompilation from the Super3D author, on the same runtime. Your 1.4.2 exefs/romfs are rebuilt locally with a bundled Python, clang and shader toolchain, and no game code ships. The zip matches GitHub's digest and Defender found nothing, but it is hand-uploaded and unsigned (no CI or attestation) and likely AI-assisted. Its GitHub self-updater installs only on a click (SHA-256 checked, unsigned) and turns off with SUPERTREASURE_MANAGED; Nextendo online play is opt-in. [group-44](group-44.md) |
+
 ## 2026-12-09 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |

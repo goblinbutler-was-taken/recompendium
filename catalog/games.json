@@ -15044,6 +15044,63 @@
       "modsDir": "mods",
       "logsDir": "",
       "notes": "ROM: Harvest Moon (USA) SNES, headerless, 2,097,152 bytes, SHA-1 A64A5634... (CRC32 F829129E). Europe and Japan (Bokujou Monogatari) also play but are not listed here; code-changing mods need the USA ROM. The launcher copies it beside the exe as harvestmoon.sfc (copier header stripped) and passes it with --game.\nNo one-time setup: --no-launcher starts straight into the game. Esc (or L3 / Guide) opens the game's own menu: options, controls, save states, mods.\nA decompilation: all 778 routines of the game rewritten in C and checked byte for byte against the original, playing on that C alone (SDL3). Everything is off by default; turn on widescreen 16:9, the Harvest Moon 64-style pause menu (M / R3) with crop bag, endless game, fast text, longer days, mouse controls, the Goddess and male suitors as spouses, cheats, and IPS/BPS mods in mods\\. Save states F1-F10 (Shift to save), fast forward Tab.\nEverything stays in this game's folder: settings config.ini and keybinds.ini, log HarvestMoonNative.log, battery save and save states in saves\\ (harvestmoon.srm, .st1-.st10, .bag).\nNetwork: when the game's own menu is opened it asks api.github.com once for the latest release and shows a notice if newer; picking it only opens the release page in your browser, nothing is downloaded. There is no switch to turn it off. The built-in Recomp Achievements client only talks to a local pipe named in RL_SESSION (not set here); no telemetry.\nEvery release since v1.5.0 is built from its tag and uploaded by GitHub Actions (mingw cross-build), with SHA256SUMS; no attestation. The exe is unsigned, Defender clean, and contains the game's code rewritten in C, so it is not archived. PolyForm Noncommercial licence; made with AI's help (stated in the README).\nAudited 2026-12-09: low-medium. docs/audits/group-43.md."
+    },
+    {
+      "slug": "captaintoad",
+      "title": "Captain Toad: Treasure Tracker (SuperTreasure)",
+      "console": "Switch",
+      "artName": "Captain Toad: Treasure Tracker",
+      "exePath": "SuperTreasure.exe",
+      "args": [
+        "--play"
+      ],
+      "env": {
+        "NX_DATA_ROOT": "%GameDir%\\data",
+        "SUPERTREASURE_MANAGED": "Recompendium"
+      },
+      "repo": "vfjoo888/SuperTreasure",
+      "asset": "^SuperTreasure-v[\\d.]+-Windows-x64\\.zip$",
+      "setup": {
+        "exe": "SuperTreasure-launcher.exe",
+        "args": [],
+        "unless": "data\\game\\supertreasure_game.dll"
+      },
+      "preserve": [
+        "data"
+      ],
+      "afterUpdate": "If the new release builds the game code differently, SuperTreasure.exe reports that setup is needed: open SuperTreasure-launcher.exe and press Set up game files (the folders it remembers are reused) to rebuild the game code (about 15 minutes). If the game starts with the old code and misbehaves, delete data\\game\\supertreasure_game.dll (only that) and press Play. Saves and settings in data\\ are kept.",
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "data\\pc-settings.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Game folders (exefs / romfs / DLC picked in the launcher)",
+          "path": "data\\launcher.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Captain Toad: Treasure Tracker (title 01009BF0072D4000), version 1.4.2 (base game with the 1.4.2 update applied): decrypted, extracted exefs + romfs folders (exefs\\main build ID 41EAE379C103E9A5...), picked once in SuperTreasure's launcher",
+          "ids": [
+            "01009BF0072D4000"
+          ],
+          "names": [
+            "captain toad treasure tracker",
+            "captain toad"
+          ],
+          "ext": [
+            "dir"
+          ]
+        }
+      ],
+      "savesDir": "data\\user\\save",
+      "modsDir": "data\\mods",
+      "logsDir": "data",
+      "notes": "Dump: Captain Toad: Treasure Tracker for Switch (title 01009BF0072D4000), as decrypted, extracted exefs\\ (main, sdk, main.npdm) and romfs\\ folders of version 1.4.2, i.e. the base game with the 1.4.2 update applied. NSP/XCI files are not read and no keys are used, so extract them first. The exefs main build ID must be 41EAE379C103E9A5... (1.4.2); the 32-bit 1.0.0 is refused. It is one worldwide title, so a US dump fits. DLC (Special Episode, Shifty Shrine) is optional: pick its folder in the launcher.\nONE-TIME SETUP: the first Play runs SuperTreasure-launcher.exe instead of the game. Pick the exefs and romfs folders and press Set up game files: it copies the RomFS into data\\, translates the game's shaders with the bundled translator and recompiles the game code with the bundled Python and clang (about 15 minutes, several GB free). Later Plays start SuperTreasure.exe directly (--play).\nVery early: version 0.1.0 (first release 2026-12-09). Windows 10/11 and a Vulkan 1.3 GPU. F1 opens the settings. Everything is in data\\: saves in user\\save, pc-settings.ini, launcher.ini, nx.log, mods\\, the copied RomFS and the built game code. The launcher also keeps a copy of the picked folders in %LOCALAPPDATA%\\SuperTreasure\\launcher.ini, and can import GameData.bin saves from Eden or Ryujinx.\nNetwork: the entry sets SUPERTREASURE_MANAGED, which turns its self-updater off (otherwise the launcher asks GitHub for releases when it opens and installs one on a click, checked against GitHub's SHA-256 and its file list, but not signed since no release key is set). Online play through the third-party Nextendo service is off unless you enable it and sign in from the F1 menu; it then talks to nextendo.network and keeps its tokens in data\\nextendo.ini. Discord status (local only) is on by default. No telemetry.\nProvenance: full source (MIT); the shipped scripts spot-checked equal to tag v0.1.0. It is built on the author's SuperWonders and Super3D (sm3dw) and the TotK recomp framework, with Savage Wind's updater. The zip equals GitHub's digest, but it is hand-uploaded (no CI, no attestation), the exes are unsigned, and the bundled Python 3.12, clang 23 toolchain, .NET shader translator and renhdrum.dll are unsigned builds that couldn't be checked against upstream. One developer, a six-day-old repository, likely AI-assisted. No admin, no registry writes.\nAudited 2026-12-11: low-medium (provenance). docs/audits/group-44.md",
+      "pitch": "Native PC recompilation of Captain Toad: Treasure Tracker (v1.4.2) from Switch, with DLC, 2-player co-op and high frame rates."
     }
   ]
 }
