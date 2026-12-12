@@ -15101,6 +15101,233 @@
       "logsDir": "data",
       "notes": "Dump: Captain Toad: Treasure Tracker for Switch (title 01009BF0072D4000), as decrypted, extracted exefs\\ (main, sdk, main.npdm) and romfs\\ folders of version 1.4.2, i.e. the base game with the 1.4.2 update applied. NSP/XCI files are not read and no keys are used, so extract them first. The exefs main build ID must be 41EAE379C103E9A5... (1.4.2); the 32-bit 1.0.0 is refused. It is one worldwide title, so a US dump fits. DLC (Special Episode, Shifty Shrine) is optional: pick its folder in the launcher.\nONE-TIME SETUP: the first Play runs SuperTreasure-launcher.exe instead of the game. Pick the exefs and romfs folders and press Set up game files: it copies the RomFS into data\\, translates the game's shaders with the bundled translator and recompiles the game code with the bundled Python and clang (about 15 minutes, several GB free). Later Plays start SuperTreasure.exe directly (--play).\nVery early: version 0.1.0 (first release 2026-12-09). Windows 10/11 and a Vulkan 1.3 GPU. F1 opens the settings. Everything is in data\\: saves in user\\save, pc-settings.ini, launcher.ini, nx.log, mods\\, the copied RomFS and the built game code. The launcher also keeps a copy of the picked folders in %LOCALAPPDATA%\\SuperTreasure\\launcher.ini, and can import GameData.bin saves from Eden or Ryujinx.\nNetwork: the entry sets SUPERTREASURE_MANAGED, which turns its self-updater off (otherwise the launcher asks GitHub for releases when it opens and installs one on a click, checked against GitHub's SHA-256 and its file list, but not signed since no release key is set). Online play through the third-party Nextendo service is off unless you enable it and sign in from the F1 menu; it then talks to nextendo.network and keeps its tokens in data\\nextendo.ini. Discord status (local only) is on by default. No telemetry.\nProvenance: full source (MIT); the shipped scripts spot-checked equal to tag v0.1.0. It is built on the author's SuperWonders and Super3D (sm3dw) and the TotK recomp framework, with Savage Wind's updater. The zip equals GitHub's digest, but it is hand-uploaded (no CI, no attestation), the exes are unsigned, and the bundled Python 3.12, clang 23 toolchain, .NET shader translator and renhdrum.dll are unsigned builds that couldn't be checked against upstream. One developer, a six-day-old repository, likely AI-assisted. No admin, no registry writes.\nAudited 2026-12-11: low-medium (provenance). docs/audits/group-44.md",
       "pitch": "Native PC recompilation of Captain Toad: Treasure Tracker (v1.4.2) from Switch, with DLC, 2-player co-op and high frame rates."
+    },
+    {
+      "slug": "gtasa",
+      "title": "Grand Theft Auto: San Andreas (GTA SA PS2 Recompiled)",
+      "console": "PS2",
+      "artName": "Grand Theft Auto - San Andreas",
+      "exePath": "h\\sa.exe",
+      "args": [],
+      "env": {
+        "RECOMPLAUNCHER_DATA": "%GameDir%",
+        "SA_HOME": "%GameDir%\\h"
+      },
+      "workingDir": "h",
+      "repo": "batinium/gta-sa-ps2-recompiled",
+      "asset": "^GTA-SA-PS2-Recompiled-[\\d.]+-Windows-x64\\.zip$",
+      "preserve": [
+        "h"
+      ],
+      "afterUpdate": "The release is source only: delete h\\recomplauncher-ready.txt, then press Play to rebuild the game from your disc with the new source. Saves, mods and settings in h\\ stay.",
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Game settings",
+          "path": "h\\sa.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Grand Theft Auto: San Andreas (PS2 USA v1.03, SLUS-20946)",
+          "ids": [
+            "SLUS-20946"
+          ],
+          "names": [
+            "san andreas"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "env": {
+              "SA_ISO": "%ROM%"
+            },
+            "setup": {
+              "exe": "recomplauncher.cmd",
+              "args": [
+                "prepare"
+              ],
+              "unless": "h\\recomplauncher-ready.txt"
+            }
+          }
+        }
+      ],
+      "savesDir": "h\\data",
+      "modsDir": "h\\data\\mods",
+      "logsDir": "h\\logs",
+      "notes": "The PS2 version of San Andreas, statically recompiled to C++ and compiled on your PC (PS2Recomp, by way of gta-vcs-recomp). Mouse and keyboard with free aim, widescreen, above 30 fps, longer draw distance, two-player couch co-op, an F5 menu with settings, mods and a trainer, Mod Loader-style mods, CLEO .cs scripts and Lua mods. Early version: expect crashes, keep copies of your saves.\nDump: GTA San Andreas PS2 USA v1.03 (SLUS-20946) .iso, 4,499,767,296 bytes, CRC32 1c5e0eee, SHA-1 66cb01a8281cc132e023a1e52afc75d1fad3fbe1. Other US versions share the serial but the setup refuses them (it checks the boot ELF's SHA-1). .iso only: no .bin/.cue/.chd/.cso.\nONE-TIME SETUP: install Python 3.8 or newer (tick \"Add python.exe to PATH\") and Git for Windows first; this setup can't install them. Play then runs recomplauncher.cmd prepare (windowless) until h\\recomplauncher-ready.txt exists: it checks the disc, downloads llvm-mingw, CMake and Ninja (SHA-256 pinned) into h\\, clones the libraries with git, downloads prebuilt FFmpeg DLLs, recompiles the disc and builds h\\sa.exe. It needs internet, about 10 GB free and a short games folder path (Windows' 260-character limit). The game then reads the ISO in place from iso= in h\\sa.ini, so leave it where it was.\nEverything is in h\\: sa.ini (settings), memory cards in data\\mc0 and data\\mc1, mods in data\\mods, logs in logs\\. F2 controls, F5 menu.\nNetwork: only during the build (GitHub, the FFmpeg download). The game itself has no network code. The update checker lives in the project's own launcher (GTASALauncher.exe, start-windows.bat), which this entry never builds or starts.\nProvenance: every asset hand-uploaded, no CI or attestation; the Windows, Linux and macOS zips are the same source archive. The Windows FFmpeg DLLs come from System233/ffmpeg-msvc-prebuilt without a hash check, and the libraries are pinned by tag only. Not archived: the zip carries game screenshots.\nAudited 2026-12-12: low-medium. docs/audits/group-45.md.",
+      "pitch": "Native PS2 recompilation built on your PC from your US disc, with mouse aim, widescreen, co-op, a trainer and Mod Loader, CLEO and Lua mods."
+    },
+    {
+      "slug": "gt6",
+      "title": "Gran Turismo 6 (Gran Turismo 6 PC)",
+      "console": "PS3",
+      "kind": "emulated",
+      "artName": "Gran Turismo 6",
+      "pitch": "GT6-tuned launcher with a patched RPCS3: one-click firmware and 1.22 updates, upscaling, ultrawide, wheels, mods and LAN.",
+      "exePath": "GT6-Launcher.exe",
+      "args": [],
+      "repo": "Mabec-games/Gran-Turismo-6-PC",
+      "asset": "^GT6-Launcher-win64\\.zip$",
+      "preserve": [
+        "data"
+      ],
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Launcher settings (graphics, controls, games, profile)",
+          "path": "data\\launcher.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Gran Turismo 6 (PS3 USA disc, BCUS98296): a decrypted .iso or a decrypted disc folder with PS3_GAME",
+          "ids": [
+            "BCUS98296"
+          ],
+          "names": [
+            "gran turismo 6"
+          ],
+          "ext": [
+            "iso",
+            "dir"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "GT6-Launcher.exe",
+              "args": [
+                "add-game",
+                "%ROM%"
+              ],
+              "unless": "data\\launcher.json"
+            }
+          }
+        }
+      ],
+      "savesDir": "data\\rpcs3\\dev_hdd0\\home\\00000001\\savedata",
+      "logsDir": "data\\logs",
+      "notes": "A Gran Turismo 6 launcher (Python/PySide6) bundling RPCS3 0.0.43-20663 with 10 GT6 patches (race freezes, stale bands, intro-skip crash, G27 wheels). Not a recompilation: RPCS3 emulates the PS3 and compiles the game's code with LLVM, and the launcher picks GT6 settings, graphics patches (100-300% resolution, ultrawide, FSR), controllers and wheels, mods (Spec II, Career mod) and LAN.\nDump: the US disc BCUS98296 as a DECRYPTED .iso or a decrypted disc folder with PS3_GAME. Encrypted Redump ISOs are refused (decrypt with PS3Dec and the .dkey first; 7-Zip extraction does not decrypt). Any disc version: the launcher installs the official updates to 1.22 itself. The US disc gets graphics patches and LAN; online play is EU-disc only.\nONE-TIME SETUP: the first Play runs GT6-Launcher.exe add-game <disc> (no window) to register the disc; press Play again. If nothing is listed, use Add ISO in the Setup tab. Then, in the Setup tab: Install firmware (downloaded from Sony), controllers, Download & install updates (1.02 to 1.22, about 10.5 GB from Sony, checked). Needs 8+ CPU threads, 16 GB RAM, a Vulkan GPU and about 35 GB free. The first start of 1.22 takes about 30 minutes once (about 8 min compiling, then the game's own install screen).\nEverything stays in data\\ beside the exe: launcher.json, data\\rpcs3\\ (dev_hdd0 with updates and saves in home\\00000001\\savedata, config\\, cache\\, log\\RPCS3.log), downloads\\, mods\\, backups\\ and logs\\ (crashes\\). Log > Save current logs makes a zip locally; nothing is sent.\nNetwork: every start asks GitHub's API for a newer launcher and shows a banner (no off switch). Don't press Update now: let Recompendium update it (the launcher's own update only checks the release's SHA256SUMS). The first start downloads RPCS3's patch.yml (rpcs3.net) and AlexHaust's imported_patch.yml (GitHub main branch), neither pinned. Firmware and game updates come from Sony's servers over HTTP. RPCN online play, the Career mod download and the stock RPCS3 download only run when you choose them. No telemetry.\nProvenance: one author, repository from 2026-11, GPL-3.0 (RPCS3 GPL-2.0). CI builds and smoke-tests the zip on the tag, but the release assets are uploaded by hand; no attestation, unsigned exes. The bundled launcher art carries the GT6 and Polyphony Digital logos, so builds are never archived.\nAudited 2026-12-12: low-medium. docs/audits/group-45.md."
+    },
+    {
+      "slug": "halo3odst",
+      "title": "Halo 3: ODST (Halo 3: ODST PC Port)",
+      "console": "X360",
+      "artName": "Halo 3 - ODST",
+      "exePath": "Halo3ODST.exe",
+      "args": [],
+      "env": {
+        "ODST_NO_UPDATE": "1"
+      },
+      "repo": "summers-aaron/halo-3-odst",
+      "asset": "^Halo3ODST-Windows-Portable\\.zip$",
+      "preserve": [
+        "userdata",
+        "halo3_odst.ini"
+      ],
+      "archive": false,
+      "afterUpdate": "If the launcher opens its setup screen after an update, run setup again: it reuses userdata\\disc, so the ISO isn't needed again.",
+      "configFiles": [
+        {
+          "label": "Settings (also Start Menu > Settings in game)",
+          "path": "halo3_odst.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Halo 3: ODST Campaign Disc 1 (Xbox 360 USA disc image, title 4D530877)",
+          "names": [
+            "halo 3 odst campaign",
+            "halo 3 odst disc 1"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "--iso",
+              "%ROM%"
+            ],
+            "unless": "userdata\\default.pe"
+          }
+        }
+      ],
+      "savesDir": "userdata\\content",
+      "logsDir": "userdata",
+      "notes": "A native PC port built from a decompilation of Halo 3: ODST's retail default.xex, with a clean-room Xbox 360 runtime and a Vulkan 1.3 renderer. Not an emulator. Same author and design as halo3.\nDump: Halo 3: ODST for Xbox 360, Campaign Disc 1 only (title 4D530877), 'Halo 3: ODST (USA) (Disc 1) (Campaign)' (7,838,695,424 bytes, CRC32 d1078d83) as an .iso. No title update needed. Disc 2 (Multiplayer) isn't used. The launcher can't read an X360 ISO's title ID and matches by name: keep 'ODST' and 'Campaign' or 'Disc 1' in the file name. halo3's rule ('halo 3') also matches this ISO, so keep the two clearly named.\nONE-TIME SETUP: the launcher passes the ISO with --iso; Halo3ODST.exe checks it, extracts it with bin\\xiso.exe into userdata\\disc (about 7.8 GB) and unpacks default.xex to userdata\\default.pe. It uses the bundled Vulkan shader pack. After that the ISO isn't needed. Needs a Vulkan 1.3 GPU.\nEverything stays next to the exe (portable.txt): halo3_odst.ini (settings, also Start Menu > Settings), userdata\\profiles, userdata\\content (saved content), userdata\\cache0 and cache1 (preferences, campaign saves, autosave), setup.log.\nNetwork: Halo3ODST.exe updates itself before every start through bin\\update.ps1 (hidden PowerShell, GitHub API, checked only against the release's own .sha256) without asking; this entry sets ODST_NO_UPDATE=1 so updates come from Recompendium. By default the game signs your profile in to SlopBox Live (https://slopboxlive.com, a third-party online service: gamertag, heartbeats, invites, UDP relay on 3075); set live_server = (empty) under [network] in halo3_odst.ini to stay offline. System Link LAN (UDP 3078) is on by default; the microphone is off. No telemetry.\nProvenance: every release is built and uploaded by hand (no CI, no attestation), unsigned, no licence, 4 squashed commits, likely agent-assisted. The bundled Performance shader pack is built outside the public repository. The exe contains decompiled Microsoft/Bungie game code, so it is never archived, and the repository may be taken down.\nAudited 2026-12-12: low-medium. docs/audits/group-45.md.",
+      "pitch": "Native PC port from a decompilation, with 4K, high frame rates, KBM, split-screen, System Link and online Firefight."
+    },
+    {
+      "slug": "unbarreled",
+      "title": "Donkey Kong Country Returns HD (Unbarreled)",
+      "console": "Switch",
+      "artName": "Donkey Kong Country Returns HD",
+      "exePath": "unbarreled.exe",
+      "args": [],
+      "env": {
+        "LARECOMP_NO_UPDATE_CHECK": "1"
+      },
+      "repo": "williamlavant7-dev/Unbarreled",
+      "asset": "^Unbarreled-v?[\\d.]+-windows(?:-x64|-x86_64)?\\.zip$",
+      "preserve": [
+        "exefs",
+        "romfs",
+        "versions",
+        "save",
+        "cache",
+        "mods",
+        "fonts",
+        "dkcrgame.dll",
+        "dkcrgame.dll.id",
+        ".gamebuild",
+        "prepare.done",
+        "unbarreled.ini",
+        "unbarreled.log",
+        "data_root.txt"
+      ],
+      "afterUpdate": "If the update changed the code generator, the first start rebuilds the game code from the files already beside the exe (a progress window; unchanged parts are reused). Saves and settings are kept.",
+      "alternativeTo": "dkcr",
+      "pitch": "DKCR Recomp's renamed successor by the same author, the one you can still install; plays the 1.0.0 or 1.1.0 release.",
+      "configFiles": [
+        {
+          "label": "Settings (graphics, controls, mods)",
+          "path": "unbarreled.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Donkey Kong Country Returns HD for Switch (title 01009D901BC56000), 1.1.0 or 1.0.0: decrypted, extracted exefs + romfs folders",
+          "ids": [
+            "01009D901BC56000"
+          ],
+          "names": [
+            "donkey kong country returns hd",
+            "donkey kong country returns",
+            "dkcr"
+          ],
+          "ext": [
+            "dir"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "unbarreled.exe",
+              "args": [
+                "--prepare",
+                "--game=%ROM%"
+              ],
+              "unless": "prepare.done"
+            }
+          }
+        }
+      ],
+      "savesDir": "save",
+      "modsDir": "mods",
+      "logsDir": "",
+      "notes": "Static recompilation of Donkey Kong Country Returns HD (Switch, 2025) into a native Windows build on Vulkan. It is DKCR Recomp (the discontinued dkcr entry) renamed by the same author, built on LAS Recomp.\nDump: Donkey Kong Country Returns HD for Switch (title 01009D901BC56000; not the Wii or 3DS game), as decrypted, extracted exefs\\ and romfs\\ folders. XCI/NSP/NCA files are not read and no keys are used, so extract them first. It accepts exefs\\main build ID 991ECCF3339153E469F15936FAC59C52 (1.1.0) or 8AC516E8A5D2564B8A2DFC11D3907B9F (1.0.0) and refuses others. One worldwide release, so a US dump fits. With 1.0.0 you can add the 1.1.0 update's files later in Settings > General > Add game update.\nONE-TIME SETUP: the first Play runs unbarreled.exe --prepare --game=<your folder>. It checks the files, copies exefs\\ and romfs\\ beside the exe (hard links on the same drive), then builds the game code with the bundled dkcrgen and Zig 0.17.0. That takes 30-60 minutes and about 1 GB, and it resumes if cut off. When prepare.done exists the game starts. Shaders are prepared as you play, so objects can pop in the first time a level starts.\nNeeds Windows 10/11 x64, an SSE4.2 CPU (AVX2 recommended; older CPUs get a slower build) and a Vulkan 1.3 GPU. Title screen, world map and levels run at 60 fps (120 optional). Saves, HUD, menus, two players, ultrawide, FSR 1, HDR and SDL3 controllers work. F1 or Esc opens the settings. RomFS mods go in mods\\<name>\\romfs\\ (code mods don't work). Cheats are in the menu.\nEverything stays beside the exe: save\\, unbarreled.ini, cache\\, mods\\, unbarreled.log, plus your game files and the built dkcrgame.dll.\nNetwork: the game has none. The only network code is a release check on the start screen: it runs System32 curl.exe to read this repo's release list from api.github.com and shows a link. It downloads nothing. The start screen is skipped once the game files are found, and LARECOMP_NO_UPDATE_CHECK=1 turns the check off anyway. No telemetry, no online play. No admin, no registry writes, no services.\nProvenance: repo created 2026-12-06 by a 2026-05 account, made almost entirely with Claude Code (README). MIT. Every zip is built and uploaded by hand: no CI, no attestation, unsigned. The predecessor DKCR-Recomp repo was taken down on 2026-11-29 for a reason that wasn't stated, so this one could disappear too.\nAudited 2026-12-12: low-medium. docs/audits/group-45.md."
     }
   ]
 }

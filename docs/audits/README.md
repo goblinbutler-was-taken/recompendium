@@ -11,6 +11,15 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-12 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Grand Theft Auto: San Andreas (GTA SA PS2 Recompiled) | **low-medium** | add (`gtasa`) | Three-week-old, single-author GPL PS2Recomp port whose release is source only (the Windows, Linux and macOS zips are one hand-uploaded file, no CI or attestation): your US v1.03 disc is recompiled and built locally with SHA-256-pinned llvm-mingw/CMake/Ninja, but libraries are tag-pinned and the Windows FFmpeg DLLs come unhashed from a third-party account; the game has no network code and the update checker is only in its own launcher, which the entry doesn't use; needs Python and Git installed; archive: false (game screenshots). [group-45](group-45.md) |
+| Gran Turismo 6 (Gran Turismo 6 PC) | **low-medium** | add (`gt6`) | Five-week-old, single-author GPL launcher that wraps an RPCS3 with GT6 patches, takes a decrypted US BCUS98296 disc and gets firmware and updates from Sony. The zip matches GitHub's digest, Defender found nothing and CI built it on the tag, but it is hand-uploaded and unsigned with no attestation. It checks GitHub at every start with no off switch, updates itself only on a click (SHA256SUMS-checked), and downloads unpinned patch files. Launcher art with the GT6 and Polyphony logos ships, so archive: false. [group-45](group-45.md) |
+| Halo 3: ODST (Halo 3: ODST PC Port) | **low-medium** | add (`halo3odst`) | Sister port of halo3 by the same author, built from a decompilation of the US Campaign Disc 1 (archive: false, takedown risk). The zip matches GitHub's digest and Defender found nothing, but it is two weeks old, has no licence, is hand-uploaded and unsigned with no CI or attestation, and bundles a shader pack built outside the repo. Its silent self-updater is turned off with ODST_NO_UPDATE=1. It signs in to the third-party SlopBox Live by default: empty live_server in halo3_odst.ini to stay offline. [group-45](group-45.md) |
+| Donkey Kong Country Returns HD (Unbarreled) | **low-medium** | add (`unbarreled`) | DKCR Recomp renamed and re-uploaded by the same author after the old repo was taken down: MIT and LAS Recomp-based, no game code shipped, and the zip matches GitHub's digest with Defender clean. It is hand-uploaded and unsigned with no CI or attestation, from a young account, almost entirely AI-written. The only network use is a read-only GitHub release check, turned off with LARECOMP_NO_UPDATE_CHECK=1. It builds from your 1.0.0 or 1.1.0 exefs/romfs; alternative to dkcr. [group-45](group-45.md) |
+
 ## 2026-12-11 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |
