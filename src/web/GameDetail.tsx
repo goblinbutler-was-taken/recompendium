@@ -163,6 +163,13 @@ export function GameDetail({ view, update, now, onEditConfig, onChanged, toast, 
             </div>
             <h2>{name}</h2>
             {port && <p className="gd-port">{port}</p>}
+            {game.repo && (
+              <p className="gd-repo">
+                <a className="inline-link" href={repoUrl(game, game.repo, '')} target="_blank" rel="noreferrer" title="The project this port comes from">
+                  {game.repo} ↗
+                </a>
+              </p>
+            )}
             <div className="gd-play">
               {running ? (
                 <button

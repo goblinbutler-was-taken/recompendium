@@ -1490,6 +1490,11 @@ html:has(.sync-panel:not(.compact)) {
   color: hsl(var(--hue) 70% 78%);
   font-weight: 500;
 }
+.gd-repo {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
 
 .gd-tags {
   display: flex;
