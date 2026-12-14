@@ -20,7 +20,8 @@
     "test": "vitest run",
     "dist": "npm run build && electron-builder --win --x64 --publish never",
     "sync": "tsx src/server/sync-cli.ts",
-    "art": "tsx src/server/art-cli.ts"
+    "art": "tsx src/server/art-cli.ts",
+    "art:sources": "tsx src/server/art-sources-cli.ts"
   },
   "dependencies": {
     "@fastify/static": "^10.1.7",
@@ -58,6 +59,7 @@
     "files": [
       "dist/**/*",
       "catalog/games.json",
+      "catalog/art.json",
       "assets/icon.ico",
       "assets/icon.png",
       "package.json"

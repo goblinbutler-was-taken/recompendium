@@ -21,7 +21,7 @@ import { CatalogGame, type Game, type Library } from '../shared/schema.js';
 import { backupSaves, listSaveBackups } from './backups.js';
 import { ConfigValidationError, listBackups, parseConfig, restoreBackup, saveConfig } from './configs.js';
 import { openInExplorer } from './explorer.js';
-import { ArtFetcher, imageType } from './art.js';
+import { ArtFetcher, imageType, loadArtSources } from './art.js';
 import { CACHE_TTL_MS, GitHubBudget, GitHubClient, USER_AGENT, parseChecksums, releaseQuery, updateState } from './github.js';
 import { RomLibrary, dropEmulatorMarkers, gameSetupPending, isDkbRecomp, isQuickSetup, matchRom, planRoms, setupMarker, wrongDump, type RomFile } from './roms.js';
 import { SyncRunner, defaultMirror, installProbe, type SyncDeps } from './sync.js';
@@ -169,7 +169,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   // Box art and screenshots are downloaded into the data folder: art\<slug>.png and art\<slug>-snap.png.
   const artDir = path.join(opts.dataDir, 'art');
-  const art = new ArtFetcher(artDir, path.join(opts.dataDir, 'art-index'), opts.fetchImpl, () => tokens.get(), true, budget);
+  const art = new ArtFetcher(artDir, path.join(opts.dataDir, 'art-index'), opts.fetchImpl, () => tokens.get(), true, budget, () =>
+    loadArtSources(path.join(path.dirname(opts.catalogFile), 'art.json'), opts.fetchImpl),
+  );
   const existing = async (p: string) => ((await exists(p)) ? p : undefined);
   // An explicit coverImage wins over fetched box art.
   const coverFile = async (game: Game, explicit?: string) =>

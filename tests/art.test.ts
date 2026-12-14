@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ArtFetcher, bestMatch, imageType, pickRepoImage, systemFor, words } from '../src/server/art.js';
+import { ArtFetcher, bestMatch, imageType, loadArtSources, pickRepoImage, systemFor, words } from '../src/server/art.js';
 import { Game } from '../src/shared/schema.js';
 
 const N64 = [
@@ -100,6 +100,43 @@ describe('Wikipedia fallback', () => {
     expect(decodeURIComponent(urls.find((u) => u.includes('gsrsearch'))!)).toContain('Unicorn Overlord PlayStation 4 video game');
     expect(urls.some((u) => u.includes('logo.png'))).toBe(false);
     expect(imageType(await fs.readFile(path.join(dir, 'art', 'unicorn.png')))).toBe('image/jpeg');
+  });
+});
+
+describe('catalog/art.json', () => {
+  it('downloads the listed link straight away, with no GitHub API call, and ignores links to other hosts', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'recomp-art-'));
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const urls: string[] = [];
+    const fakeFetch = (async (url: string) => {
+      urls.push(url);
+      if (url.includes('api.github.com')) return new Response('{}', { status: 403 });
+      return new Response(png);
+    }) as typeof fetch;
+    const sources = {
+      dk64: { boxart: 'https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png' },
+      evil: { boxart: 'https://example.com/x.png' },
+    };
+    const art = new ArtFetcher(path.join(dir, 'art'), path.join(dir, 'cache'), fakeFetch, async () => null, false, undefined, async () => sources);
+    const dk = Game.parse({ slug: 'dk64', title: 'Donkey Kong 64', console: 'N64', exePath: 'x.exe' });
+    expect(await art.fetchOne(dk, 'boxart')).toMatchObject({ outcome: 'downloaded', source: sources.dk64.boxart });
+    expect(urls).toEqual([sources.dk64.boxart]);
+    const evil = Game.parse({ slug: 'evil', title: 'Nothing Like It', console: 'PC', exePath: 'x.exe' });
+    await art.fetchOne(evil, 'boxart');
+    expect(urls.some((u) => u.includes('example.com'))).toBe(false);
+  });
+
+  it('prefers the online list and falls back to the bundled one', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'recomp-art-'));
+    const bundled = path.join(dir, 'art.json');
+    await fs.writeFile(bundled, JSON.stringify({ a: { boxart: 'https://upload.wikimedia.org/a.jpg' } }));
+    const online = (async () => Response.json({ b: { snap: 'https://upload.wikimedia.org/b.jpg' } })) as unknown as typeof fetch;
+    const offline = (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch;
+    expect(Object.keys(await loadArtSources(bundled, online))).toEqual(['b']);
+    expect(Object.keys(await loadArtSources(bundled, offline))).toEqual(['a']);
+    expect(await loadArtSources(path.join(dir, 'missing.json'), offline)).toEqual({});
   });
 });
 

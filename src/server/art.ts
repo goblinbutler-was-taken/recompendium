@@ -95,7 +95,11 @@ export function systemFor(consoleName: string): string | undefined {
 }
 
 // Wikimedia asks API clients for a descriptive User-Agent.
-const USER_AGENT = 'Recompendium/0.1 (desktop game launcher)';
+// Without a way to reach the project in it, Wikipedia rate-limits (429) after a few dozen lookups.
+const USER_AGENT = 'Recompendium/0.5 (desktop game launcher; https://github.com/goblinbutler-was-taken/recompendium)';
+
+/** Wikipedia asked us to slow down: not the same as "no cover", so the art is looked for again later. */
+class WikipediaLimitError extends Error {}
 
 /** GitHub API requests art lookups leave for update checks and installs when no token is set. */
 const ART_RESERVE = 20;
@@ -148,6 +152,39 @@ interface IndexCache {
   files: string[];
 }
 
+/**
+ * catalog/art.json: where each catalog game's art was found, as direct image links (made on the maintainer's PC with
+ * `npm run art:sources`). A new install downloads those straight away instead of searching: no GitHub API calls, so
+ * no hourly limit, which used to leave most tiles blank on a PC without a GitHub token.
+ */
+export type ArtSources = Record<string, Partial<Record<ArtKind, string>>>;
+export const ART_SOURCES_URL = 'https://raw.githubusercontent.com/goblinbutler-was-taken/recompendium/main/catalog/art.json';
+/** Only image hosts the searches themselves use: a link anywhere else in the file is ignored. */
+const SOURCE_HOST = /^https:\/\/(raw\.githubusercontent\.com|upload\.wikimedia\.org)\//;
+
+/** The newest art list online, else the one bundled with the app, else none. */
+export async function loadArtSources(bundled: string, fetchImpl: typeof fetch = fetch, url = ART_SOURCES_URL): Promise<ArtSources> {
+  const parse = (text: string): ArtSources | null => {
+    try {
+      const v = JSON.parse(text.replace(/^﻿/, '')) as unknown;
+      return v && typeof v === 'object' && !Array.isArray(v) ? (v as ArtSources) : null;
+    } catch {
+      return null;
+    }
+  };
+  try {
+    const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
+    const online = res.ok ? parse(await res.text()) : null;
+    if (online) return online;
+  } catch {
+    // offline: the bundled list
+  }
+  return parse(await fs.readFile(bundled, 'utf8').catch(() => '')) ?? {};
+}
+
+/** Art downloads at once on a first start (each is one image from GitHub's or Wikipedia's CDN). */
+const ART_PARALLEL = 6;
+
 const INDEX_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Finds and downloads box art and screenshots (libretro-thumbnails, Wikipedia, the project's repo) into the data folder's art\. */
@@ -162,7 +199,18 @@ export class ArtFetcher {
     private readonly useWikipedia = true,
     /** Shared with the update checks: art never spends the last requests of GitHub's hourly budget. */
     private readonly budget: GitHubBudget = new GitHubBudget(),
+    /** catalog/art.json, tried before any search. */
+    private readonly sources: () => Promise<ArtSources> = async () => ({}),
   ) {}
+
+  private sourcesMemo?: Promise<ArtSources>;
+  private knownSource(slug: string, kind: ArtKind): Promise<string | undefined> {
+    this.sourcesMemo ??= this.sources().catch(() => ({}));
+    return this.sourcesMemo.then((s) => {
+      const url = s[slug]?.[kind];
+      return typeof url === 'string' && SOURCE_HOST.test(url) ? url : undefined;
+    });
+  }
 
   static fileFor(artDir: string, slug: string, kind: ArtKind): string {
     return path.join(artDir, kind === 'boxart' ? `${slug}.png` : `${slug}-snap.png`);
@@ -224,6 +272,7 @@ export class ArtFetcher {
     type Page = { title: string; index?: number; thumbnail?: { source: string } };
     const query = async (params: string): Promise<Page[]> => {
       const res = await this.fetchImpl(`${base}&${params}`, { headers: { 'User-Agent': USER_AGENT } });
+      if (res.status === 429) throw new WikipediaLimitError('Wikipedia is rate-limiting lookups; trying again later');
       if (!res.ok) return [];
       const pages = ((await res.json()) as { query?: { pages?: Record<string, Page> } }).query?.pages ?? {};
       return Object.values(pages).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
@@ -242,10 +291,34 @@ export class ArtFetcher {
     return hit ? { url: hit.thumbnail!.source, page: hit.title } : undefined;
   }
 
-  /** libretro-thumbnails first (real box art), then Wikipedia's cover, then the project's own repo art. */
+  /** The link in catalog/art.json first, then the searches. */
   async fetchOne(game: Game, kind: ArtKind, force = false): Promise<ArtResult> {
     const dest = ArtFetcher.fileFor(this.artDir, game.slug, kind);
     if (!force && (await fs.stat(dest).then(() => true, () => false))) return { slug: game.slug, kind, outcome: 'present' };
+    const known = force ? undefined : await this.knownSource(game.slug, kind);
+    if (known) {
+      try {
+        await this.download(known, dest, known);
+        return { slug: game.slug, kind, outcome: 'downloaded', source: known };
+      } catch {
+        // moved or gone: search for it instead
+      }
+    }
+    return this.search(game, kind, dest);
+  }
+
+  /** Where the art would come from, without downloading it (for catalog/art.json). */
+  async locate(game: Game, kind: ArtKind): Promise<ArtResult & { url?: string }> {
+    let url: string | undefined;
+    const r = await this.search(game, kind, '', (u) => {
+      url = u;
+    });
+    return { ...r, url };
+  }
+
+  /** libretro-thumbnails first (real box art), then Wikipedia's cover, then the project's own repo art. */
+  private async search(game: Game, kind: ArtKind, dest: string, onlyLocate?: (url: string) => void): Promise<ArtResult> {
+    const download = async (url: string, label: string) => (onlyLocate ? onlyLocate(url) : this.download(url, dest, label));
     const wanted = game.artName ?? game.title;
     const notes: string[] = [];
     try {
@@ -255,15 +328,18 @@ export class ArtFetcher {
       const match = system ? bestMatch(await this.list(system, kind).catch(() => []), wanted) : undefined;
       if (system && match) {
         const url = `https://raw.githubusercontent.com/libretro-thumbnails/${system}/master/${FOLDERS[kind]}/${encodeURIComponent(match)}`;
-        await this.download(url, dest, match);
+        await download(url, match);
         return { slug: game.slug, kind, outcome: 'downloaded', source: `${system}/${FOLDERS[kind]}/${match}` };
       }
       notes.push(system ? `nothing in ${system}/${FOLDERS[kind]} matches "${wanted}"` : `no libretro-thumbnails set for "${console}"`);
 
       if (kind === 'boxart' && this.useWikipedia) {
-        const wiki = await this.wikipediaImage(game).catch(() => undefined);
+        const wiki = await this.wikipediaImage(game).catch((e: unknown) => {
+          if (e instanceof WikipediaLimitError) throw e;
+          return undefined;
+        });
         if (wiki) {
-          await this.download(wiki.url, dest, wiki.page);
+          await download(wiki.url, wiki.page);
           return { slug: game.slug, kind, outcome: 'downloaded', source: `Wikipedia: ${wiki.page}` };
         }
         notes.push('no Wikipedia cover found');
@@ -277,7 +353,7 @@ export class ArtFetcher {
         const same = (a: string, b: string) => words(a).sort().join(' ') === words(b).sort().join(' ');
         if (baseMatch && same(baseMatch, base)) {
           const url = `https://raw.githubusercontent.com/libretro-thumbnails/${system}/master/${FOLDERS[kind]}/${encodeURIComponent(baseMatch)}`;
-          await this.download(url, dest, baseMatch);
+          await download(url, baseMatch);
           return { slug: game.slug, kind, outcome: 'downloaded', source: `${system}/${FOLDERS[kind]}/${baseMatch} (base game)` };
         }
       }
@@ -291,7 +367,7 @@ export class ArtFetcher {
           kind,
         );
         if (pick) {
-          await this.download(`https://raw.githubusercontent.com/${game.repo}/HEAD/${pick.split('/').map(encodeURIComponent).join('/')}`, dest, pick);
+          await download(`https://raw.githubusercontent.com/${game.repo}/HEAD/${pick.split('/').map(encodeURIComponent).join('/')}`, pick);
           return { slug: game.slug, kind, outcome: 'downloaded', source: `${game.repo}/${pick}` };
         }
         notes.push(`no suitable image in ${game.repo}`);
@@ -303,12 +379,19 @@ export class ArtFetcher {
   }
 
   async fetchAll(games: Game[], force = false): Promise<ArtResult[]> {
-    const out: ArtResult[] = [];
-    for (const g of games) {
-      // A custom coverImage always wins; only the screenshot is fetched for those games.
-      if (!g.coverImage) out.push(await this.fetchOne(g, 'boxart', force));
-      out.push(await this.fetchOne(g, 'snap', force));
-    }
+    // A custom coverImage always wins; only the screenshot is fetched for those games.
+    const jobs = games.flatMap((g) => [...(g.coverImage ? [] : [[g, 'boxart'] as const]), [g, 'snap'] as const]);
+    const out: ArtResult[] = new Array(jobs.length);
+    let next = 0;
+    // A few at a time, in list order (starred games first): a first start fills the grid in a minute, not an hour.
+    const worker = async () => {
+      while (next < jobs.length) {
+        const i = next++;
+        const [g, kind] = jobs[i]!;
+        out[i] = await this.fetchOne(g, kind, force);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(ART_PARALLEL, jobs.length) }, worker));
     return out;
   }
 }
