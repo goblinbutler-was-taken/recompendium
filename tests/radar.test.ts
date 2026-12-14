@@ -33,9 +33,11 @@ describe('Recomp Radar', () => {
     await fs.rm(dir, { recursive: true });
   });
 
-  it('is empty, not an error, before any sweep has run', async () => {
+  it('is switched off, not an error, where no sweep writes its file (every other install)', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'radar-'));
-    expect(await readRadar(dir)).toEqual({ lastRun: undefined, items: [] });
+    expect(await readRadar(dir)).toEqual({ available: false, lastRun: undefined, items: [] });
+    await fs.writeFile(path.join(dir, 'radar-candidates.json'), '{}');
+    expect((await readRadar(dir)).available).toBe(true);
     await fs.rm(dir, { recursive: true });
   });
 });

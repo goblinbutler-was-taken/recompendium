@@ -24,6 +24,8 @@ async function readJson<T>(file: string, fallback: T): Promise<T> {
 type Decisions = Record<string, { status: RadarStatus; decidedAt: string }>;
 
 export async function readRadar(dataDir: string): Promise<RadarView> {
+  // Only a PC that runs the sweep has its file; everywhere else Radar stays hidden.
+  const available = await fs.access(path.join(dataDir, CANDIDATES)).then(() => true, () => false);
   const cands = await readJson<{ lastRun?: RadarView['lastRun']; items?: Record<string, Omit<RadarItem, 'status'> & { status?: RadarStatus }> }>(
     path.join(dataDir, CANDIDATES),
     {},
@@ -34,7 +36,7 @@ export async function readRadar(dataDir: string): Promise<RadarView> {
     return { ...c, status: d?.status ?? c.status ?? 'new', decidedAt: d?.decidedAt ?? c.decidedAt };
   });
   items.sort((a, b) => (b.firstSeen ?? '').localeCompare(a.firstSeen ?? '') || (b.stars ?? 0) - (a.stars ?? 0));
-  return { lastRun: cands.lastRun, items };
+  return { available, lastRun: cands.lastRun, items };
 }
 
 export async function decideRadar(dataDir: string, repo: string, status: RadarStatus): Promise<void> {

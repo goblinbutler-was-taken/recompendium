@@ -118,6 +118,8 @@ export interface RadarItem {
   decidedAt?: string;
 }
 export interface RadarView {
+  /** False on a PC where no sweep writes radar-candidates.json: the app then shows no Radar at all. */
+  available: boolean;
   lastRun?: { date: string; scanned?: number | null; found?: number; note?: string; error?: string };
   items: RadarItem[];
 }

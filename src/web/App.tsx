@@ -97,8 +97,17 @@ export function App() {
   const [layers, setLayers] = useState<Layer[]>([]);
   // How many Recomp Radar finds wait for a Want / Pass (shown in the More menu).
   const [radarNew, setRadarNew] = useState(0);
+  // Radar is a tool of the PC that runs the sweep: hidden everywhere else.
+  const [radarOn, setRadarOn] = useState(false);
   useEffect(() => {
-    const check = () => api.radar().then((v) => setRadarNew(radarNewCount(v.items)), () => {});
+    const check = () =>
+      api.radar().then(
+        (v) => {
+          setRadarOn(v.available);
+          setRadarNew(radarNewCount(v.items));
+        },
+        () => {},
+      );
     void check();
     const t = setInterval(check, 30 * 60_000);
     return () => clearInterval(t);
@@ -620,7 +629,9 @@ export function App() {
                 ? [{ label: addingPack ? `Adding ${addingPack}…` : 'Add game pack', disabled: !!addingPack, title: 'Add a game from a Recompendium game pack (.zip). You can also drop the zip onto this window.', onClick: () => void addPack() }]
                 : []),
               { label: 'Verify download', onClick: () => push({ kind: 'verify' }) },
-              { label: radarNew ? `Recomp Radar (${radarNew} new)` : 'Recomp Radar', title: 'New recomp projects the daily GitHub sweep found: Want or Pass', onClick: () => push({ kind: 'radar' }) },
+              ...(radarOn
+                ? [{ label: radarNew ? `Recomp Radar (${radarNew} new)` : 'Recomp Radar', title: 'New recomp projects the daily GitHub sweep found: Want or Pass', onClick: () => push({ kind: 'radar' }) }]
+                : []),
             ]}
           />
           <button className="icon-btn" onClick={() => push({ kind: 'settings' })} title="Settings" aria-label="Settings">
