@@ -223,3 +223,7 @@ It also doesn't fit the launcher. There is no game release to install: you downl
   - Its keys handling is fine.
   - But by default its installer replaces and re-runs its own code from the tip of `main` without asking, ships hand-built binaries, and joins a public dynamic-DNS lobby, sending your Windows user name.
   - It also has no installable release the launcher could track.
+
+## Re-check 2026-12-15: MHGU Recomp (morerokk/MHGURecomp), release 0.22.4
+
+Since this audit the project added an updater (mhgurecomp-updater.exe, asks before updating) and internet multiplayer through the author's hub server, which the game contacts by default when you host or search for hubs (Server = Off turns it off). The server relays connections; with Direct = On (default) it also passes each player's IP address to the other. Linux and Android builds were added. Risk unchanged (low-medium); the catalog notes now say all of this. Source: the repo README and runtime/config.c defaults.
