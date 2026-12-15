@@ -268,6 +268,25 @@ export function App() {
 
   useEffect(() => bridge?.onCheckGameUpdates(() => void checkUpdates(true)), [checkUpdates]);
 
+  // An update result is about the build that was installed when it was checked. When the installed build changes in
+  // any way (an install that had nothing to do, another window, the game's own updater), ask again, so a page never
+  // offers the update that was just installed.
+  const staleUpdates = useMemo(
+    () =>
+      (lib?.games ?? [])
+        .filter((g) => updates[g.game.slug] && (updates[g.game.slug]!.installedVersion ?? '') !== (g.game.installedVersion ?? ''))
+        .map((g) => `${g.game.slug}@${g.game.installedVersion ?? ''}`)
+        .join(' '),
+    [lib, updates],
+  );
+  // Once per change: if the two still disagree after a check, asking again wouldn't help.
+  const askedFor = useRef('');
+  useEffect(() => {
+    if (!staleUpdates || checking || askedFor.current === staleUpdates) return;
+    askedFor.current = staleUpdates;
+    void checkUpdates();
+  }, [staleUpdates, checking, checkUpdates]);
+
   useEffect(() => {
     // Poll faster while an install or update is running.
     const t = setInterval(() => api.syncStatus().then(onSyncStatus, () => {}), syncRunning ? 1500 : 10_000);
