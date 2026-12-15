@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Game } from '../src/shared/schema.js';
-import { RomLibrary, dropEmulatorMarkers, gameSetupPending, identifyFile, isQuickSetup, matchRom, planRoms, setupMarker, sfoTitleId, stripSnesHeader, toZ64, wrongDump, type RomFile } from '../src/server/roms.js';
+import { RomLibrary, dropEmulatorMarkers, gameSetupPending, identifyFile, isQuickSetup, linkDumpInto, matchRom, planRoms, setupMarker, sfoTitleId, stripSnesHeader, toZ64, wrongDump, type RomFile } from '../src/server/roms.js';
 
 let dir: string;
 beforeEach(async () => {
@@ -364,6 +364,24 @@ describe('planRoms + RomLibrary', () => {
     expect(plan.notes[0]).toMatch(/Copied/);
     await fs.writeFile(path.join(root, 'battleship', 'BattleShip.o2r'), '');
     expect((await planRoms(ctx, ssb, files)).notes).toEqual([]); // already imported
+
+    // A folder dump is linked into the game's folder, never copied; the player's own folders win.
+    const mh = path.join(romDir, 'switch', 'Monster Hunter Generations Ultimate');
+    await fs.mkdir(path.join(mh, 'exefs'), { recursive: true });
+    await fs.mkdir(path.join(mh, 'romfs', 'nativeNX'), { recursive: true });
+    await fs.writeFile(path.join(mh, 'exefs', 'main'), 'NSO0');
+    const mhgu = Game.parse({
+      slug: 'mhgu', title: 'MHGU', console: 'Switch', exePath: 'mhgurecomp.exe',
+      roms: [{ label: 'MHGU', names: ['monster hunter generations ultimate'], ext: ['dir'], provide: { copyTo: 'data' } }],
+    });
+    const dumps = await new RomLibrary(path.join(dir, 'idx2.json')).scan(romDir);
+    await fs.mkdir(path.join(root, 'mhgu', 'data'), { recursive: true });
+    await fs.writeFile(path.join(root, 'mhgu', 'data', 'putexefsromfsfoldershere.txt'), '');
+    expect((await planRoms(ctx, mhgu, dumps)).notes[0]).toMatch(/^Linked exefs, romfs of /);
+    expect((await fs.lstat(path.join(root, 'mhgu', 'data', 'romfs'))).isSymbolicLink()).toBe(true);
+    expect(await fs.readFile(path.join(root, 'mhgu', 'data', 'exefs', 'main'), 'utf8')).toBe('NSO0');
+    expect((await planRoms(ctx, mhgu, dumps)).notes).toEqual([]); // already there
+    expect(await linkDumpInto(mh, path.join(root, 'mhgu', 'data'))).toEqual([]);
 
     const tp = Game.parse({
       slug: 'dusklight', title: 'TP', console: 'GCN', exePath: 'dusklight.exe',

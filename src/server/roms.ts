@@ -526,7 +526,11 @@ export async function planRoms(ctx: PathContext, game: Game, files: RomFile[]): 
     const sub = (s: string) => expandForGame(ctx, game, s).value.split('%ROM%').join(m.file.path);
     if (p.copyTo) {
       const dest = resolveGamePath(ctx, game, p.copyTo).path;
-      if (!(await exists(dest))) {
+      if ((await fs.stat(m.file.path).catch(() => null))?.isDirectory()) {
+        // An extracted dump (exefs\ + romfs\, 10+ GB): its folders are linked into copyTo, never copied.
+        const linked = await linkDumpInto(m.file.path, dest);
+        if (linked.length) plan.notes.push(`Linked ${linked.join(', ')} of ${m.file.rel} into ${dest}`);
+      } else if (!(await exists(dest))) {
         await copyRom(m.file, dest);
         plan.notes.push(`Copied ${m.file.rel} to ${dest}`);
       }
@@ -542,6 +546,25 @@ export async function planRoms(ctx: PathContext, game: Game, files: RomFile[]): 
 }
 
 const exists = (p: string) => fs.stat(p).then(() => true, () => false);
+
+/**
+ * Hand a folder dump to a game that reads it from a folder of its own: each folder at the dump's top (exefs, romfs)
+ * becomes an NTFS junction inside `dest` (no admin rights, no copy), and small files are copied. Anything already in
+ * `dest` under that name is left alone, so the player's own copy always wins. Returns the names it added.
+ */
+export async function linkDumpInto(src: string, dest: string): Promise<string[]> {
+  await fs.mkdir(dest, { recursive: true });
+  const added: string[] = [];
+  for (const e of await fs.readdir(src, { withFileTypes: true })) {
+    const to = path.join(dest, e.name);
+    if (await fs.lstat(to).then(() => true, () => false)) continue;
+    if (e.isDirectory()) await fs.symlink(path.join(src, e.name), to, 'junction');
+    else if (e.isFile()) await fs.copyFile(path.join(src, e.name), to);
+    else continue;
+    added.push(e.name);
+  }
+  return added;
+}
 
 /** Copy a dump where a game expects it, normalising N64 byte order / SNES headers to match the destination name. */
 export async function copyRom(src: RomFile, dest: string): Promise<void> {
