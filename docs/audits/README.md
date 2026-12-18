@@ -11,6 +11,14 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-18 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| SSX 3 (ssx3-decomp) | **low-medium** | add (`ssx3`) | Two-month-old, agent-assisted MIT Rust port of SSX 3 whose release is only a CI-built, unsigned build launcher (no attestation, Defender clean); it compiles the game on your PC from your US SLUS-20772 disc with a Rust/MSVC toolchain you install yourself, so no game code ships. It checks GitHub at every start with no off switch, updates itself only on a click (SHA-256 checked), and fetches the tag's source without a hash when you click Update and build. [group-46](group-46.md) |
+| Grand Theft Auto VI (VODKA) | **medium** | not added | Not a port but an Xbox Series compatibility layer for GTA VI forked from the DMCA'd VIctory (kept out since group 38), from a 12-day-old repo with 13.8k stars whose hand-uploaded, unsigned builds have no CI or attestation, whose launcher updater (asks first, checked only against the same release's SHA256SUMS, with a non-GitHub mirror) has no Windows off switch, and which needs a decrypted Xbox Series game folder Recompendium can't hand over; Defender clean. [group-46](group-46.md) [group-46](group-46.md) |
+| Super Mario Galaxy 2 (FaceShip) | **low-medium** | held | Six-day-old GPL Rust static recomp of the US Wii disc (SB4E01) with no game code shipped and hash- or signature-checked downloads, but the only Windows asset is a hand-uploaded, unsigned, unattested setup exe that installs Rust and Microsoft's C++ Build Tools (about 5 GB) and compiles the game on your PC; held until there is a Windows zip Recompendium can extract. [group-46](group-46.md) |
+
 ## 2026-12-12 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |

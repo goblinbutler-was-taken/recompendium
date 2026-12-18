@@ -15334,6 +15334,47 @@
       "modsDir": "mods",
       "logsDir": "",
       "notes": "Static recompilation of Donkey Kong Country Returns HD (Switch, 2025) into a native Windows build on Vulkan. It is DKCR Recomp (the discontinued dkcr entry) renamed by the same author, built on LAS Recomp.\nDump: Donkey Kong Country Returns HD for Switch (title 01009D901BC56000; not the Wii or 3DS game), as decrypted, extracted exefs\\ and romfs\\ folders. XCI/NSP/NCA files are not read and no keys are used, so extract them first. It accepts exefs\\main build ID 991ECCF3339153E469F15936FAC59C52 (1.1.0) or 8AC516E8A5D2564B8A2DFC11D3907B9F (1.0.0) and refuses others. One worldwide release, so a US dump fits. With 1.0.0 you can add the 1.1.0 update's files later in Settings > General > Add game update.\nONE-TIME SETUP: the first Play runs unbarreled.exe --prepare --game=<your folder>. It checks the files, copies exefs\\ and romfs\\ beside the exe (hard links on the same drive), then builds the game code with the bundled dkcrgen and Zig 0.17.0. That takes 30-60 minutes and about 1 GB, and it resumes if cut off. When prepare.done exists the game starts. Shaders are prepared as you play, so objects can pop in the first time a level starts.\nNeeds Windows 10/11 x64, an SSE4.2 CPU (AVX2 recommended; older CPUs get a slower build) and a Vulkan 1.3 GPU. Title screen, world map and levels run at 60 fps (120 optional). Saves, HUD, menus, two players, ultrawide, FSR 1, HDR and SDL3 controllers work. F1 or Esc opens the settings. RomFS mods go in mods\\<name>\\romfs\\ (code mods don't work). Cheats are in the menu.\nEverything stays beside the exe: save\\, unbarreled.ini, cache\\, mods\\, unbarreled.log, plus your game files and the built dkcrgame.dll.\nNetwork: the game has none. The only network code is a release check on the start screen: it runs System32 curl.exe to read this repo's release list from api.github.com and shows a link. It downloads nothing. The start screen is skipped once the game files are found, and LARECOMP_NO_UPDATE_CHECK=1 turns the check off anyway. No telemetry, no online play. No admin, no registry writes, no services.\nProvenance: repo created 2026-12-06 by a 2026-05 account, made almost entirely with Claude Code (README). MIT. Every zip is built and uploaded by hand: no CI, no attestation, unsigned. The predecessor DKCR-Recomp repo was taken down on 2026-11-29 for a reason that wasn't stated, so this one could disappear too.\nAudited 2026-12-12: low-medium. docs/audits/group-45.md."
+    },
+    {
+      "slug": "ssx3",
+      "title": "SSX 3 (ssx3-decomp)",
+      "console": "PS2",
+      "artName": "SSX 3",
+      "exePath": "SSX3-Launcher-windows-x64.exe",
+      "args": [],
+      "repo": "andersfischernielsen/ssx3-decomp",
+      "asset": "^SSX3-Launcher-windows-x64\\.exe$",
+      "preserve": [],
+      "afterUpdate": "This only updated the launcher. To get the newest game code, open it and click Update and build (it rebuilds from your disc; the old build stays playable if the build fails).",
+      "configFiles": [
+        {
+          "label": "Game settings (F10 overlay)",
+          "path": "%APPDATA%\\SSX3\\ssx3-settings.cfg",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "SSX 3 (PS2 USA, SLUS-20772, Redump .iso)",
+          "ids": [
+            "SLUS-20772"
+          ],
+          "names": [
+            "ssx 3"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "env": {
+              "SSX3_ISO": "%ROM%"
+            }
+          }
+        }
+      ],
+      "savesDir": "%APPDATA%\\SSX3",
+      "logsDir": "%LOCALAPPDATA%\\ssx3-launcher",
+      "notes": "This installs the SSX 3 Launcher, not a prebuilt game. It is a native Rust port of SSX 3 (USA): the game's code was statically recompiled to Rust and is being replaced function by function with hand-ported code, with a native wgpu renderer (any resolution, widescreen, 60 to 240 Hz). No Windows game binary is published. The launcher downloads the latest tag's source from GitHub and compiles the game on this PC from your disc.\nDisc: SSX 3 (USA), PS2 SLUS-20772, Redump .iso (about 3 GB). Other regions are refused. The build checks that SLUS_207.72 has SHA-256 1b49d05ca2793922180851b9e1ce9ae2291d61a7863565ac4e71f12e967af7bc. Recompendium hands the disc over as SSX3_ISO; a disc you pick in the launcher wins over it. The disc is only read while building.\nONE-TIME SETUP: install Rust stable (rustup.rs) and the Visual Studio C++ build tools (MSVC) yourself. The launcher does not install them. Then click Update and build: the first build takes a long time and needs about 7 GB (plus room for a second build when updating). Then Play.\nData: the launcher's builds, disc path and build.log are in %LOCALAPPDATA%\\ssx3-launcher (two build slots 0 and 1; a failed build keeps the old one). The game's memory card ssx3-mc0.ps2 and settings ssx3-settings.cfg are in %APPDATA%\\SSX3. F10 opens settings; SSX3_* env vars override options (docs/options.md).\nNetwork: every start reads the latest release from the GitHub API (read-only, no off switch). Update launcher (a click) downloads this repo's launcher asset, checks GitHub's SHA-256 and swaps the exe in place. Update and build (a click) downloads the tag's source from codeload.github.com (no hash) and runs cargo. The game has no network code and there is no telemetry.\nProvenance: MIT, CI-built and uploaded by github-actions on every push to main (several releases a day), unsigned, no attestation, Defender clean. The repo is two months old and agent-assisted.\nAudited 2026-12-18: low-medium. docs/audits/group-46.md."
     }
   ]
 }
