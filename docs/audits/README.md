@@ -11,6 +11,12 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-21 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Enter the Matrix (Enter the Matrix Remastered) | **low-medium** | add (`enterthematrix`) | Two-day-old, Claude-written MIT XBE Recomp port that builds the game code on your PC from your US Rev 1 Xbox xiso with bundled (unsigned) clang/lld, so no game code ships; the zip matches GitHub's digest and Defender found nothing, but it is hand-uploaded and unsigned with no CI or attestation, and it has no updater or telemetry (Winsock is system-link emulation only); archive: false for an uncredited launcher music track. [group-47](group-47.md) |
+
 ## 2026-12-18 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |

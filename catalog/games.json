@@ -15375,6 +15375,68 @@
       "savesDir": "%APPDATA%\\SSX3",
       "logsDir": "%LOCALAPPDATA%\\ssx3-launcher",
       "notes": "This installs the SSX 3 Launcher, not a prebuilt game. It is a native Rust port of SSX 3 (USA): the game's code was statically recompiled to Rust and is being replaced function by function with hand-ported code, with a native wgpu renderer (any resolution, widescreen, 60 to 240 Hz). No Windows game binary is published. The launcher downloads the latest tag's source from GitHub and compiles the game on this PC from your disc.\nDisc: SSX 3 (USA), PS2 SLUS-20772, Redump .iso (about 3 GB). Other regions are refused. The build checks that SLUS_207.72 has SHA-256 1b49d05ca2793922180851b9e1ce9ae2291d61a7863565ac4e71f12e967af7bc. Recompendium hands the disc over as SSX3_ISO; a disc you pick in the launcher wins over it. The disc is only read while building.\nONE-TIME SETUP: install Rust stable (rustup.rs) and the Visual Studio C++ build tools (MSVC) yourself. The launcher does not install them. Then click Update and build: the first build takes a long time and needs about 7 GB (plus room for a second build when updating). Then Play.\nData: the launcher's builds, disc path and build.log are in %LOCALAPPDATA%\\ssx3-launcher (two build slots 0 and 1; a failed build keeps the old one). The game's memory card ssx3-mc0.ps2 and settings ssx3-settings.cfg are in %APPDATA%\\SSX3. F10 opens settings; SSX3_* env vars override options (docs/options.md).\nNetwork: every start reads the latest release from the GitHub API (read-only, no off switch). Update launcher (a click) downloads this repo's launcher asset, checks GitHub's SHA-256 and swaps the exe in place. Update and build (a click) downloads the tag's source from codeload.github.com (no hash) and runs cargo. The game has no network code and there is no telemetry.\nProvenance: MIT, CI-built and uploaded by github-actions on every push to main (several releases a day), unsigned, no attestation, Defender clean. The repo is two months old and agent-assisted.\nAudited 2026-12-18: low-medium. docs/audits/group-46.md."
+    },
+    {
+      "slug": "enterthematrix",
+      "title": "Enter the Matrix (Enter the Matrix Remastered)",
+      "console": "Xbox",
+      "artName": "Enter the Matrix",
+      "exePath": "EnterTheMatrix.exe",
+      "args": [
+        "--no-launcher"
+      ],
+      "repo": "TheRealAfsan/Enter-the-Matrix-Remastered",
+      "asset": "^EnterTheMatrixRemastered-v[\\d.]+-Windows-x64\\.zip$",
+      "preserve": [
+        "assets",
+        "hdd",
+        "logs",
+        "CrashDumps",
+        "shadercache",
+        "textures",
+        "settings.toml",
+        "game_path.txt",
+        "achievements.json"
+      ],
+      "afterUpdate": "The first start after an update rebuilds the game code (EnterTheMatrix.dll) behind a progress window; let it finish.",
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "Settings",
+          "path": "settings.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Enter the Matrix (Xbox USA Rev 1, xiso .iso, 5,183,766,528 bytes)",
+          "sha1": [
+            "b0c5a9feebef7268e97ba7a32a2b3723785be690"
+          ],
+          "names": [
+            "enter the matrix"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "EnterTheMatrix.exe",
+              "args": [
+                "--prepare",
+                "--game",
+                "%ROM%"
+              ],
+              "unless": "EnterTheMatrix.dll"
+            }
+          }
+        }
+      ],
+      "savesDir": "hdd",
+      "modsDir": "textures\\replacement",
+      "logsDir": "logs",
+      "notes": "Native PC port of Enter the Matrix (original Xbox) built on TGP482's XBE Recomp: ultrawide, free 360-degree camera, frame generation (D3D12), rebuilt shadows, quick save/load, achievements, DualSense support and bug fixes. Not an emulator.\nDump: Enter the Matrix for the original Xbox, USA Rev 1, as an xiso .iso (5,183,766,528 bytes, SHA-1 b0c5a9feebef7268e97ba7a32a2b3723785be690). An extracted folder with default.xbe also works. Other regions, the PS2, GameCube and PC versions are refused. The image is read in place every run, so leave it where it is.\nONE-TIME SETUP: the first Play runs EnterTheMatrix.exe --prepare --game <your iso> with no window. It checks all 2,140 disc files, saves the path in game_path.txt, then runs the bundled xbe_recomp.exe, clang.exe and lld-link.exe (compiler\\) to build EnterTheMatrix.dll beside the exe (a minute or more). After an update the game rebuilds it at start behind a progress window. The log is logs\\compile.log.\nPlaying: starts with --no-launcher; F1 opens the settings launcher over the game, H lists shortcuts. Direct3D 12 is best (D3D11 and Vulkan fallbacks). Optional HD texture pack: unzip the three parts from the v1.0 release into the game folder (textures\\replacement) and turn it on under MODS.\nSaves: emulated hard disk in hdd\\; achievements.json. Settings: settings.toml beside the exe. Logs: logs\\; crash dumps: CrashDumps\\; shader cache: shadercache\\.\nNetwork: no updater, no telemetry. The Winsock imports are Xbox system-link (XNet) emulation; it only resolves a join address you type in yourself.\nProvenance: hand-uploaded and unsigned, no CI or attestation; repo two days old, MIT, mostly written with Claude Code. Bundled clang/lld-link are unsigned. The launcher music.mp3 has no stated source, so the build is not archived.\nAudited 2026-12-21: low-medium. docs/audits/group-47.md.",
+      "pitch": "Native PC recompilation of the Xbox game with ultrawide, a free camera, frame generation, new shadows and an optional HD texture pack."
     }
   ]
 }
