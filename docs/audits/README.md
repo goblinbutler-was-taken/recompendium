@@ -11,6 +11,12 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-23 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Star Wars Episode I: The Phantom Menace (OpenPhantom) | **low-medium** | held | MIT, open-source in-memory patch set for the 1999 PC game with opt-in co-op through the project's relay and no update check or telemetry; binaries are hand-uploaded and unsigned with no attestation. Held because the zip only patches a game already installed from the original CD by the GUI installer exe, and the game is sold on neither Steam nor GOG. [group-48](group-48.md) |
+
 ## 2026-12-21 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |
