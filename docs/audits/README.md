@@ -15,6 +15,12 @@ Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [
 
 | Game | Verdict | Decision | Key findings |
 |---|---|---|---|
+| MOTHER 3 (Mother3Recomp) | **low-medium** | held | gbarecomp static recompilation of the Japan-only GBA MOTHER 3, needing the Japanese ROM (or the English fan-translation v1.3 ROM) plus a GBA BIOS, so no US dump exists; hand-built unsigned releases from a two-month-old account, the exe embeds recompiled game code from a private corpus, Defender clean, with a debug TCP server and a shared toolchain-update string that couldn't be traced. [group-49](group-49.md) |
+
+## 2026-12-23 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
 | Star Wars Episode I: The Phantom Menace (OpenPhantom) | **low-medium** | held | MIT, open-source in-memory patch set for the 1999 PC game with opt-in co-op through the project's relay and no update check or telemetry; binaries are hand-uploaded and unsigned with no attestation. Held because the zip only patches a game already installed from the original CD by the GUI installer exe, and the game is sold on neither Steam nor GOG. [group-48](group-48.md) |
 
 ## 2026-12-21 batch (nightly Radar audit)
