@@ -2,6 +2,19 @@
 
 Every night, catalog games with a new release are re-checked: the release notes, commits, changed files and the README since the release their notes were last checked against are read (nothing is downloaded or run), and the notes are rewritten where they no longer match. Changes that matter for trust (network use, updaters, licence, shipped game code, a changed release file) are not merged automatically: the owner reviews them first.
 
+## 2026-12-24
+
+| Game | Release | Result | What changed |
+|---|---|---|---|
+| `ff7` | 4.7.4 | notes updated | 4.6.1 to 4.7.4 added mod-folder dependency rules, an SDL3 controller mapping rework, Japanese UI and several UI/download fixes, and removed the built-in help pages and the DS4 (PS4 controller) service. No new network use, updater change or asset rename was found. |
+| `ff8` | 1.6.4 | notes updated | 1.6.0 to 1.6.4 added mod-compatibility rules and mod DLLs in sub-folders, reworked controller mapping on SDL3, removed the bundled PS4 controller driver/DS4Windows code, and made many UI, download and reformatting fixes. The installer asset name still matches. |
+| `kh1525` | release2-1818 | notes still right | release2-1818 only fixes hyperlinks in the Kingdom Hearts 3D (ddd) documentation; no code, settings or packaging changed, and openkh.zip is still the release asset. |
+| `melee` | v0.5.0 | needs review | v0.5.0 is mostly crash and graphics fixes (Kirby, Adventure, Stamina, Link's bow) plus an upstream decomp/aurora/SDL sync, a C-stick-in-1P option and a larger UI scale. It also adds an optional DSU (Cemuhook) controller client and moves gamepad bindings to input.json. The entry's notes had no 'Audited <date>' sentence, so 'Re-checked 2026-12-24 (v0.5.0).' was appended at the end instead. Nothing in the project's text tried to instruct this check. Risk changes: New network use: an optional DSU (Cemuhook) UDP client, off by default, that contacts 127.0.0.1:26760-26764 or a server set with MELEE_DSU_SERVER. |
+| `minishcap-recomp` | v0.0.14 | notes updated | v0.0.14 adds a field camera zoom (Mods > Adaptive Widescreen > Camera) and, per the README, Adaptive Widescreen is now on by default; the other changes are README corrections and submodule bumps. |
+| `mprimer` | v0.2.3 | notes updated | v0.2.3 fills taller screens (16:10, 3:2, 4:3), adds controller buttons for Morph Ball actions, reduces crashes on low-memory GPUs, and adds a portable AppImage on Linux; nothing network-, asset- or licence-related changed in this range. The notes were out of date from earlier releases: the README now asks for extracted exefs/romfs or a .nup package with no keys (not NSP/XCI + prod.keys), needs Vulkan 1.1 rather than 1.3, and the updater announced for v0.0.8 exists. The catalog entry's roms label and ext list (nsp/xci) likely need the same correction. |
+| `pokemon-gen1` | v0.4.20 | notes still right | v0.4.19 and v0.4.20 only fix Gen 3 rendering (Rayquaza/Kyogre/Groudon transition backdrops on wide and tall views, berry tree and disguised trainer placement) and add tests plus an iOS app-repo.json update. Nothing in setup, ROMs, network use, updating, licence or the Windows asset changed. |
+| `smetroid` | v0.4.21 | notes updated | v0.4.21 fixes a crash during the Varia/Gravity Suit flash with Continuous Rooms, improves widescreen scenery in the opening scene and the Kraid shaft, and adds an optional, default-off 'Weapon slot colors' HUD mod. |
+
 ## 2026-12-23
 
 | Game | Release | Result | What changed |
