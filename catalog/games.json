@@ -15437,6 +15437,97 @@
       "logsDir": "logs",
       "notes": "Native PC port of Enter the Matrix (original Xbox) built on TGP482's XBE Recomp: ultrawide, free 360-degree camera, frame generation (D3D12), rebuilt shadows, quick save/load, achievements, DualSense support and bug fixes. Not an emulator.\nDump: Enter the Matrix for the original Xbox, USA Rev 1, as an xiso .iso (5,183,766,528 bytes, SHA-1 b0c5a9feebef7268e97ba7a32a2b3723785be690). An extracted folder with default.xbe also works. Other regions, the PS2, GameCube and PC versions are refused. The image is read in place every run, so leave it where it is.\nONE-TIME SETUP: the first Play runs EnterTheMatrix.exe --prepare --game <your iso> with no window. It checks all 2,140 disc files, saves the path in game_path.txt, then runs the bundled xbe_recomp.exe, clang.exe and lld-link.exe (compiler\\) to build EnterTheMatrix.dll beside the exe (a minute or more). After an update the game rebuilds it at start behind a progress window. The log is logs\\compile.log.\nPlaying: starts with --no-launcher; F1 opens the settings launcher over the game, H lists shortcuts. Direct3D 12 is best (D3D11 and Vulkan fallbacks). Optional HD texture pack: unzip the three parts from the v1.0 release into the game folder (textures\\replacement) and turn it on under MODS.\nSaves: emulated hard disk in hdd\\; achievements.json. Settings: settings.toml beside the exe. Logs: logs\\; crash dumps: CrashDumps\\; shader cache: shadercache\\.\nNetwork: no updater, no telemetry. The Winsock imports are Xbox system-link (XNet) emulation; it only resolves a join address you type in yourself.\nProvenance: hand-uploaded and unsigned, no CI or attestation; repo two days old, MIT, mostly written with Claude Code. Bundled clang/lld-link are unsigned. The launcher music.mp3 has no stated source, so the build is not archived.\nAudited 2026-12-21: low-medium. docs/audits/group-47.md.",
       "pitch": "Native PC recompilation of the Xbox game with ultrawide, a free camera, frame generation, new shadows and an optional HD texture pack."
+    },
+    {
+      "slug": "halo2",
+      "title": "Halo 2 (Halo 2 Decompiled)",
+      "console": "Xbox",
+      "artName": "Halo 2",
+      "exePath": "halo2-port.exe",
+      "args": [],
+      "repo": "kirklandsig/halo2-decompiled",
+      "asset": "^halo2-port-windows-(x86|x64|x86_64)-[\\d-]+[a-z]*\\.zip$",
+      "releaseTag": "^port-test-windows-",
+      "prerelease": true,
+      "archive": false,
+      "preserve": [
+        "drives",
+        "log.txt",
+        "log-before.txt",
+        "pc-check.txt",
+        "report.txt"
+      ],
+      "configFiles": [
+        {
+          "label": "Port settings (widescreen, mouse aim, keys, window, campaign players, System Link address)",
+          "path": "%LOCALAPPDATA%\\halo2-port\\settings.txt",
+          "format": "txt"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Halo 2 (USA) (original Xbox retail disc of 2004, no title update; disc image)",
+          "names": [
+            "halo 2"
+          ],
+          "ext": [
+            "iso",
+            "xiso"
+          ],
+          "provide": {
+            "args": [
+              "%ROM%"
+            ],
+            "unless": "%LOCALAPPDATA%\\halo2-port\\data-folder.txt"
+          }
+        }
+      ],
+      "savesDir": "%LOCALAPPDATA%\\halo2-port\\u",
+      "logsDir": "%GameDir%",
+      "notes": "A native PC port of Halo 2 built from a complete matching decompilation: all 11,326 of the game's functions and Havok's 1,436 recreated as C/C++ that compiles to the retail bytes, with the Xbox libraries replaced by native code (Vulkan, PC sound, gamepads, network). Not an emulator. The exe holds the game's code in decompiled form and no game data, so it is never archived. Test builds: a 32-bit program that needs 64-bit Windows 10 or later and a Vulkan driver with 32-bit support (current GPU drivers have one; without it the CPU draws, many times slower). Editions of Windows with an N need the Media Feature Pack for the music. Campaign, split screen (up to four), System Link and the films work. The README says its automated driver finished the first seven levels on easy, and that the last eight were run only with test help.\nDump: Halo 2 for the original Xbox, the 2004 retail disc with no title update, as a disc image (.iso, the whole disc or the game partition; not CSO/CCI/CHD). The port loads map build 02.09.27.09809 only and checks every map's checksum. The project's target default.xbe has SHA-256 03215919bb7163259257d361f4c7bf802a7ab12aa85e2689436369b5c427935d. An extracted folder (maps\\, default.xbe, bink\\ for the films) also works if you pick its default.xbe when asked.\nONE-TIME SETUP: the first Play hands your image to halo2-port.exe. It checks it, copies maps, default.xbe and the films into %LOCALAPPDATA%\\halo2-port\\d (about 4.5 GB, a few minutes) and remembers it in data-folder.txt. After that the image isn't needed. Each level copies its map into a cache at its first start (up to about 3.5 minutes). Keep the console window open while playing, because closing it ends the game. At the title press Escape, make a profile (Escape takes the offered name) and choose \"Don't Sign In\". To quit, close the game window and wait: in the campaign it saves at the last checkpoint. If it doesn't start, run check-pc.exe in the game folder. Delete data-folder.txt to be asked for another copy.\nData: everything is in %LOCALAPPDATA%\\halo2-port: u\\ (profiles and saved games, the folder to back up), z\\ and n\\ (settings, checkpoints, 1.5 GB of map caches that are rebuilt if deleted), d\\ (the copied disc files), settings.txt (all port settings, e.g. HALO2_PORT_WIDESCREEN = 1, HALO2_PORT_WINDOW_MOUSE_AIM = 1, HALO2_PORT_WINDOW_MAP for keys) and data-folder.txt. HALO2_PORT_ROOT, or a drives folder beside the exe, moves all of it. log.txt and log-before.txt are beside the exe, along with pc-check.txt and report.txt (from make-report.cmd, for you to send by hand). Keyboard and mouse are player one and the first gamepad is player two. F11 or Alt+Enter toggles full screen.\nNetwork: System Link only (UDP 31000 to 31006 on the LAN, 31100 to 31106 for a second copy). The transport starts with the game, so Windows Firewall asks at the first start: allow private networks, or deny it if you don't play System Link. PORT_ONLINE_ADDRESS = off in settings.txt turns it off. There is no online service, update check or telemetry. Nothing is uploaded. No admin and no registry writes.\nProvenance: GPL-3.0-or-later, repository from 2026-10-01, 20 contributors, most of the maintainer's 39,000 commits made by AI agents (Claude, Codex, Gemini; disclosed). Every build is a prerelease uploaded by hand, unsigned and unattested, with no CI release. built-from.txt names the commit and a byte-for-byte rebuild command. The FFmpeg 8.1.4 Bink-only decoder DLLs are built by the author (the tarball is attached to each release). Defender found no threats. A decompilation of Microsoft/Bungie code, so the repository may be taken down.\nAudited 2026-12-25: low-medium. docs/audits/group-50.md."
+    },
+    {
+      "slug": "doa3",
+      "title": "Dead or Alive 3 (DOA3 Recomp)",
+      "console": "Xbox",
+      "artName": "Dead or Alive 3",
+      "exePath": "DOA3.exe",
+      "args": [],
+      "repo": "parkerallan/doa3-recomp",
+      "asset": "^DOA3-v\\d+(\\.\\d+)*-win64\\.zip$",
+      "archive": false,
+      "preserve": [
+        "assets",
+        "doa3_settings.ini",
+        "doa3_input.ini"
+      ],
+      "configFiles": [
+        {
+          "label": "Settings (window, aspect ratio, internal resolution, movies, logging, online)",
+          "path": "doa3_settings.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Controller mapping",
+          "path": "doa3_input.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Dead or Alive 3 (USA) (En,Ja) (Xbox disc image, title 54430001; picked in the game's own setup window)",
+          "names": [
+            "dead or alive 3"
+          ],
+          "ext": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "savesDir": "%LOCALAPPDATA%\\DeadOrAlive3",
+      "logsDir": "%GameDir%",
+      "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), prebuilt: the exe contains the game's own code machine-translated to C and compiled natively, with no game data, so it is not archived. Every game mode is playable. Adds online play (single and tag matches), a 60 FPS cap, windowed/borderless, 4:3 or 16:9, and internal resolution up to 3x (1440p).\nDump: Dead or Alive 3 (USA) (En,Ja) for the original Xbox, title 54430001 (TC-001), as an .xiso or a full redump .iso. The game checks default.xbe (3,928,064 bytes, a fixed hash) and refuses the European, Japanese and Korean discs and any modified xbe.\nONE-TIME SETUP: the exe takes no command-line arguments, so Recompendium can't hand the image over. On the first Play the game shows a setup window: click Browse... (or drag the image onto the window), pick your Dead or Alive 3 (USA) image and click Add. It copies the disc's files into assets\\ in this folder (about 4 GB; tick 'Extract without FMVs' to leave out the movies), then starts the game.\nNeeds the Visual C++ 2015-2022 x64 runtime (not bundled) and Direct3D 11. Esc opens the menu (online, controller mapping, video and other settings).\nData: saves in %LOCALAPPDATA%\\DeadOrAlive3 (TitleData, UserData, Cache). Settings in doa3_settings.ini and doa3_input.ini beside the exe. Logging is off by default; when turned on in the Esc menu it writes doa3_log.txt and xbox_kernel.log beside the exe.\nNetwork: no telemetry and no check at start. Esc > Check for Updates (a click) reads GitHub's latest release, downloads the zip and swaps DOA3.exe in place with no hash check and no off switch. Don't use it; update here instead. Online play runs only when you Host or enter a join code: it asks public STUN servers (Google, Cloudflare) for your address, tries a UPnP port mapping when hosting, and connects straight to the other player over UDP (no lobby or relay server).\nProvenance: every release is built and uploaded by GitHub Actions (release.yml, MSVC on windows-latest) on each push to master. Unsigned, no attestation, Defender clean. One author (account from 2021, repository from 2026-07). The README says MIT, but the repository has no licence file. The underlying xboxrecomp toolkit says it was built with Claude Code.\nAudited 2026-12-25: low-medium. docs/audits/group-50.md."
     }
   ]
 }

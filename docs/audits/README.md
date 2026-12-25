@@ -11,6 +11,14 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-25 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Tomodachi Life: Living the Dream (TomodachiLife-recomp) | **medium** | not added | Hand-uploaded, unsigned, no CI; every INSTALL first downloads the unreleased main branch from GitHub with no hash check, overwrites its own scripts and sources and runs them, and the launcher gives no way to turn that off. [group-50](group-50.md) |
+| Halo 2 (Halo 2 Decompiled) | **low-medium** | add (`halo2`) | Three-month-old, mostly AI-agent-built GPL port compiled from a complete byte-matching decompilation of the US 2004 Xbox disc (archive: false, takedown risk). The 32-bit Windows test builds are hand-uploaded prereleases, unsigned and unattested, with self-built FFmpeg Bink DLLs; the zip matches GitHub's digest and Defender found nothing. The only network use is LAN System Link (UDP 31000-31006, firewall prompt at first start), with no updater or telemetry; it copies your disc image to %LOCALAPPDATA%\halo2-port once. [group-50](group-50.md) |
+| Dead or Alive 3 (DOA3 Recomp) | **low-medium** | add (`doa3`) | Single-author xboxrecomp port of the US Xbox disc (title 54430001), built and uploaded by GitHub Actions on every push; the zip matches GitHub's digest and Defender found nothing, but it is unsigned with no attestation and no licence file (MIT claimed). The exe holds the game's translated code (archive: false). Its Check for Updates button swaps the exe with no hash check and no off switch. Online play (STUN, UPnP, direct UDP) runs only when you host or join. The disc image is picked in the game's own first-run window. [group-50](group-50.md) |
+
 ## 2026-12-23 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |
