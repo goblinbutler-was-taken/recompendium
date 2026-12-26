@@ -15528,6 +15528,51 @@
       "savesDir": "%LOCALAPPDATA%\\DeadOrAlive3",
       "logsDir": "%GameDir%",
       "notes": "A static recompilation of the Xbox game (xboxrecomp toolkit), prebuilt: the exe contains the game's own code machine-translated to C and compiled natively, with no game data, so it is not archived. Every game mode is playable. Adds online play (single and tag matches), a 60 FPS cap, windowed/borderless, 4:3 or 16:9, and internal resolution up to 3x (1440p).\nDump: Dead or Alive 3 (USA) (En,Ja) for the original Xbox, title 54430001 (TC-001), as an .xiso or a full redump .iso. The game checks default.xbe (3,928,064 bytes, a fixed hash) and refuses the European, Japanese and Korean discs and any modified xbe.\nONE-TIME SETUP: the exe takes no command-line arguments, so Recompendium can't hand the image over. On the first Play the game shows a setup window: click Browse... (or drag the image onto the window), pick your Dead or Alive 3 (USA) image and click Add. It copies the disc's files into assets\\ in this folder (about 4 GB; tick 'Extract without FMVs' to leave out the movies), then starts the game.\nNeeds the Visual C++ 2015-2022 x64 runtime (not bundled) and Direct3D 11. Esc opens the menu (online, controller mapping, video and other settings).\nData: saves in %LOCALAPPDATA%\\DeadOrAlive3 (TitleData, UserData, Cache). Settings in doa3_settings.ini and doa3_input.ini beside the exe. Logging is off by default; when turned on in the Esc menu it writes doa3_log.txt and xbox_kernel.log beside the exe.\nNetwork: no telemetry and no check at start. Esc > Check for Updates (a click) reads GitHub's latest release, downloads the zip and swaps DOA3.exe in place with no hash check and no off switch. Don't use it; update here instead. Online play runs only when you Host or enter a join code: it asks public STUN servers (Google, Cloudflare) for your address, tries a UPnP port mapping when hosting, and connects straight to the other player over UDP (no lobby or relay server).\nProvenance: every release is built and uploaded by GitHub Actions (release.yml, MSVC on windows-latest) on each push to master. Unsigned, no attestation, Defender clean. One author (account from 2021, repository from 2026-07). The README says MIT, but the repository has no licence file. The underlying xboxrecomp toolkit says it was built with Claude Code.\nAudited 2026-12-25: low-medium. docs/audits/group-50.md."
+    },
+    {
+      "slug": "secretofmana",
+      "title": "Secret of Mana (Secret of Mana Remastered)",
+      "console": "SNES",
+      "artName": "Secret of Mana",
+      "exePath": "Secret of Mana\\secretofmana.exe",
+      "repo": "jeff-strutb/secretofmana",
+      "asset": "^SecretOfManaBuilder-[\\d.]+-Windows\\.zip$",
+      "archive": false,
+      "preserve": [
+        "Secret of Mana"
+      ],
+      "afterUpdate": "To play the new version, delete Secret of Mana\\secretofmana.exe (leave the Secret of Mana\\save folder) and start the game: the builder runs again, asks to replace the earlier build, and keeps your saves. Quick saves only load in the version that made them, so save in the game first.",
+      "roms": [
+        {
+          "label": "Secret of Mana (USA)",
+          "sha1": [
+            "8133041a363e3cc68cedef40b49b6d20d03c505d"
+          ],
+          "names": [
+            "secret of mana"
+          ],
+          "ext": [
+            "sfc",
+            "smc"
+          ],
+          "provide": {
+            "setup": {
+              "exe": "SecretOfManaBuilder.exe",
+              "args": [
+                "--rom",
+                "%ROM%",
+                "--dest",
+                "%GameDir%",
+                "--build"
+              ],
+              "unless": "Secret of Mana\\secretofmana.exe"
+            }
+          }
+        }
+      ],
+      "savesDir": "Secret of Mana\\save",
+      "notes": "Secret of Mana Remastered: Square's SNES Secret of Mana as native C written from a bit-exact decompilation, on the nativeshvc engine (Direct3D 12), not an emulator. Widescreen from 8:7 to the widest, menus drawn at their true 512-dot width, English and Japanese switchable in the pause menu (with the Japanese ROM), a separate New Game + with gameplay changes, original bugs fixed, up to three players on one PC with controllers or over the local network.\nROM: Secret of Mana (USA) SNES, 2,097,152 bytes headerless, SHA-1 8133041A... (MD5 10A89419...; a .smc with a copier header is accepted). Seiken Densetsu 2 (Japan) is optional and only adds Japanese; run the Builder by hand with both ROMs to get it.\nONE-TIME SETUP: on first launch the launcher runs SecretOfManaBuilder.exe --rom <your ROM> --dest <game folder> --build. Its window checks the ROM by MD5, converts the game's data into game.dat, makes the New Game + pictures, and writes the finished game to Secret of Mana\\ (secretofmana.exe, game.dat). The ROM isn't needed after that.\nAfter an update: delete Secret of Mana\\secretofmana.exe (not the save folder) and start it again to rebuild; the Builder asks once before replacing the earlier build.\nNeeds 64-bit Windows 10+ with Direct3D 12. Escape opens the pause menu (keys, controllers, language, quick save, Host); F11 toggles full screen.\nSaves, settings and quick save: Secret of Mana\\save\\.\nNetwork: none unless you choose Host in the pause menu or Join Game on the first menu (LAN play, UDP 41640-41643; Windows Firewall asks the host once). No update check, no telemetry.\nOne developer (Strut B, LLC), CC0 tools; builds made on the author's Mac (Windows cross-compiled) and uploaded by hand, no CI, no attestation. The release holds no ROM bytes (check_payload.py), but the exe carries the reconstructed game code and a high-resolution painting of the title scene, so it is not archived.\nAudited 2026-12-26: low-medium. docs/audits/group-51.md.",
+      "pitch": "Native C from a bit-exact decompilation: widescreen, true-width menus, English/Japanese, New Game + and LAN co-op."
     }
   ]
 }

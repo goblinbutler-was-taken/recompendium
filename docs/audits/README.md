@@ -11,6 +11,12 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-26 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Secret of Mana (Secret of Mana Remastered) | **low-medium** | add (`secretofmana`) | Same author and Builder model as aladdin: a 5-day-old CC0 repo whose hand-uploaded, unsigned release (digest matches, no CI or attestation) builds the native game from your US ROM; LAN play opens UDP only on Host/Join, no update check or telemetry; the exe carries reconstructed game code and a hi-res title painting, so archive is off. [group-51](group-51.md) |
+
 ## 2026-12-25 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |
