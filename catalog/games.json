@@ -15727,6 +15727,74 @@
       "logsDir": "%LocalAppData%\\MarioPartyTrinityRecompiled",
       "notes": "Every board and minigame of Mario Party 1, 2 and 3 in one program: Mario Party 3 runs the party, and MP1's and MP2's boards and minigames run on their own recompiled code inside it. Built from the three n64hub recomps (marioparty, marioparty2, marioparty3); N64Recomp + RT64, not an emulator.\nROMs: all three, USA only, each 32 MiB: Mario Party (CLBE, SHA-1 1159bd56...), Mario Party 2 (NMWE, SHA-1 166eda1c...), Mario Party 3 (NMVE, SHA-1 6beb80ff...). The program checks an XXH3 of each and refuses other regions. The launcher copies each, in .z64 order, into %LocalAppData%\\MarioPartyTrinityRecompiled where Load ROMs would store it; the program's launcher then shows all three as found. Press Start Game.\nNeeds a D3D12 or Vulkan GPU and the VC++ 2015-2022 x64 runtime.\nSettings, saves (saves\\ and the *_*.txt records), mods, logs and crash or stuck-start reports: %LocalAppData%\\MarioPartyTrinityRecompiled, its own folder, shared with none of the single games. RECOMPLAUNCHER_DATA (set by this entry to that same folder) or portable.txt beside the exe moves it.\nNetwork: a GitHub release check at each start that asks before downloading and SHA-256-checks the archive against GitHub's digest; with RECOMPLAUNCHER_DATA set (this entry), it skips the start-up check and never installs itself, and updates come through the launcher. Online play (engine netplay with ntfy.sh signalling and UPnP) is hidden unless MPNET_ONLINE=1, which this entry does not set. No telemetry.\nAI-written (Claude) by the n64hub group (amazingalek, as the single Mario Party ports). No CI: every release is built on the maintainer's PC from his ROMs and uploaded by hand, unsigned, without attestation; digest matches, Defender clean. Releases come out several times a day.\nAudited 2026-12-29: low-medium. docs/audits/group-52.md.",
       "pitch": "Mario Party 1, 2 and 3 as one game: every board and minigame in one party. Needs all three USA ROMs."
+    },
+    {
+      "slug": "ffx",
+      "title": "Final Fantasy X (FFX Recomp)",
+      "console": "PS2",
+      "artName": "Final Fantasy X",
+      "exePath": "FFX Recomp.exe",
+      "args": [
+        "--play"
+      ],
+      "repo": "Squall1904/ffx-recomp",
+      "asset": "^ffx-recomp-[\\d.]+-windows-x64\\.zip$",
+      "preserve": [
+        "recompdata",
+        "games",
+        "mods"
+      ],
+      "afterUpdate": "The first Play after an update builds the game again from your disc in FFX Recomp's window (a few minutes); let it finish. Saves and settings in recompdata\\savefiles stay.",
+      "configFiles": [
+        {
+          "label": "Game settings and keys",
+          "path": "recompdata\\savefiles\\keys.ini",
+          "format": "ini"
+        },
+        {
+          "label": "Launcher settings (disc, 50/60 Hz, graphics API, update check)",
+          "path": "recompdata\\launcher.ini",
+          "format": "ini"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Final Fantasy X (PS2 Europe, English SCES-50490; the French, German, Italian, Spanish discs and the Japanese International SLPS-25088 also work), .iso",
+          "ids": [
+            "SCES-50490",
+            "SCES-50491",
+            "SCES-50492",
+            "SCES-50493",
+            "SCES-50494",
+            "SLPS-25088"
+          ],
+          "names": [
+            "final fantasy x"
+          ],
+          "ext": [
+            "iso"
+          ],
+          "provide": {
+            "args": [
+              "--game=%ROM%"
+            ],
+            "setup": {
+              "exe": "FFX Recomp.exe",
+              "args": [
+                "--prepare",
+                "--program-only",
+                "--game=%ROM%"
+              ],
+              "unless": "recompdata\\build\\program.ok"
+            }
+          }
+        }
+      ],
+      "savesDir": "recompdata\\savefiles",
+      "modsDir": "mods",
+      "logsDir": "recompdata\\savefiles\\logs",
+      "notes": "FFX Recomp: a native PC version of Final Fantasy X (PS2, European, with the International content: Dark Aeons, Penance, Expert Sphere Grid) on the ps2-native-recomp engine. The game's code is translated to C++ and compiled on your PC from your own disc with the bundled LLVM-MinGW. Vulkan or Direct3D 12: up to 4x resolution, 16:9/16:10, 60 FPS interpolation, HD scenery/3D world/films/letters, PCSX2 texture packs, mods, cheats, Al Bhed subtitles, no random battles, save states.\nDump: Final Fantasy X PS2 Europe .iso. English SCES-50490 (4,598,169,600 bytes, CRC32 6d78a9ff) is the one to use; French SCES-50491, German SCES-50492, Italian SCES-50493 and Spanish SCES-50494 give their own language, and the Japanese International SLPS-25088 gives English voices with English or Japanese text. The US disc (SLUS-20312) does not work. Japanese voices are optional: add the 2001 Japanese disc SLPS-25050 in FFX Recomp's Discs tab (copied once, about 1.1 GB). The European game runs at 50 Hz; Display > 60 Hz runs it 20% faster, or use 60 FPS.\nONE-TIME SETUP: the first Play runs FFX Recomp.exe --prepare --program-only --game=<your iso> until recompdata\\build\\program.ok exists: it checks the disc and compiles the game's program (about half a minute; about 3 GB free). Every Play then opens FFX Recomp's own window: press Play there. The first time it compiles every spell, summon and effect on the disc (about 2 minutes), or Skip and play compiles them in the background. Needs a CPU with AVX2.\nEverything is in recompdata\\ beside the exe: savefiles\\ffx.ps2 (memory card) and ffx.backups, savefiles\\states\\, savefiles\\keys.ini (settings), savefiles\\achievements.txt, savefiles\\logs\\, launcher.ini, build\\ (the compiled game, build.log) and cache\\. Mods go in mods\\. F1 or L3+R3 opens the quick menu; F5/F8 save and load states.\nNetwork: once a day when its window opens, FFX Recomp.exe reads the latest release's tag from api.github.com (WinHTTP) and shows whether a newer one exists. It downloads nothing; clicking only opens the releases page. update_check = off in recompdata\\launcher.ini (Advanced tab) turns it off; there is no env var. The game itself has no update check and no telemetry; its achievements talk only to a launcher session given in RL_SESSION.\nProvenance: source-available licence (custom, personal use; sharing official archives unchanged is allowed). A one-month-old account and a repo from 2026-12-14, 2 contributors, built on an engine written with Claude Code. The workflow builds and attests on GitHub Actions, but the release zips are uploaded by hand and the attestation did not verify. Unsigned except Microsoft's DXC DLLs; the bundled llvm-mingw is unsigned like upstream. Defender found nothing.\nAudited 2026-12-29: low-medium. docs/audits/group-53.md.",
+      "pitch": "Native PS2 recompilation built on your PC from your European disc: up to 4x, widescreen, 60 FPS, HD scenery and films, mods and Japanese voices."
     }
   ]
 }

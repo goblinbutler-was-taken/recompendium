@@ -15,6 +15,12 @@ Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [
 
 | Game | Verdict | Decision | Key findings |
 |---|---|---|---|
+| Final Fantasy X (FFX Recomp) | **low-medium** | add (`ffx`) | Source-available PS2 recomp that compiles the game on your PC from a European (English SCES-50490) or Japanese International disc; the US disc doesn't work and no FFX port is in the catalog; only network is a read-only daily GitHub tag check; zip hand-uploaded (CI workflow exists, attestation not verified), one-month-old account, AI-assisted engine. [group-53](group-53.md) |
+
+## 2026-12-29 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
 | Shadow of the Colossus (Awakening of Mono) | **low-medium** | held | Four-day-old, single-contributor GPL C++ port of the PS2 game's own code, built, attested and uploaded by GitHub Actions (unsigned; digest matches, Defender clean), with no updater or telemetry in 1.0.0 and only a loopback test co-op layer; it ships disc-keyed encrypted game-over images and text and would need archive off, but it accepts only the European disc SCES-53326, so it is held (the US disc is already covered by sotc). [group-52](group-52.md) |
 | Skate 2 (ReXGlue Recomp) | **low-medium** | add (`skate2-recomp`) | Young one-author ReXGlue recompilation, hand-built and unsigned with no CI; no network, updater or telemetry of its own; needs one exact extracted default.xex revision (region not stated); exe is recompiled game code so archive is off; alternative to skate2. [group-52](group-52.md) |
 | Mario Party 1, 2 and 3 combined (Mario Party Trinity: Recompiled) | **low-medium** | add (`marioparty-trinity`) | AI-written GPL N64Recomp program by the n64hub team behind the single Mario Party ports that plays all three USA ROMs as one game; there is no CI, so every release is hand-uploaded, unsigned and unattested (digest matches, Defender clean); its update check asks before downloading and SHA-256-checks the archive, and stays off when RECOMPLAUNCHER_DATA is set (as the entry does); netplay (ntfy.sh, UPnP) is hidden behind MPNET_ONLINE=1 and its engine source wasn't in the checkout. [group-52](group-52.md) |
