@@ -15573,6 +15573,160 @@
       "savesDir": "Secret of Mana\\save",
       "notes": "Secret of Mana Remastered: Square's SNES Secret of Mana as native C written from a bit-exact decompilation, on the nativeshvc engine (Direct3D 12), not an emulator. Widescreen from 8:7 to the widest, menus drawn at their true 512-dot width, English and Japanese switchable in the pause menu (with the Japanese ROM), a separate New Game + with gameplay changes, original bugs fixed, up to three players on one PC with controllers or over the local network.\nROM: Secret of Mana (USA) SNES, 2,097,152 bytes headerless, SHA-1 8133041A... (MD5 10A89419...; a .smc with a copier header is accepted). Seiken Densetsu 2 (Japan) is optional and only adds Japanese; run the Builder by hand with both ROMs to get it.\nONE-TIME SETUP: on first launch the launcher runs SecretOfManaBuilder.exe --rom <your ROM> --dest <game folder> --build. Its window checks the ROM by MD5, converts the game's data into game.dat, makes the New Game + pictures, and writes the finished game to Secret of Mana\\ (secretofmana.exe, game.dat). The ROM isn't needed after that.\nAfter an update: delete Secret of Mana\\secretofmana.exe (not the save folder) and start it again to rebuild; the Builder asks once before replacing the earlier build.\nNeeds 64-bit Windows 10+ with Direct3D 12. Escape opens the pause menu (keys, controllers, language, quick save, Host); F11 toggles full screen.\nSaves, settings and quick save: Secret of Mana\\save\\.\nNetwork: none unless you choose Host in the pause menu or Join Game on the first menu (LAN play, UDP 41640-41643; Windows Firewall asks the host once). No update check, no telemetry.\nOne developer (Strut B, LLC), CC0 tools; builds made on the author's Mac (Windows cross-compiled) and uploaded by hand, no CI, no attestation. The release holds no ROM bytes (check_payload.py), but the exe carries the reconstructed game code and a high-resolution painting of the title scene, so it is not archived.\nAudited 2026-12-26: low-medium. docs/audits/group-51.md.",
       "pitch": "Native C from a bit-exact decompilation: widescreen, true-width menus, English/Japanese, New Game + and LAN co-op."
+    },
+    {
+      "slug": "skate2-recomp",
+      "title": "Skate 2 (ReXGlue Recomp)",
+      "console": "X360",
+      "artName": "Skate 2",
+      "exePath": "skate2.exe",
+      "args": [
+        "--input_backend=sdl",
+        "--async_shader_compilation=false",
+        "--d3d12_present_idleclean_sync=true",
+        "--skate2_frame_rate=unlimited",
+        "--resolution_scale=1",
+        "--draw_resolution_scale_x=2",
+        "--draw_resolution_scale_y=2"
+      ],
+      "env": {},
+      "repo": "christianortel/skate2-recompile-pc",
+      "asset": "^Skate2-PC-v\\d[\\d.]*-Windows-x64\\.zip$",
+      "preserve": [
+        "game",
+        "userdata",
+        "cache",
+        "logs",
+        "skate2.toml"
+      ],
+      "alternativeTo": "skate2",
+      "pitch": "ReXGlue static recompilation of the original Xbox 360 code (D3D12), with 1x-4x render scale and unlocked FPS; needs one exact disc revision.",
+      "archive": false,
+      "configFiles": [
+        {
+          "label": "PC settings (F4 menu)",
+          "path": "skate2.toml",
+          "format": "toml"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Skate 2 (Xbox 360, extracted folder with default.xex and data, title 4541087F)",
+          "names": [
+            "skate 2",
+            "skate2"
+          ],
+          "ext": [
+            "dir"
+          ],
+          "provide": {
+            "args": [
+              "--game_data_root=%ROM%"
+            ]
+          }
+        }
+      ],
+      "savesDir": "userdata",
+      "logsDir": "logs",
+      "notes": "Skate 2 for Xbox 360, statically recompiled to native Windows code with ReXGlue. Graphics go through ReXGlue's Xenos GPU plugin (ported from Xenia) to Direct3D 12. Free Skate, the campaign, instant replay and saves work, but it has only been tested on one PC. Needs Windows 10/11 x64, an x86-64-v2 CPU, a D3D12 GPU, a controller (USB DualSense works directly, so close DS4Windows) and Microsoft's Visual C++ x64 runtime 14.44 or later (not bundled; get it from Microsoft).\nDump: your own Skate 2 for Xbox 360, as an EXTRACTED folder holding default.xex and data\\ (extract an ISO first), with 'skate 2' in the folder name. Title ID 4541087F, media ID 6ADB5821, executable version 0.0.0.2. default.xex must have SHA-256 116BA3EE37FCF0D8DB60B7D47C971FDB6D3EB2A7A4D3CFC3611A06704A588AE5. Other revisions crash, because the compiled code uses addresses from that one revision. No title update. The project doesn't name a region, so check your default.xex hash.\nFirst run: this launcher starts skate2.exe directly and passes your dump folder with --game_data_root, so nothing is copied. The args copy the project's default profile (synchronous shaders, idle-clean sync, unlimited FPS, 2x render scale). Without these sync settings, unlimited FPS can cause coloured stripes. The project's own Launch Skate 2.exe / .cmd files run a PowerShell script that also checks the hash and the VC++ runtime. Import Game Files.cmd copies the dump (about 6.8 GB) into game\\, which skate2.exe also finds. A black loading screen before the title is normal. F4 opens PC settings: Save to config, then restart.\nSaves and settings stay beside the exe: userdata\\ (saves and profile), skate2.toml (settings), cache\\ (shaders), logs\\ and logs\\crashes\\ (crash report + minidump).\nNetwork: none of its own. No update check, no telemetry. The runtime's Winsock import is the console network emulation every ReXGlue port has.\nHand-built and hand-uploaded by the author (no CI, no attestation), unsigned, MIT for the port code, 7 commits by one author. The exe is recompiled game code, so its builds are never copied to an archive repo.\nAudited 2026-12-29: low-medium. docs/audits/group-52.md"
+    },
+    {
+      "slug": "marioparty-trinity",
+      "title": "Mario Party Trinity (Mario Party Trinity: Recompiled)",
+      "console": "N64",
+      "artName": "Mario Party 3",
+      "exePath": "MarioPartyTrinityRecompiled.exe",
+      "args": [],
+      "env": {
+        "RECOMPLAUNCHER_DATA": "%LocalAppData%\\MarioPartyTrinityRecompiled"
+      },
+      "repo": "n64hub/mario-party-trinity-recomp",
+      "asset": "^MarioPartyTrinityRecompiled-v[\\d.]+-windows-x64\\.zip$",
+      "preserve": [],
+      "configFiles": [
+        {
+          "label": "General",
+          "path": "%LocalAppData%\\MarioPartyTrinityRecompiled\\general.json",
+          "format": "json"
+        },
+        {
+          "label": "Graphics",
+          "path": "%LocalAppData%\\MarioPartyTrinityRecompiled\\graphics.json",
+          "format": "json"
+        },
+        {
+          "label": "Sound",
+          "path": "%LocalAppData%\\MarioPartyTrinityRecompiled\\sound.json",
+          "format": "json"
+        }
+      ],
+      "roms": [
+        {
+          "label": "Mario Party 3 (USA)",
+          "sha1": [
+            "6beb80ff822b96bcf85dcdb512e8b2b7969d8259"
+          ],
+          "ids": [
+            "NMVE"
+          ],
+          "names": [
+            "mario party 3"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\MarioPartyTrinityRecompiled\\marioparty3.n64.us.1.0.z64"
+          }
+        },
+        {
+          "label": "Mario Party 2 (USA)",
+          "sha1": [
+            "166eda1c05670d337e2c3f15a5db528ae1e5d6e3"
+          ],
+          "ids": [
+            "NMWE"
+          ],
+          "names": [
+            "mario party 2"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\MarioPartyTrinityRecompiled\\marioparty2.n64.us.1.0.z64"
+          }
+        },
+        {
+          "label": "Mario Party (USA)",
+          "sha1": [
+            "1159bd56730094bfc71be30113e1cfc8bacf34f3"
+          ],
+          "ids": [
+            "CLBE"
+          ],
+          "names": [
+            "mario party"
+          ],
+          "ext": [
+            "z64",
+            "n64",
+            "v64"
+          ],
+          "provide": {
+            "copyTo": "%LocalAppData%\\MarioPartyTrinityRecompiled\\marioparty.n64.us.1.0.z64"
+          }
+        }
+      ],
+      "savesDir": "%LocalAppData%\\MarioPartyTrinityRecompiled\\saves",
+      "modsDir": "%LocalAppData%\\MarioPartyTrinityRecompiled\\mods",
+      "logsDir": "%LocalAppData%\\MarioPartyTrinityRecompiled",
+      "notes": "Every board and minigame of Mario Party 1, 2 and 3 in one program: Mario Party 3 runs the party, and MP1's and MP2's boards and minigames run on their own recompiled code inside it. Built from the three n64hub recomps (marioparty, marioparty2, marioparty3); N64Recomp + RT64, not an emulator.\nROMs: all three, USA only, each 32 MiB: Mario Party (CLBE, SHA-1 1159bd56...), Mario Party 2 (NMWE, SHA-1 166eda1c...), Mario Party 3 (NMVE, SHA-1 6beb80ff...). The program checks an XXH3 of each and refuses other regions. The launcher copies each, in .z64 order, into %LocalAppData%\\MarioPartyTrinityRecompiled where Load ROMs would store it; the program's launcher then shows all three as found. Press Start Game.\nNeeds a D3D12 or Vulkan GPU and the VC++ 2015-2022 x64 runtime.\nSettings, saves (saves\\ and the *_*.txt records), mods, logs and crash or stuck-start reports: %LocalAppData%\\MarioPartyTrinityRecompiled, its own folder, shared with none of the single games. RECOMPLAUNCHER_DATA (set by this entry to that same folder) or portable.txt beside the exe moves it.\nNetwork: a GitHub release check at each start that asks before downloading and SHA-256-checks the archive against GitHub's digest; with RECOMPLAUNCHER_DATA set (this entry), it skips the start-up check and never installs itself, and updates come through the launcher. Online play (engine netplay with ntfy.sh signalling and UPnP) is hidden unless MPNET_ONLINE=1, which this entry does not set. No telemetry.\nAI-written (Claude) by the n64hub group (amazingalek, as the single Mario Party ports). No CI: every release is built on the maintainer's PC from his ROMs and uploaded by hand, unsigned, without attestation; digest matches, Defender clean. Releases come out several times a day.\nAudited 2026-12-29: low-medium. docs/audits/group-52.md.",
+      "pitch": "Mario Party 1, 2 and 3 as one game: every board and minigame in one party. Needs all three USA ROMs."
     }
   ]
 }

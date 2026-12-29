@@ -11,6 +11,15 @@ These are static audits of the riskiest projects in the library. Nothing was run
 
 Full reports are in this folder: [smm2.md](smm2.md), [group-1.md](group-1.md), [group-2.md](group-2.md), [group-3.md](group-3.md), [group-4.md](group-4.md), [smrpg.md](smrpg.md), [earthbound.md](earthbound.md), [dinoplanet.md](dinoplanet.md), and the 2026-10-27 batch in [group-5.md](group-5.md) to [group-13.md](group-13.md).
 
+## 2026-12-29 batch (nightly Radar audit)
+
+| Game | Verdict | Decision | Key findings |
+|---|---|---|---|
+| Shadow of the Colossus (Awakening of Mono) | **low-medium** | held | Four-day-old, single-contributor GPL C++ port of the PS2 game's own code, built, attested and uploaded by GitHub Actions (unsigned; digest matches, Defender clean), with no updater or telemetry in 1.0.0 and only a loopback test co-op layer; it ships disc-keyed encrypted game-over images and text and would need archive off, but it accepts only the European disc SCES-53326, so it is held (the US disc is already covered by sotc). [group-52](group-52.md) |
+| Skate 2 (ReXGlue Recomp) | **low-medium** | add (`skate2-recomp`) | Young one-author ReXGlue recompilation, hand-built and unsigned with no CI; no network, updater or telemetry of its own; needs one exact extracted default.xex revision (region not stated); exe is recompiled game code so archive is off; alternative to skate2. [group-52](group-52.md) |
+| Mario Party 1, 2 and 3 combined (Mario Party Trinity: Recompiled) | **low-medium** | add (`marioparty-trinity`) | AI-written GPL N64Recomp program by the n64hub team behind the single Mario Party ports that plays all three USA ROMs as one game; there is no CI, so every release is hand-uploaded, unsigned and unattested (digest matches, Defender clean); its update check asks before downloading and SHA-256-checks the archive, and stays off when RECOMPLAUNCHER_DATA is set (as the entry does); netplay (ntfy.sh, UPnP) is hidden behind MPNET_ONLINE=1 and its engine source wasn't in the checkout. [group-52](group-52.md) |
+| Final Fantasy X (FFX Recomp) | **low-medium** | held | Source-available ps2-native-recomp port that compiles the game on your PC from your own disc with a bundled LLVM-MinGW; ships no game code, and its once-a-day GitHub version check only shows a notice (update_check = off turns it off). Releases are hand-uploaded from a one-month-old account, the attestation output was empty and the launcher exe was never scanned. Held because only European (SCES-50490 to 50494) and Japanese International (SLPS-25088) discs work, not the USA SLUS-20312. [group-52](group-52.md) |
+
 ## 2026-12-26 batch (nightly Radar audit)
 
 | Game | Verdict | Decision | Key findings |
